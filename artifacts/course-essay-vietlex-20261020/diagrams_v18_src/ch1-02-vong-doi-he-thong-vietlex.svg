@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="560" viewBox="0 0 1440 560">
+<rect x="0" y="0" width="1440" height="560" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="24" y="36" width="334" height="364" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="40" y="64" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Trụ cột 1: Tuyển chọn &amp; Nạp kho</text>
+<line x1="24" y1="76" x2="358" y2="76" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="38" y="90" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="191.0" y="124.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">518.255 hồ sơ -&gt; 6.541 VB</text>
+<rect x="38" y="162" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="191.0" y="196.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Phân đoạn Điều/Khoản 320 token</text>
+<rect x="38" y="234" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="191.0" y="268.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Dense Vertex 1024d + Sparse BM25</text>
+<rect x="38" y="306" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="191.0" y="340.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Đồng bộ 1:1:1 Qdrant &amp; Supabase</text>
+<polyline points="358.0,218.0 378.0,218.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="378" y="36" width="334" height="364" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="394" y="64" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Trụ cột 2: Truy hồi &amp; Kiểm chứng</text>
+<line x1="378" y1="76" x2="712" y2="76" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="392" y="90" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="545.0" y="124.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">NeMo Guardrails vào/ra (75s)</text>
+<rect x="392" y="162" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="545.0" y="196.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Hybrid RRF + DBSF (k=60)</text>
+<rect x="392" y="234" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="545.0" y="268.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Xếp hạng hiệu lực &amp; cứu VB gốc</text>
+<rect x="392" y="306" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="545.0" y="340.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Tavily 2 tầng + 6-Provider LLM</text>
+<polyline points="712.0,218.0 732.0,218.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="732" y="36" width="334" height="364" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="748" y="64" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Trụ cột 3: Hồ sơ &amp; Đối chiếu</text>
+<line x1="732" y1="76" x2="1066" y2="76" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="746" y="90" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="899.0" y="124.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Hồ sơ theo (user_id, client_id)</text>
+<rect x="746" y="162" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="899.0" y="196.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Tách DOCX/PDF (256 MiB / 15s)</text>
+<rect x="746" y="234" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="899.0" y="268.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Ghim bằng chứng &amp; kiểm chứng</text>
+<rect x="746" y="306" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="899.0" y="340.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Redline &amp; xuất DOCX NĐ 30</text>
+<polyline points="1066.0,218.0 1086.0,218.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="1086" y="36" width="334" height="364" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1102" y="64" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Trụ cột 4: Quản trị &amp; Đánh giá</text>
+<line x1="1086" y1="76" x2="1420" y2="76" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="1100" y="90" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1253.0" y="124.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Ma trận 135 route &amp; RBAC 3 role</text>
+<rect x="1100" y="162" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1253.0" y="196.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Evaluation Lab &amp; Golden-50</text>
+<rect x="1100" y="234" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1253.0" y="268.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Cấu hình AI, log &amp; corpus queue</text>
+<rect x="1100" y="306" width="306" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1253.0" y="340.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Sổ đăng ký hiệu lực dùng chung</text>
+<rect x="120" y="442" width="1200" height="88" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="492.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Vòng phản hồi khép kín: Nhật ký Evaluation &amp; Feedback (321 bản ghi) -&gt; 2.556 kiểm thử TDD -&gt; Tinh chỉnh V4</text>
+<polyline points="1250.0,400.0 1250.0,442.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="190.0,442.0 190.0,400.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+</svg>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820">
+<rect x="0" y="0" width="1440" height="820" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="16" y="16" width="1408" height="788" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="16" y="16" width="1408" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="36.0" y="58.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">VietLex | 6 Nhà cung cấp LLM</text>
+<rect x="540" y="29" width="127" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="603.5" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Trang chủ</text>
+<rect x="679" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="737.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Eval Lab</text>
+<rect x="807" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="865.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Quản trị</text>
+<rect x="16" y="84" width="286" height="720" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="32.0" y="122.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">VietLex Admin</text>
+<rect x="32" y="142" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" shape-rendering="crispEdges"/>
+<text x="44.0" y="169.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tổng quan</text>
+<rect x="32" y="194" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="3" shape-rendering="crispEdges"/>
+<text x="44.0" y="221.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Nhà cung cấp AI</text>
+<rect x="32" y="246" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="273.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Nhật ký requests</text>
+<rect x="32" y="298" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="325.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm toán</text>
+<rect x="32" y="350" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="377.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tài khoản</text>
+<rect x="32" y="402" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="429.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Sổ hiệu lực</text>
+<rect x="32" y="454" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="481.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Corpus Queue</text>
+<rect x="32" y="506" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="533.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Feedback</text>
+<rect x="32" y="558" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="585.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Chất lượng</text>
+<rect x="32" y="610" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="637.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Usage</text>
+<rect x="32" y="662" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="689.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hệ thống</text>
+<text x="324.0" y="132.0" text-anchor="start" font-family="Times New Roman" font-size="22" font-weight="bold" fill="#000000">Cấu hình và Kiểm tra sức khỏe 6 Nhà cung cấp AI</text>
+<rect x="324" y="168" width="530" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="342.0" y="206.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Google Vertex AI [Bật (Primary)]</text>
+<text x="342.0" y="242.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Model: gemini-3.5-flash | embedding-2</text>
+<rect x="342" y="262" width="175" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="429.5" y="287.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Kiểm tra kết nối</text>
+<rect x="534" y="262" width="165" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="616.5" y="287.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đổi ưu tiên</text>
+<rect x="878" y="168" width="530" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="896.0" y="206.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Google Gemini API [Bật (Fallback)]</text>
+<text x="896.0" y="242.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Model: gemini-2.5-flash / flash-lite</text>
+<rect x="896" y="262" width="175" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="983.5" y="287.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Kiểm tra kết nối</text>
+<rect x="1088" y="262" width="165" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1170.5" y="287.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đổi ưu tiên</text>
+<rect x="324" y="336" width="530" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="342.0" y="374.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Groq Cloud [Bật (Fast LLM)]</text>
+<text x="342.0" y="410.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Model: qwen/qwen3.8-27b | gpt-oss-20b</text>
+<rect x="342" y="430" width="175" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="429.5" y="455.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm tra kết nối</text>
+<rect x="534" y="430" width="165" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="616.5" y="455.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đổi ưu tiên</text>
+<rect x="878" y="336" width="530" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="896.0" y="374.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">OpenRouter [Bật (Fallback)]</text>
+<text x="896.0" y="410.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Model: meta-llama/llama-3.3-70b</text>
+<rect x="896" y="430" width="175" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="983.5" y="455.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm tra kết nối</text>
+<rect x="1088" y="430" width="165" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1170.5" y="455.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đổi ưu tiên</text>
+<rect x="324" y="504" width="530" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="342.0" y="542.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">NVIDIA NIM [Dự phòng]</text>
+<text x="342.0" y="578.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Model: meta/llama-3.3-70b-instruct</text>
+<rect x="342" y="598" width="175" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="429.5" y="623.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm tra kết nối</text>
+<rect x="534" y="598" width="165" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="616.5" y="623.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đổi ưu tiên</text>
+<rect x="878" y="504" width="530" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="896.0" y="542.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">OmniGate [Tùy cấu hình]</text>
+<text x="896.0" y="578.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Model: Cổng định tuyến hợp nhất</text>
+<rect x="896" y="598" width="175" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="983.5" y="623.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm tra kết nối</text>
+<rect x="1088" y="598" width="165" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1170.5" y="623.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đổi ưu tiên</text>
+</svg>

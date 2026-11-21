@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="680" viewBox="0 0 1440 680">
+<rect x="0" y="0" width="1440" height="680" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="380" y="28" width="680" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="67.1" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">HỆ THỐNG GIAO DIỆN WEB VIETLEX (27 MÀN HÌNH)</text>
+<rect x="28" y="136" width="444" height="520" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="44" y="164" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">1. Khu vực Công khai &amp; Tra cứu (8 MH)</text>
+<line x1="28" y1="176" x2="472" y2="176" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<polyline points="720.0,92.0 720.0,114.0 250.0,114.0 250.0,136.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="44" y="188" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="215.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 1: Trang chủ Hỏi đáp Pháp luật</text>
+<rect x="44" y="240" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="267.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 2: Kết quả &amp; Ngăn Bằng chứng</text>
+<rect x="44" y="292" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="319.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 3: Tra cứu Văn bản (Siêu dữ liệu)</text>
+<rect x="44" y="344" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="371.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 4: Tra cứu Toàn văn Điều khoản</text>
+<rect x="44" y="396" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="423.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 5: Trình đọc Văn bản Ba cột</text>
+<rect x="44" y="448" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="475.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 6: Tra cứu Sự kiện Hiệu lực</text>
+<rect x="44" y="500" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="527.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 7: Phòng Đánh giá (Evaluation Lab)</text>
+<rect x="44" y="552" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250.0" y="579.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 8: Quyền riêng tư &amp; Điều khoản</text>
+<rect x="498" y="136" width="444" height="520" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="514" y="164" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">2. Tài khoản &amp; Hồ sơ Nghiên cứu (8 MH)</text>
+<line x1="498" y1="176" x2="942" y2="176" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<polyline points="720.0,92.0 720.0,114.0 720.0,114.0 720.0,136.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="514" y="188" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="215.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 9: Đăng nhập &amp; Quota Demo</text>
+<rect x="514" y="240" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="267.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 10: Đăng ký &amp; Khôi phục Mật khẩu</text>
+<rect x="514" y="292" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="319.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 11: Danh sách Hồ sơ Nghiên cứu</text>
+<rect x="514" y="344" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="371.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 12: Chi tiết Hồ sơ &amp; Quy trình 4 bước</text>
+<rect x="514" y="396" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="423.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 13: Tài liệu Cá nhân &amp; Bảng Bằng chứng</text>
+<rect x="514" y="448" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="475.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 14: Công cụ Nghiên cứu Web &amp; Nguồn</text>
+<rect x="514" y="500" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="527.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 15: Trình soạn Báo cáo &amp; Phát hiện</text>
+<rect x="514" y="552" width="412" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="720.0" y="579.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 16: Cài đặt Tài khoản &amp; Phiên</text>
+<rect x="968" y="136" width="444" height="520" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="984" y="164" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">3. Khu vực Quản trị Vận hành (11 MH)</text>
+<line x1="968" y1="176" x2="1412" y2="176" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<polyline points="720.0,92.0 720.0,114.0 1190.0,114.0 1190.0,136.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="984" y="188" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="212.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 17: Tổng quan Vận hành Quản trị</text>
+<rect x="984" y="230" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="254.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 18: Quản trị Nhà cung cấp AI (6 LLM)</text>
+<rect x="984" y="272" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="296.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 19: Nhật ký &amp; Chi tiết Yêu cầu</text>
+<rect x="984" y="314" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="338.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 20: Nhật ký Kiểm toán Quản trị</text>
+<rect x="984" y="356" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="380.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 21: Quản trị Tài khoản &amp; Phân quyền</text>
+<rect x="984" y="398" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="422.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 22: Sổ Đăng ký Hiệu lực Dùng chung</text>
+<rect x="984" y="440" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="464.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 23: Hàng đợi Chất lượng Corpus</text>
+<rect x="984" y="482" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="506.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 24: Xử lý Phản hồi Người dùng</text>
+<rect x="984" y="524" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="548.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 25: Chất lượng Đo lường &amp; Lỗi Bước</text>
+<rect x="984" y="566" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="590.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 26: Thống kê Lưu lượng &amp; Token</text>
+<rect x="984" y="608" width="412" height="36" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1190.0" y="632.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">MH 27: Hệ thống, Giới hạn &amp; Admission</text>
+</svg>

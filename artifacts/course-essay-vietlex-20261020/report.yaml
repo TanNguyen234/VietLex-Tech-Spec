@@ -1,0 +1,182 @@
+preset: dacn
+profile_id: hcmunre_dacn_2026_2027
+variant: report
+output_prefix: VietLex_20261121_v18
+
+project_title: "XÂY DỰNG HỆ THỐNG TRA CỨU VÀ NGHIÊN CỨU PHÁP LUẬT VIỆT NAM ỨNG DỤNG RAG ĐA CHIẾN LƯỢC VÀ KIỂM CHỨNG BẰNG CHỨNG"
+course_name: ""
+course_code: ""
+supervisor_name: "ThS. Định Thị Hồng Loan"
+reviewer_signature_name: null
+author_declaration_label: "Sinh viên thực hiện"
+review_signature_date: "TP. Hồ Chí Minh, ngày… tháng….năm  2026"
+
+students:
+  - name: "Nguyễn Thành Duy Tân"
+    student_id: "1250080266"
+student_class: "12_ĐH_CNPM3"
+student_cohort: ""
+
+institution_lines:
+  - "TRƯỜNG ĐẠI HỌC TÀI NGUYÊN VÀ MÔI TRƯỜNG TP.HCM"
+  - "KHOA CÔNG NGHỆ THÔNG TIN"
+document_type_lines:
+  - "ĐỒ ÁN CHUYÊN NGÀNH CÔNG NGHỆ PHẦN MỀM"
+  - "NGÀNH CÔNG NGHỆ THÔNG TIN"
+location_date: "TP. Hồ Chí Minh, tháng 11 năm 2026"
+
+cover_border: first_page_only
+cover_border_space_pt: 31
+cover_center_symmetric: true
+cover_date_bottom_push_pt: 150
+include_inner_cover: true
+logo_size_cm: 4.5
+logo_asset: "use_cases/hcmunre_dacn_2026_2027/assets/university_logo.png"
+
+header_title_lines:
+  - "Đồ án chuyên ngành: Xây dựng hệ thống tra cứu và nghiên cứu pháp luật Việt Nam"
+  - "ứng dụng RAG đa chiến lược và kiểm chứng bằng chứng"
+
+front_matter:
+  - task_assignment
+  - acknowledgements
+  - declaration
+  - supervisor_review
+  - reviewer_review
+  - work_schedule
+  - abstract
+  - table_of_contents
+  - list_of_figures
+  - list_of_tables
+  - abbreviations
+
+task_assignment_lines:
+  - "Sinh viên thực hiện: Nguyễn Thành Duy Tân   MSSV: 1250080266   Lớp: 12_ĐH_CNPM3"
+  - "Đề tài: XÂY DỰNG HỆ THỐNG TRA CỨU VÀ NGHIÊN CỨU PHÁP LUẬT VIỆT NAM ỨNG DỤNG RAG ĐA CHIẾN LƯỢC VÀ KIỂM CHỨNG BẰNG CHỨNG"
+  - "Giảng viên hướng dẫn: ThS. Định Thị Hồng Loan"
+  - "Nội dung và yêu cầu thực hiện:"
+  - "……………………………………………………………………………………"
+  - "……………………………………………………………………………………"
+  - "……………………………………………………………………………………"
+  - "……………………………………………………………………………………"
+  - "……………………………………………………………………………………"
+  - "……………………………………………………………………………………"
+  - "Ngày giao nhiệm vụ: ………………………………………………………………"
+  - "Ngày hoàn thành dự kiến: …………………………………………………………"
+  - "Giảng viên hướng dẫn xác nhận: ……………………………………………………"
+
+work_schedule_intro: "Lịch dưới đây là kế hoạch dự kiến của đồ án, không ghi công việc đã hoàn thành đúng ngày."
+work_schedule_outro: "Kế hoạch gồm ba giai đoạn: đo lường đáng tin cậy và lập hàng đợi phán quyết (tuần 1–6), đo baseline và thí nghiệm có kiểm soát (tuần 7–10), hoàn thiện các mô-đun V4 và kiểm thử nghiệm thu (tuần 11–15). Các tuần được xếp theo thứ tự phụ thuộc của đặc tả; ngày thực tế có thể khác khi cần ủy quyền cho kiểm thử live."
+work_schedule_rows:
+  - ["Tuần 1 (24/08–28/08/2026)", "Chốt phạm vi VietLex; rà soát kiến trúc V4, cấu hình và ma trận phân quyền theo vai trò; xác định tiêu chí đo theo đặc tả P0.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 2 (31/08–04/09/2026)", "P0: hợp đồng đánh giá thống nhất (tử số, mẫu số, độ phủ, kịch bản bị bỏ qua và lý do); provenance và dấu vân tay mã nguồn.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 3 (07/09–11/09/2026)", "P0: lược đồ tổng hợp duy nhất cho báo cáo; artifact bất biến với đường dẫn tương đối; kiểm thử hồi quy cho hợp đồng đánh giá.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 4 (14/09–18/09/2026)", "P0: kiểm tra tiền điều kiện không gọi nhà cung cấp trả phí; kiểm thử ngoại tuyến đầy đủ; tổng hợp giới hạn còn lại trước P1.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 5 (21/09–25/09/2026)", "P1: sinh hàng đợi phán quyết bất biến cho tập câu hỏi có đáp án tham chiếu, cân bằng câu hỏi một chặng và nhiều chặng.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 6 (28/09–02/10/2026)", "P1: phán quyết từng ứng viên bằng chứng (Điều, Khoản, quyết định, độ tin cậy, ghi chú); chỉ nhãn có nguồn xác thực được ghi nhận.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 7 (05/10–09/10/2026)", "P2: chuẩn bị baseline ba cấu hình trên cùng hệ thống, cùng bản dữ liệu, cùng kho lưu trữ và cùng tập câu hỏi chuẩn.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 8 (12/10–16/10/2026)", "P2: đo stage recall, MRR, nDCG, tỷ lệ trúng trích dẫn chính xác, độ phủ đa chặng, độ trễ và lỗi kỹ thuật; lập báo cáo baseline.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 9 (19/10–23/10/2026)", "P3: thí nghiệm truy hồi lai (RRF, DBSF), mỗi lần chỉ thay một biến; mọi bộ tái xếp hạng nhận cùng tập ứng viên đầu vào.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 10 (26/10–30/10/2026)", "P3: đánh giá kết quả thí nghiệm, đối chiếu chuỗi kiểm chứng hiệu lực văn bản; giữ thay đổi có cải thiện đo được bằng số liệu.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 11 (02/11–06/11/2026)", "V4 Mô-đun 1: bộ định tuyến đa nhà cung cấp AI, kiểm duyệt đầu vào/đầu ra, cache đã kiểm duyệt và giới hạn quota.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 12 (09/11–13/11/2026)", "V4 Mô-đun 2: tìm kiếm web hai tầng, khắc phục lỗi đọc nguồn web và loại bỏ bẫy từ chối sau truy hồi.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 13 (16/11–20/11/2026)", "V4 Mô-đun 3: thu hồi chỉ mục và bảng cũ có điểm khôi phục, nạp lại kho trọng tâm 4 tầng, xếp hạng theo hiệu lực và năm ban hành.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 14 (23/11–27/11/2026)", "V4 Mô-đun 4: truyền luồng NDJSON giao diện, trình đọc văn bản 3 cột, hồ sơ nghiên cứu luật sư và cổng hồi quy đầy đủ.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+  - ["Tuần 15 (30/11–04/12/2026)", "Kiểm thử giao diện trực tiếp theo vai trò và rubric 6 tiêu chí; hoàn thiện báo cáo, ma trận bằng chứng và rà soát trước khi nộp.", "Trường Đại Học Tài Nguyên và Môi Trường Thành Phố Hồ Chí Minh", "", ""]
+
+abbreviations:
+  - term: "API"
+    definition: "Giao diện lập trình ứng dụng (Application Programming Interface)"
+  - term: "BHXH"
+    definition: "Bảo hiểm xã hội"
+  - term: "BLDS"
+    definition: "Bộ luật Dân sự"
+  - term: "BLLĐ"
+    definition: "Bộ luật Lao động"
+  - term: "BLTTDS"
+    definition: "Bộ luật Tố tụng dân sự"
+  - term: "BM25"
+    definition: "Hàm xếp hạng xác suất khớp từ khóa (Best Matching 25)"
+  - term: "BSON"
+    definition: "Định dạng dữ liệu nhị phân JSON của MongoDB (Binary JSON)"
+  - term: "CSDL"
+    definition: "Cơ sở dữ liệu"
+  - term: "CSRF"
+    definition: "Chống giả mạo yêu cầu liên trang (Cross-Site Request Forgery)"
+  - term: "DBSF"
+    definition: "Hợp nhất điểm số chuẩn hóa theo phân phối (Distribution-Based Score Fusion)"
+  - term: "ĐACN"
+    definition: "Đồ án chuyên ngành"
+  - term: "DOCX"
+    definition: "Định dạng tài liệu Microsoft Word chuẩn OpenXML"
+  - term: "ERD"
+    definition: "Sơ đồ thực thể kết hợp (Entity-Relationship Diagram)"
+  - term: "FTS"
+    definition: "Tìm kiếm toàn văn (Full-Text Search)"
+  - term: "GIN"
+    definition: "Chỉ mục đảo tổng quát trong PostgreSQL (Generalized Inverted Index)"
+  - term: "HNGĐ"
+    definition: "Hôn nhân và gia đình"
+  - term: "IDF"
+    definition: "Tần suất nghịch đảo tài liệu (Inverse Document Frequency)"
+  - term: "LLM"
+    definition: "Mô hình ngôn ngữ lớn (Large Language Model)"
+  - term: "MRR"
+    definition: "Thứ hạng nghịch đảo trung bình (Mean Reciprocal Rank)"
+  - term: "NDJSON"
+    definition: "Luồng dữ liệu JSON phân tách theo dòng (Newline-Delimited JSON)"
+  - term: "NĐ-CP"
+    definition: "Nghị định của Chính phủ"
+  - term: "NFC"
+    definition: "Dạng chuẩn hóa tổng hợp Unicode (Normalization Form Canonical Composition)"
+  - term: "QA"
+    definition: "Đảm bảo chất lượng phần mềm (Quality Assurance)"
+  - term: "RAG"
+    definition: "Tạo sinh tăng cường truy hồi (Retrieval-Augmented Generation)"
+  - term: "Ragas"
+    definition: "Bộ khung đánh giá hệ thống RAG không cần tham chiếu đầy đủ"
+  - term: "RBAC"
+    definition: "Kiểm soát truy cập theo vai trò (Role-Based Access Control)"
+  - term: "RRF"
+    definition: "Hợp nhất thứ hạng nghịch đảo (Reciprocal Rank Fusion)"
+  - term: "SHA-256"
+    definition: "Hàm băm mật mã an toàn 256-bit (Secure Hash Algorithm 256)"
+  - term: "TDD"
+    definition: "Phát triển hướng kiểm thử (Test-Driven Development)"
+  - term: "TTFT"
+    definition: "Thời gian chờ tới token đầu tiên (Time To First Token)"
+  - term: "TTL"
+    definition: "Thời gian tồn tại tự động hết hạn của bản ghi (Time To Live)"
+  - term: "UML"
+    definition: "Ngôn ngữ mô hình hóa thống nhất (Unified Modeling Language)"
+  - term: "VBQPPL"
+    definition: "Văn bản quy phạm pháp luật"
+
+figure_source_policy: none
+table_source_policy: scholarly_only
+strip_source_paths: true
+dual_figure_seq: true
+intro_heading_14pt: true
+chapter_heading_numbering: required
+minimum_references: 10
+require_all_sources_cited: true
+ban_wireframe_terms: true
+
+diagrams_dir: diagrams_v18
+screens_dir: qa/live-20261119/screens
+manifest_file: qa/live-20261119/manifest.json
+evidence_file: report-evidence-v17.json
+review_file: review.yaml
+source_project_root: "D:/Download/ProfessionalLegalRAG"
+source_revision: "431003ace17e15c7b7bf3443b1d78c261840dc2b"
+
+content_files:
+  - content/01-loi-cam-on.md
+  - content/02-loi-cam-doan.md
+  - content/03-tom-tat.md
+  - content/04-mo-dau.md
+  - content/05-chuong-1.md
+  - content/06-chuong-2.md
+  - content/07-chuong-3.md
+  - content/08-ket-luan.md
+  - content/09-phu-luc.md

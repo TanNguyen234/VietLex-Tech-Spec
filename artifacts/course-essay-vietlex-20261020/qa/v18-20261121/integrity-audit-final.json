@@ -1,0 +1,3478 @@
+{
+  "schema_version": "1.0",
+  "audit_kind": "ETHICAL_ACADEMIC_INTEGRITY",
+  "ai_detection_performed": false,
+  "detector_evasion_assistance": false,
+  "document": {
+    "path": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\output\\VietLex_20261121_v18_final.docx",
+    "sha256": "af69dbfcc87035bbe0efbc6065c51c69efee920f5038b57f9aece2c19ec9afed",
+    "size_bytes": 7702835
+  },
+  "profile": {
+    "profile_id": "hcmunre_dacn_2026_2027",
+    "profile_version": 2,
+    "minimum_references": 10,
+    "prefer_primary_source": true,
+    "require_reviewed_sources": true,
+    "long_quote_words": 40,
+    "quote_citation_words": 8,
+    "repeated_opening_words": 3,
+    "repeated_opening_minimum": 4,
+    "ngram_size": 5,
+    "repeated_ngram_minimum": 4,
+    "review_punctuation": [
+      "em_dash",
+      "left_curly_double_quote",
+      "right_curly_double_quote",
+      "left_curly_single_quote",
+      "right_curly_single_quote",
+      "ellipsis",
+      "non_breaking_space"
+    ]
+  },
+  "coverage": {
+    "paragraph_records": 1161,
+    "nonempty_story_counts": {
+      "body": 758,
+      "footer": 1,
+      "header": 1,
+      "table": 288
+    },
+    "stories": [
+      "body",
+      "table",
+      "header",
+      "footer"
+    ]
+  },
+  "status": "WARN",
+  "summary": {
+    "PASS": 9,
+    "WARN": 4,
+    "FAIL": 0,
+    "SKIPPED": 0
+  },
+  "gates": {
+    "invisible_unicode": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "DETERMINISTIC_INTEGRITY_CHECK"
+    },
+    "typography_punctuation_review": {
+      "status": "WARN",
+      "finding_count": 4,
+      "findings": [
+        {
+          "punctuation": "em_dash",
+          "codepoint": "U+2014",
+          "occurrences": 16
+        },
+        {
+          "punctuation": "left_curly_double_quote",
+          "codepoint": "U+201C",
+          "occurrences": 5
+        },
+        {
+          "punctuation": "right_curly_double_quote",
+          "codepoint": "U+201D",
+          "occurrences": 5
+        },
+        {
+          "punctuation": "ellipsis",
+          "codepoint": "U+2026",
+          "occurrences": 70
+        }
+      ],
+      "classification": "STYLE_REVIEW_NOT_AI_EVIDENCE",
+      "configured": [
+        "em_dash",
+        "left_curly_double_quote",
+        "right_curly_double_quote",
+        "left_curly_single_quote",
+        "right_curly_single_quote",
+        "ellipsis",
+        "non_breaking_space"
+      ]
+    },
+    "long_verbatim_quotes": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "HUMAN_REVIEW_REQUIRED",
+      "word_threshold": 40
+    },
+    "quotes_lacking_adjacent_citation": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "HUMAN_REVIEW_REQUIRED",
+      "word_threshold": 8,
+      "adjacency": "same, previous, or next paragraph in the same story"
+    },
+    "numeric_citation_bibliography_consistency": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "DETERMINISTIC_CROSS_CHECK",
+      "citation_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "bibliography_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "source_evidence": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "REGISTRY_AND_DOCUMENT_CROSS_CHECK",
+      "minimum_references": 10,
+      "document_reference_count": 20,
+      "registry": {
+        "path": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\report-evidence-v17.json",
+        "exists": true,
+        "sha256": "9d88b2885ac15ea0959f3b519f4b7680593240fb4a246b52a3c8e2e774f0a23c",
+        "record_count": 20,
+        "record_ids": [
+          "cormack-2009-rrf",
+          "doi-10-18653-v1-2020-emnlp-main-550",
+          "doi-10-18653-v1-2021-naacl-main-200",
+          "doi-10-18653-v1-2022-acl-long-297",
+          "doi-10-18653-v1-2023-eacl-main-148",
+          "doi-10-18653-v1-2024-eacl-demo-16",
+          "doi-10-18653-v1-2024-nllp-1-14",
+          "doi-10-18653-v1-2025-nllp-1-3",
+          "doi-10-18653-v1-2026-eacl-long-8",
+          "doi-10-18653-v1-2026-findings-eacl-110",
+          "doi-10-18653-v1-d19-1410",
+          "khattab-2020-colbert",
+          "lewis-2020-rag",
+          "nogueira2019rerank",
+          "robertson-2009-bm25",
+          "vn-blds-2015",
+          "vn-blld-2019",
+          "vn-dn-2020",
+          "vn_bhvbqppl2015",
+          "vn_nd30_2020"
+        ]
+      },
+      "verified_record_count": 20,
+      "primary_record_count": 15,
+      "synthetic_record_count": 0,
+      "linked_evidence_id_count": 20,
+      "require_reviewed_sources": true,
+      "primary_status": "EXPLICIT_TAG_ONLY"
+    },
+    "quantitative_claims_lacking_citation": {
+      "status": "WARN",
+      "finding_count": 59,
+      "findings": [
+        {
+          "story": "body",
+          "paragraph_index": 47,
+          "excerpt": "Các thông số kiến trúc, công thức chuẩn hóa, quy trình tuyển chọn dữ liệu, kết quả kiểm thử và nhận định về hệ thống trong đồ án được ghi nhận trung thực từ cấu hình và kết quả vận hành thực tế của hệ thống VietLex V4. K"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 49,
+          "excerpt": "Đồ án không tuyên bố hệ thống đã đạt chuẩn nghiệm thu pháp lý độc lập hoặc có thể thay thế hoạt động tư vấn chuyên môn của luật sư. Các giới hạn về độ phủ của kho đám mây so với kho lưu trữ lịch sử, sự đánh đổi giữa tốc "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 89,
+          "excerpt": "Đề tài xây dựng và kiểm chứng hệ thống VietLex V4 phục vụ hỏi đáp, tra cứu và nghiên cứu pháp luật Việt Nam trên kho trọng tâm gồm 6.541 văn bản tuyển chọn bốn tầng từ 518.255 hồ sơ gốc. Dữ liệu đồng bộ 1:1:1 giữa 4 bảng"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 91,
+          "excerpt": "Về thực nghiệm, bộ kiểm thử ngoại tuyến ngày 19/11/2026 đạt 2.556/2.556 test (0 lỗi, 6 ca live giữ NOT RUN, chạy 357,54 giây). Tập chuẩn 31 câu hỏi ngày 18/11 đạt 30/31 câu (tăng từ 13/31 baseline 17/11; trung vị TTFT 13"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 343,
+          "excerpt": "Đề tài có tính thực tiễn trực tiếp vì được xây dựng và kiểm định trên dữ liệu và dịch vụ vận hành thực tế: tập dữ liệu quy phạm pháp luật tiếng Việt lớn được sàng lọc chất lượng xuống kho trọng tâm 6.541 văn bản và 224.9"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 351,
+          "excerpt": "– Đối tượng nghiên cứu: Kiến trúc hệ thống hỏi đáp, tra cứu và nghiên cứu pháp luật Việt Nam ứng dụng Tạo sinh tăng cường truy hồi (RAG) đa chiến lược, kiểm chứng bằng chứng, phân rã giao diện web 27 màn hình và cơ sở dữ"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 352,
+          "excerpt": "– Phạm vi dữ liệu: Kho nguồn lịch sử gồm 518.255 văn bản quy phạm pháp luật tiếng Việt được sàng lọc theo 4 tầng thẩm quyền xuống 6.541 văn bản trọng tâm (cấu thành 224.999 điểm vector lai và 6.541 bản ghi toàn văn trên "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 353,
+          "excerpt": "– Phạm vi thử nghiệm: Bao gồm kết quả chạy bộ kiểm thử tự động ngoại tuyến (2.556/2.556 test đạt), kiểm thử benchmark 31 câu hỏi chuẩn và Golden-50/Ragas ngày 18/11/2026, phiên kiểm thử giao diện trực tiếp trên Chrome hi"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 357,
+          "excerpt": "– Thực nghiệm hướng kiểm thử (TDD) và đánh giá đa trục: Áp dụng quy trình cô lập lỗi bằng unit test hồi quy trước khi sửa (6 nhóm lỗi BF-01 đến BF-06), kiểm thử tương tác trình duyệt hiển thị theo thao tác người dùng thậ"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 386,
+          "excerpt": "Song song với RRF, hợp nhất theo phân phối điểm số (DBSF) chuẩn hóa điểm thô từng nhánh theo trung bình và độ lệch chuẩn của tập ứng viên truy vấn trước khi tổ hợp tuyến tính, giúp bảo toàn khoảng cách độ tin cậy giữa ứn"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 394,
+          "excerpt": "Điểm thách thức cốt lõi của miền dữ liệu pháp luật Việt Nam là tính biến động hiệu lực theo thời gian thực: một câu hỏi về lương tối thiểu vùng hay bảo hiểm xã hội một lần tại năm 2026 không thể áp dụng nguyên văn các ng"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 397,
+          "excerpt": "– Dữ liệu nguồn quy phạm: Tập dữ liệu gốc tiếng Việt chuẩn hóa trong kho SQLite nén Zstd dung lượng 3,31 GB gồm 518.255 văn bản quy phạm pháp luật, được lọc chất lượng và tuyển chọn theo bốn tầng xuống kho trọng tâm 6.54"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 399,
+          "excerpt": "– Kho chỉ mục vector lai (Qdrant Cloud): Lưu trữ collection chính V3 gồm 224.999 điểm vector (mỗi điểm gắn đồng thời một vector dày 1.024 chiều từ Google Vertex AI gemini-embedding-2 theo khoảng cách Cosine và một vector"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 401,
+          "excerpt": "– Tầng ứng dụng, kiểm duyệt và mô hình sinh: Máy chủ web bất đồng bộ FastAPI cùng mẫu giao diện Jinja2 phát luồng NDJSON; bộ kiểm duyệt hai đầu NeMo Guardrails bảo vệ đầu vào/đầu ra; bộ định tuyến 6 nhà cung cấp LLM (Goo"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 403,
+          "excerpt": "Tổng hợp các khoảng trống giữa yêu cầu thực tế của người tra cứu pháp luật Việt Nam với các hệ thống RAG thông thường, VietLex xác định bốn hướng khắc phục trọng tâm (minh họa ở Sơ đồ 1.1) và khép kín thành vòng đời bốn "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 409,
+          "excerpt": "Cụ thể, trụ cột tuyển chọn dữ liệu bốn tầng cung cấp nền chứng cứ sạch và đồng bộ 1:1:1 giữa Supabase và Qdrant; trụ cột truy hồi – kiểm chứng bảo đảm tính xác thực ở mức Điều, Khoản và tên miền .gov.vn; trụ cột hồ sơ ng"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 418,
+          "excerpt": "Hệ thống VietLex V4 được tổ chức theo kiến trúc phân tầng năm lớp lỏng lẻo về phụ thuộc nhưng chặt chẽ về hợp đồng dữ liệu, thể hiện qua Sơ đồ 2.1."
+        },
+        {
+          "story": "body",
+          "paragraph_index": 423,
+          "excerpt": "– Lớp 2 — Cổng web FastAPI và kiểm soát truy cập: Tiếp nhận yêu cầu HTTP/HTTPS bất đồng bộ, quản lý phiên cookie người dùng, kiểm tra mã chống giả mạo CSRF cho các biểu mẫu ghi, thực thi kiểm soát truy cập theo ba vai tr"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 426,
+          "excerpt": "– Lớp 5 — Tầng lưu trữ đám mây và ngoại tuyến: Gồm Supabase PostgreSQL (toàn văn 6.541 văn bản và xuất bản nguyên tử), Qdrant Cloud (collection vector lai V3, collection tìm toàn văn cụm từ và 2 collection thử nghiệm), M"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 434,
+          "excerpt": "Hệ thống xuất phát từ bộ dữ liệu văn bản quy phạm pháp luật tiếng Việt vohuutridung/vietnamese-legal-documents (mã phiên bản HuggingFace 4d4e10b201544e8a4c49a1d3fa496595a7d486d0), được chuyển đổi và lưu trữ cục bộ thành "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 437,
+          "excerpt": "– Văn bản tiếng Anh chưa dịch và dị bản metadata: Hệ thống phát hiện và loại 77 văn bản tiếng Anh chưa biên dịch tiếng Việt (tiêu biểu như văn bản mã 387595), 1 văn bản sai lệch siêu dữ liệu cấu trúc và 2 bản ghi chứa cờ"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 438,
+          "excerpt": "– Chuẩn hóa mã và gắn nhãn hết hiệu lực: Toàn bộ tiêu đề, số hiệu và thân văn bản được chuyển sang chuẩn Unicode tổng hợp NFC để khắc phục lỗi lệch dấu thanh khi đối khớp chuỗi; đồng thời 44 văn bản đã có quy định thay t"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 446,
+          "excerpt": "– Đóng gói gom Khoản (`pack_article_clause_chunks`): Đối với các Điều dài hơn 320 token phải tách xuống cấp Khoản, thuật toán tự động gom các Khoản ngắn liên tiếp thuộc cùng một Điều vào chung một gói đoạn cho tới khi ti"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 465,
+          "excerpt": "Mỗi đoạn cấu trúc sau Thuật toán 2.1 được mã hóa đồng thời thành hai biểu diễn vector độc lập để nạp vào cùng một điểm trong collection V3 trên Qdrant Cloud:"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 471,
+          "excerpt": "Trong đó hệ số bão hòa tần suất k1 = 1,2, hệ số chuẩn hóa độ dài b = 0,75, và độ dài trung bình tài liệu đo thực trên toàn kho tuyển chọn là avgdl = 979,1241640033913 từ tố. Để giảm kích thước chỉ mục trên Qdrant mà khôn"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 473,
+          "excerpt": "Trong đó thành phần IDF toàn cục được Qdrant tự động áp dụng ở máy chủ qua cờ modifier = idf. Cuối bước nạp, hệ thống chạy đối soát 1:1:1 xác nhận Supabase legal_documents đạt 6.541 văn bản (xuất bản nguyên tử qua hàm pu"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 479,
+          "excerpt": "Ở cấp độ thực thi chi tiết bên trong bộ điều phối, mỗi lượt hỏi đáp đi qua 13 giai đoạn kiểm soát chặt chẽ mô tả tại Bảng 2.3."
+        },
+        {
+          "story": "body",
+          "paragraph_index": 484,
+          "excerpt": "Để ưu tiên đúng văn bản hiện hành có thẩm quyền cao hơn mà vẫn cho phép tra cứu lịch sử khi người dùng nêu rõ năm ban hành, VietLex áp dụng hàm điều chỉnh điểm _apply_validity_and_recency_ranking trên mỗi ứng viên d có d"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 500,
+          "excerpt": "Khi câu hỏi liên quan tới quy định mới ban hành (ví dụ Nghị định số 293/2025/NĐ-CP về lương tối thiểu vùng hiệu lực từ 01/01/2026) hoặc văn bản ngoài kho nội bộ 6.541 tài liệu, luồng DEEP_READING dành ngân sách tổng 60 g"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 515,
+          "excerpt": "Đầu ra: Câu trả lời sạch ký hiệu LaTeX dư, chuẩn Unicode NFC và nhất quán 100% Điều/Khoản với chứng cứ."
+        },
+        {
+          "story": "body",
+          "paragraph_index": 518,
+          "excerpt": "– Tìm kiếm web nghiên cứu sâu theo hồ sơ (`FreeWebResearchService`): Áp dụng tổng ngân sách 180 giây chia ba pha (60s khám phá truy vấn, 105s đọc và tách đoạn, 15s lưu bằng chứng), tối đa 5 truy vấn, độ đồng thời 2, đọc "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 519,
+          "excerpt": "– Worker bóc tách tài liệu cá nhân (`DocumentWorker`): Tệp hợp đồng hoặc dự thảo do người dùng tải lên được giới hạn kích thước <= 20 MB và <= 200 trang. Quá trình đọc cấu trúc danh sách đánh số tự động và bảng biểu tron"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 522,
+          "excerpt": "Kế thừa kiến trúc phân tầng và các đường ống xử lý ở trên, phần này trình bày trọn vẹn bộ mô hình phân tích và thiết kế hướng đối tượng theo chuẩn UML: sơ đồ phân rã kiến trúc giao diện (4 sơ đồ), sơ đồ luồng chính (3 sơ"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 527,
+          "excerpt": "Đi sâu vào từng khu vực người dùng, Sơ đồ 2.5 mô tả phân rã khu vực Công khai và Tra cứu gồm ba cụm hỏi đáp, tra cứu văn bản 3 cột và hiệu lực – đánh giá (bảo đảm toàn bộ route công khai trả trạng thái hoạt động bình thư"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 535,
+          "excerpt": "Ba luồng tương tác xương sống của người dùng được khái quát qua Sơ đồ 2.8 (hỏi đáp đa lượt và đối chiếu bằng chứng trên trang chủ), Sơ đồ 2.9 (tra cứu siêu dữ liệu/toàn văn, đọc văn bản 3 cột và đối chiếu hiệu lực) và Sơ"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 550,
+          "excerpt": "Hệ thống phục vụ ba tác nhân với ranh giới quyền hạn rõ ràng: Khách truy cập (Sơ đồ 2.13, gồm 7 ca sử dụng UC-01 đến UC-07), Người dùng đã đăng nhập kế thừa toàn bộ quyền Khách và mở rộng thêm quản lý phiên/hồ sơ/nghiên "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 568,
+          "excerpt": "Ba kịch bản trao đổi thông điệp theo trục thời gian được đặc tả ở Sơ đồ 2.19 (tương tác 6 đối tượng phát luồng hỏi đáp NDJSON kèm kiểm duyệt NeMo và sửa Khoản), Sơ đồ 2.20 (tương tác tra cứu 4 đối tượng kết nối Qdrant Bo"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 576,
+          "excerpt": "Các máy trạng thái giúp kiểm soát vòng đời phía trình duyệt và tiến trình nền gồm: Sơ đồ 2.22 (trạng thái phiên hỏi đáp trên trình duyệt: sẵn sàng, đang phát luồng NDJSON, hoàn tất dẫn nguồn, người dùng bấm dừng hoặc rơi"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 587,
+          "excerpt": "– Trang chủ hỏi đáp và kết quả đối chiếu bằng chứng (Sơ đồ 2.25 – Sơ đồ 2.26): Bố cục gồm thanh điều hướng trên cùng (nút chuyển nhanh sang tìm văn bản, hiệu lực, Evaluation Lab, hồ sơ, đăng nhập), thanh bên trái liệt kê"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 597,
+          "excerpt": "– Trình đọc toàn văn ba cột, tra cứu hiệu lực, Evaluation Lab và trang pháp lý (Sơ đồ 2.29 – Sơ đồ 2.32): Trình đọc toàn văn văn bản chia màn hình thành ba cột cân đối: cột trái cố định rộng 230 px chứa mục lục toàn bộ C"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 607,
+          "excerpt": "Nhóm Tài khoản và Hồ sơ nghiên cứu gồm 8 màn hình phục vụ xác thực người dùng, quản lý không gian làm việc luật sư bốn bước, bóc tách tài liệu cá nhân và biên tập báo cáo bàn giao:"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 613,
+          "excerpt": "– Danh sách hồ sơ, chi tiết tiến độ 4 bước, tài liệu cá nhân và bảng bằng chứng (Sơ đồ 2.35 – Sơ đồ 2.37): Màn hình danh sách cô lập dữ liệu hoàn toàn theo (user_id, client_id). Khi mở một hồ sơ, thanh bên điều hướng chi"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 629,
+          "excerpt": "– Tổng quan vận hành, quản trị nhà cung cấp AI, nhật ký yêu cầu và kiểm toán (Sơ đồ 2.41 – Sơ đồ 2.44): Màn hình Tổng quan trình bày các thẻ KPI requests, lưu lượng 6 nhà cung cấp, cảnh báo admission và trạng thái kho 6."
+        },
+        {
+          "story": "body",
+          "paragraph_index": 638,
+          "excerpt": "– Quản trị tài khoản, sổ hiệu lực chung, hàng đợi Corpus và phản hồi (Sơ đồ 2.45 – Sơ đồ 2.48): Trang Tài khoản cho phép tìm theo email và thực hiện thao tác bật/vô hiệu hóa, cấp/hạ quyền Admin và thu hồi phiên (bảng bọc"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 647,
+          "excerpt": "– Phân tích chất lượng/lỗi, thống kê usage thực đo và kiểm tra hệ thống/admission (Sơ đồ 2.49 – Sơ đồ 2.51): Ba màn hình phân tích chuyên sâu giúp quản trị viên theo dõi độ đầy đủ dữ liệu đánh giá Ragas, nhóm tối đa 30 l"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 655,
+          "excerpt": "Kiến trúc lưu trữ đa kho của VietLex được mô hình hóa trực quan trên Sơ đồ thực thể kết hợp (ERD) ở Sơ đồ 2.52, thể hiện đầy đủ 4 bảng toàn văn trên Supabase PostgreSQL, 4 collection vector trên Qdrant Cloud và 9 collect"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 698,
+          "excerpt": "Sáu kịch bản kiểm thử tự động gắn nhãn trực tuyến (live) được tách riêng ở trạng thái NOT RUN trong lượt chạy ngoại tuyến để tránh gọi API ngoài ý muốn khi kiểm tra nhanh. Bảng 3.3 trình bày rõ lý do và phạm vi bù trừ tư"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 701,
+          "excerpt": "Phiên kiểm thử giao diện trực tiếp ngày 19/11/2026 được thực thi trên trình duyệt Google Chrome hiển thị theo đúng luồng thao tác nhấp chuột của người dùng thật xuyên suốt ba vai trò: Khách ẩn danh, Người dùng đã đăng nh"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 708,
+          "excerpt": "Khu vực công khai và tra cứu được kiểm chứng trực tiếp qua 15 màn hình (Hình 3.1 đến Hình 3.15), phản ánh đầy đủ giao diện khởi tạo, tiến trình phát luồng NDJSON theo thời gian thực, 5 kịch bản hỏi đáp trọng tâm (6 lượt "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 721,
+          "excerpt": "Trên Hình 3.5, kịch bản B02 — trường hợp duy nhất từng bị gián đoạn HTTP 503 ở đợt đo 18/11 — đã hoàn tất bình thường với HTTP 200 trong 17,365 giây qua 23 nút nguồn, phân biệt rõ quy định chuyển tiếp giữa người tham gia"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 760,
+          "excerpt": "Sáu màn hình đại diện phân hệ Quản trị (Hình 3.22 đến Hình 3.27) xác nhận bảng điều khiển tổng quan vận hành, trang quản trị sáu nhà cung cấp AI, nhật ký kiểm toán hành động quản trị viên, nhật ký chi tiết các lượt truy "
+        },
+        {
+          "story": "body",
+          "paragraph_index": 776,
+          "excerpt": "Trong phiên kiểm thử trình duyệt trực tiếp ngày 19/11/2026, đội ngũ QA phát hiện thêm 6 nhóm lỗi thực tế (BF-01 đến BF-06). Toàn bộ 6 lỗi đều được xử lý theo đúng quy trình Phát triển hướng kiểm thử (TDD): viết 9 bài kiể"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 779,
+          "excerpt": "Độ tin cậy câu trả lời trong phiên kiểm thử giao diện trực tiếp ngày 19/11/2026 được chấm trên 5 kịch bản hỏi đáp đại diện (tổng 6 lượt hỏi) theo Rubric sáu tiêu chí (C1 đúng trọng tâm kết luận, C2 dẫn đúng số hiệu Điều/"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 783,
+          "excerpt": "Để trực quan hóa sự nhảy vọt từ 13/31 câu đạt ở Baseline (17/11) lên 30/31 câu đạt ở VietLex V4 (18/11) trên từng lĩnh vực pháp luật, Hình 3.28 đối chiếu phân bố số câu đạt qua toàn bộ 11 nhóm miền. Dễ thấy các nhóm từng"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 789,
+          "excerpt": "Khác với tập 31 câu hỏi kiểm tra tính đúng thực tiễn đầu–cuối, bộ chuẩn Golden-50 tập trung đo lường cân bằng giữa tốc độ truy hồi, độ phủ từng cấp tài liệu (Document / Article / Clause), độ phủ đa chặng và các chỉ số gi"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 793,
+          "excerpt": "Phân tích sâu từ Bảng 3.10 và Hình 3.30 cho thấy một bài học kỹ thuật quan trọng: việc thay thế chuỗi tái xếp hạng nặng ở Baseline bằng truy hồi lai V3 kết hợp đóng gói nhiều Khoản cùng Điều và cứu văn bản gốc giúp tốc đ"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 798,
+          "excerpt": "Tổng hợp toàn bộ bằng chứng thực nghiệm đa trục (2.556 kiểm thử tự động ngoại tuyến, 27 màn hình thực tế kiểm thử trực tiếp với mongo_delta = 0, 5/5 kịch bản Rubric đạt 6/6, 30/31 câu chuẩn ngày 18/11 kèm B02 hồi phục ng"
+        },
+        {
+          "story": "body",
+          "paragraph_index": 820,
+          "excerpt": "Bảng P1.1 tổng hợp 10 tuyến chức năng tiêu biểu xuyên suốt ba vai trò người dùng cùng trạng thái kiểm thử thực tế trên trình duyệt Google Chrome hiển thị ngày 19/11/2026."
+        },
+        {
+          "story": "body",
+          "paragraph_index": 823,
+          "excerpt": "Bảng P2.1 cung cấp số liệu đo từng câu hỏi từ Q01 đến Q31 trong đợt benchmark đầy đủ ngày 18/11/2026 so với đợt chạy baseline ngày 17/11/2026, bao gồm nhóm lĩnh vực, trạng thái đạt/không đạt, thời gian tới token đầu (TTF"
+        }
+      ],
+      "classification": "HUMAN_REVIEW_HEURISTIC_NOT_PROOF",
+      "scope": "Explicit units, percentages, measurements, or count/performance context; structural labels, software versions, and database cells are excluded."
+    },
+    "repetitive_prose_review": {
+      "status": "WARN",
+      "finding_count": 84,
+      "findings": [
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "cấu trúc bảng",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 271,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 272,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 273,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 274,
+              "sentence_index": 1
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "cấu trúc collection",
+          "occurrences": 13,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 275,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 276,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 277,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 278,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 279,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 280,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 281,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 282,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 283,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 284,
+              "sentence_index": 1
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "giảng viên hướng",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 6,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 18,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 27,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 37,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 66,
+              "sentence_index": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "hồ chí minh",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 11,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 23,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 65,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 81,
+              "sentence_index": 1
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "sinh viên thực",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 7,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 19,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 25,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 43,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 50,
+              "sentence_index": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "sơ đồ 2",
+          "occurrences": 54,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 179,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 180,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 181,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 182,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 183,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 184,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 185,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 186,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 187,
+              "sentence_index": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 188,
+              "sentence_index": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "sơ đồ màn",
+          "occurrences": 27,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 203,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 204,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 205,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 206,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 207,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 208,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 209,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 210,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 211,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 212,
+              "sentence_index": 1
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "sơ đồ phân",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 182,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 183,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 184,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 185,
+              "sentence_index": 1
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "định thị hồng",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 6,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 18,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 27,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 39,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 68,
+              "sentence_index": 1
+            }
+          ]
+        },
+        {
+          "kind": "repeated_sentence_opening",
+          "text": "ảnh màn hình",
+          "occurrences": 27,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 233,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 234,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 235,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 236,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 237,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 238,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 239,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 240,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 241,
+              "sentence_index": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 242,
+              "sentence_index": 1
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "0 8333 xuống 0 7115",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 91,
+              "token_offset": 118
+            },
+            {
+              "story": "body",
+              "paragraph_index": 793,
+              "token_offset": 152
+            },
+            {
+              "story": "body",
+              "paragraph_index": 800,
+              "token_offset": 28
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 160
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "11 2026 và vietlex v4",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 260,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 298,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 301,
+              "token_offset": 14
+            },
+            {
+              "story": "body",
+              "paragraph_index": 789,
+              "token_offset": 102
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "5 kịch bản hỏi đáp",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 296,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 353,
+              "token_offset": 54
+            },
+            {
+              "story": "body",
+              "paragraph_index": 708,
+              "token_offset": 40
+            },
+            {
+              "story": "body",
+              "paragraph_index": 779,
+              "token_offset": 21
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "bản quy phạm pháp luật",
+          "occurrences": 14,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 41,
+              "token_offset": 20
+            },
+            {
+              "story": "body",
+              "paragraph_index": 48,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 88,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 267,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 336,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 339,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 352,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 364,
+              "token_offset": 39
+            },
+            {
+              "story": "body",
+              "paragraph_index": 369,
+              "token_offset": 28
+            },
+            {
+              "story": "body",
+              "paragraph_index": 393,
+              "token_offset": 3
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "bộ kiểm thử tự động",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 50
+            },
+            {
+              "story": "body",
+              "paragraph_index": 290,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 353,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 696,
+              "token_offset": 22
+            },
+            {
+              "story": "body",
+              "paragraph_index": 801,
+              "token_offset": 26
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "bộ luật lao động 2019",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 393,
+              "token_offset": 59
+            },
+            {
+              "story": "body",
+              "paragraph_index": 442,
+              "token_offset": 57
+            },
+            {
+              "story": "body",
+              "paragraph_index": 716,
+              "token_offset": 33
+            },
+            {
+              "story": "body",
+              "paragraph_index": 726,
+              "token_offset": 110
+            },
+            {
+              "story": "body",
+              "paragraph_index": 731,
+              "token_offset": 28
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "chiến lược và kiểm chứng",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 25
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 20
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "công khai và tra cứu",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 422,
+              "token_offset": 60
+            },
+            {
+              "story": "body",
+              "paragraph_index": 527,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 708,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 809,
+              "token_offset": 21
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "cơ sở dữ liệu đa",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 230,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 44
+            },
+            {
+              "story": "body",
+              "paragraph_index": 359,
+              "token_offset": 67
+            },
+            {
+              "story": "body",
+              "paragraph_index": 365,
+              "token_offset": 78
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "cứu pháp luật việt nam",
+          "occurrences": 9,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 16
+            },
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 14
+            },
+            {
+              "story": "body",
+              "paragraph_index": 403,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 806,
+              "token_offset": 24
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "cứu và nghiên cứu pháp",
+          "occurrences": 9,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 16
+            },
+            {
+              "story": "body",
+              "paragraph_index": 340,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 806,
+              "token_offset": 21
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "diện trực tiếp ngày 19",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 701,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 779,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 801,
+              "token_offset": 50
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 86
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "dụng rag đa chiến lược",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 14
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 14
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 16
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 22
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 17
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "dựng hệ thống tra cứu",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 4
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "giao diện trực tiếp ngày",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 701,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 779,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 801,
+              "token_offset": 49
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 85
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "giao diện trực tiếp trên",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 65
+            },
+            {
+              "story": "body",
+              "paragraph_index": 349,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 353,
+              "token_offset": 39
+            },
+            {
+              "story": "body",
+              "paragraph_index": 693,
+              "token_offset": 11
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "giảm từ 0 8333 xuống",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 91,
+              "token_offset": 116
+            },
+            {
+              "story": "body",
+              "paragraph_index": 793,
+              "token_offset": 150
+            },
+            {
+              "story": "body",
+              "paragraph_index": 800,
+              "token_offset": 26
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 158
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "hiến pháp bộ luật luật",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 339,
+              "token_offset": 64
+            },
+            {
+              "story": "body",
+              "paragraph_index": 486,
+              "token_offset": 102
+            },
+            {
+              "story": "body",
+              "paragraph_index": 799,
+              "token_offset": 34
+            },
+            {
+              "story": "body",
+              "paragraph_index": 807,
+              "token_offset": 54
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "hiệu lực tại thời điểm",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 41,
+              "token_offset": 86
+            },
+            {
+              "story": "body",
+              "paragraph_index": 88,
+              "token_offset": 37
+            },
+            {
+              "story": "body",
+              "paragraph_index": 339,
+              "token_offset": 39
+            },
+            {
+              "story": "body",
+              "paragraph_index": 369,
+              "token_offset": 48
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "hình kết quả hỏi đáp",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 235,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 237,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 238,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 240,
+              "token_offset": 5
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "hệ thống tra cứu và",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 806,
+              "token_offset": 18
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "học tài nguyên và môi",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 0,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 12,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 40,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 361,
+              "token_offset": 13
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "hồ sơ nghiên cứu luật",
+          "occurrences": 8,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 111
+            },
+            {
+              "story": "body",
+              "paragraph_index": 343,
+              "token_offset": 90
+            },
+            {
+              "story": "body",
+              "paragraph_index": 348,
+              "token_offset": 26
+            },
+            {
+              "story": "body",
+              "paragraph_index": 400,
+              "token_offset": 28
+            },
+            {
+              "story": "body",
+              "paragraph_index": 517,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 535,
+              "token_offset": 62
+            },
+            {
+              "story": "body",
+              "paragraph_index": 746,
+              "token_offset": 33
+            },
+            {
+              "story": "body",
+              "paragraph_index": 809,
+              "token_offset": 57
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "hồ sơ nghiên cứu và",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 214,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 252,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 422,
+              "token_offset": 71
+            },
+            {
+              "story": "body",
+              "paragraph_index": 527,
+              "token_offset": 66
+            },
+            {
+              "story": "body",
+              "paragraph_index": 597,
+              "token_offset": 95
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "khoa công nghệ thông tin",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 1,
+              "token_offset": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 13,
+              "token_offset": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 40,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 361,
+              "token_offset": 6
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "khoản và hồ sơ nghiên",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 422,
+              "token_offset": 69
+            },
+            {
+              "story": "body",
+              "paragraph_index": 527,
+              "token_offset": 64
+            },
+            {
+              "story": "body",
+              "paragraph_index": 607,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 809,
+              "token_offset": 55
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "kiểm thử giao diện trực",
+          "occurrences": 9,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 63
+            },
+            {
+              "story": "body",
+              "paragraph_index": 349,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 353,
+              "token_offset": 37
+            },
+            {
+              "story": "body",
+              "paragraph_index": 693,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 701,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 779,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 781,
+              "token_offset": 25
+            },
+            {
+              "story": "body",
+              "paragraph_index": 801,
+              "token_offset": 47
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 83
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "kiểm thử tự động ngoại",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 51
+            },
+            {
+              "story": "body",
+              "paragraph_index": 290,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 349,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 353,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 696,
+              "token_offset": 23
+            },
+            {
+              "story": "body",
+              "paragraph_index": 798,
+              "token_offset": 12
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "kết quả hỏi đáp kịch",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 235,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 237,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 238,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 240,
+              "token_offset": 6
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "luật việt nam ứng dụng",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 16
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "lược và kiểm chứng bằng",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 20
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 26
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 21
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "màn hình kết quả hỏi",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 235,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 237,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 238,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 240,
+              "token_offset": 4
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "mô hình ngôn ngữ lớn",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 88,
+              "token_offset": 45
+            },
+            {
+              "story": "body",
+              "paragraph_index": 321,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 339,
+              "token_offset": 132
+            },
+            {
+              "story": "body",
+              "paragraph_index": 406,
+              "token_offset": 56
+            },
+            {
+              "story": "body",
+              "paragraph_index": 413,
+              "token_offset": 47
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "nam ứng dụng rag đa",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 14
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 20
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 15
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "nghiên cứu pháp luật việt",
+          "occurrences": 8,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 15
+            },
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 806,
+              "token_offset": 23
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "nghiên cứu web chính thức",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 196,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 201,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 216,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 560,
+              "token_offset": 81
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "người dùng đã đăng nhập",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 343,
+              "token_offset": 85
+            },
+            {
+              "story": "body",
+              "paragraph_index": 517,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 550,
+              "token_offset": 29
+            },
+            {
+              "story": "body",
+              "paragraph_index": 701,
+              "token_offset": 40
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "pháp luật việt nam ứng",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 15
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "phạm pháp luật tiếng việt",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 343,
+              "token_offset": 29
+            },
+            {
+              "story": "body",
+              "paragraph_index": 352,
+              "token_offset": 14
+            },
+            {
+              "story": "body",
+              "paragraph_index": 434,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 807,
+              "token_offset": 23
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "quy phạm pháp luật tiếng",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 343,
+              "token_offset": 28
+            },
+            {
+              "story": "body",
+              "paragraph_index": 352,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 434,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 807,
+              "token_offset": 22
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "quả hỏi đáp kịch bản",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 235,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 237,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 238,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 240,
+              "token_offset": 7
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "rag đa chiến lược và",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 15
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 15
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 23
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 18
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "sơ nghiên cứu luật sư",
+          "occurrences": 8,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 112
+            },
+            {
+              "story": "body",
+              "paragraph_index": 343,
+              "token_offset": 91
+            },
+            {
+              "story": "body",
+              "paragraph_index": 348,
+              "token_offset": 27
+            },
+            {
+              "story": "body",
+              "paragraph_index": 400,
+              "token_offset": 29
+            },
+            {
+              "story": "body",
+              "paragraph_index": 517,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 535,
+              "token_offset": 63
+            },
+            {
+              "story": "body",
+              "paragraph_index": 746,
+              "token_offset": 34
+            },
+            {
+              "story": "body",
+              "paragraph_index": 809,
+              "token_offset": 58
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "sơ đồ ca sử dụng",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 191,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 192,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 193,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 522,
+              "token_offset": 63
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "sơ đồ màn hình quản",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 215,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 220,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 223,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 224,
+              "token_offset": 4
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "sổ đăng ký hiệu lực",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 224,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 259,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 394,
+              "token_offset": 116
+            },
+            {
+              "story": "body",
+              "paragraph_index": 638,
+              "token_offset": 63
+            },
+            {
+              "story": "body",
+              "paragraph_index": 760,
+              "token_offset": 63
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "sở dữ liệu đa kho",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 230,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 45
+            },
+            {
+              "story": "body",
+              "paragraph_index": 359,
+              "token_offset": 68
+            },
+            {
+              "story": "body",
+              "paragraph_index": 365,
+              "token_offset": 79
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "ths định thị hồng loan",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 6,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 18,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 27,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 39,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 45
+            },
+            {
+              "story": "body",
+              "paragraph_index": 68,
+              "token_offset": 0
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "thống tra cứu và nghiên",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 806,
+              "token_offset": 19
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "thử giao diện trực tiếp",
+          "occurrences": 9,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 64
+            },
+            {
+              "story": "body",
+              "paragraph_index": 349,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 353,
+              "token_offset": 38
+            },
+            {
+              "story": "body",
+              "paragraph_index": 693,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 701,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 779,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 781,
+              "token_offset": 26
+            },
+            {
+              "story": "body",
+              "paragraph_index": 801,
+              "token_offset": 48
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 84
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "thử tự động ngoại tuyến",
+          "occurrences": 7,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 52
+            },
+            {
+              "story": "body",
+              "paragraph_index": 290,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 349,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 353,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 693,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 696,
+              "token_offset": 24
+            },
+            {
+              "story": "body",
+              "paragraph_index": 798,
+              "token_offset": 13
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "tiếp ngày 19 11 2026",
+          "occurrences": 6,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 295,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 701,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 776,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 779,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 801,
+              "token_offset": 52
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 88
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "tra cứu siêu dữ liệu",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 97
+            },
+            {
+              "story": "body",
+              "paragraph_index": 535,
+              "token_offset": 33
+            },
+            {
+              "story": "body",
+              "paragraph_index": 592,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 731,
+              "token_offset": 15
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "tra cứu và nghiên cứu",
+          "occurrences": 9,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 4
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 15
+            },
+            {
+              "story": "body",
+              "paragraph_index": 340,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 7
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 10
+            },
+            {
+              "story": "body",
+              "paragraph_index": 806,
+              "token_offset": 20
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "trên trình duyệt hiển thị",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 69
+            },
+            {
+              "story": "body",
+              "paragraph_index": 349,
+              "token_offset": 23
+            },
+            {
+              "story": "body",
+              "paragraph_index": 366,
+              "token_offset": 35
+            },
+            {
+              "story": "body",
+              "paragraph_index": 693,
+              "token_offset": 15
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "trường đại học tài nguyên",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 0,
+              "token_offset": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 12,
+              "token_offset": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 40,
+              "token_offset": 16
+            },
+            {
+              "story": "body",
+              "paragraph_index": 361,
+              "token_offset": 11
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "trực tiếp ngày 19 11",
+          "occurrences": 9,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 91,
+              "token_offset": 69
+            },
+            {
+              "story": "body",
+              "paragraph_index": 295,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 296,
+              "token_offset": 16
+            },
+            {
+              "story": "body",
+              "paragraph_index": 300,
+              "token_offset": 15
+            },
+            {
+              "story": "body",
+              "paragraph_index": 701,
+              "token_offset": 5
+            },
+            {
+              "story": "body",
+              "paragraph_index": 776,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 779,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 801,
+              "token_offset": 51
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 87
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "trực tiếp trên trình duyệt",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 47,
+              "token_offset": 67
+            },
+            {
+              "story": "body",
+              "paragraph_index": 349,
+              "token_offset": 21
+            },
+            {
+              "story": "body",
+              "paragraph_index": 584,
+              "token_offset": 40
+            },
+            {
+              "story": "body",
+              "paragraph_index": 693,
+              "token_offset": 13
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "tài khoản và hồ sơ",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 422,
+              "token_offset": 68
+            },
+            {
+              "story": "body",
+              "paragraph_index": 527,
+              "token_offset": 63
+            },
+            {
+              "story": "body",
+              "paragraph_index": 607,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 809,
+              "token_offset": 54
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "tài nguyên và môi trường",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 0,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 12,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 40,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 361,
+              "token_offset": 14
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "từ 0 8333 xuống 0",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 91,
+              "token_offset": 117
+            },
+            {
+              "story": "body",
+              "paragraph_index": 793,
+              "token_offset": 151
+            },
+            {
+              "story": "body",
+              "paragraph_index": 800,
+              "token_offset": 27
+            },
+            {
+              "story": "body",
+              "paragraph_index": 810,
+              "token_offset": 159
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "việt nam ứng dụng rag",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 14
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "và cứu văn bản gốc",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 424,
+              "token_offset": 51
+            },
+            {
+              "story": "body",
+              "paragraph_index": 488,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 783,
+              "token_offset": 102
+            },
+            {
+              "story": "body",
+              "paragraph_index": 793,
+              "token_offset": 43
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "và hồ sơ nghiên cứu",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 422,
+              "token_offset": 70
+            },
+            {
+              "story": "body",
+              "paragraph_index": 527,
+              "token_offset": 65
+            },
+            {
+              "story": "body",
+              "paragraph_index": 607,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 809,
+              "token_offset": 56
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "và kiểm chứng bằng chứng",
+          "occurrences": 7,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 21
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 27
+            },
+            {
+              "story": "body",
+              "paragraph_index": 88,
+              "token_offset": 68
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 22
+            },
+            {
+              "story": "body",
+              "paragraph_index": 808,
+              "token_offset": 7
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "và nghiên cứu pháp luật",
+          "occurrences": 9,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 14
+            },
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 340,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 351,
+              "token_offset": 12
+            },
+            {
+              "story": "body",
+              "paragraph_index": 806,
+              "token_offset": 22
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "văn bản hết hiệu lực",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 90,
+              "token_offset": 79
+            },
+            {
+              "story": "body",
+              "paragraph_index": 394,
+              "token_offset": 98
+            },
+            {
+              "story": "body",
+              "paragraph_index": 406,
+              "token_offset": 26
+            },
+            {
+              "story": "body",
+              "paragraph_index": 415,
+              "token_offset": 37
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "văn bản quy phạm pháp",
+          "occurrences": 14,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 41,
+              "token_offset": 19
+            },
+            {
+              "story": "body",
+              "paragraph_index": 48,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 88,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 267,
+              "token_offset": 9
+            },
+            {
+              "story": "body",
+              "paragraph_index": 336,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 339,
+              "token_offset": 6
+            },
+            {
+              "story": "body",
+              "paragraph_index": 352,
+              "token_offset": 11
+            },
+            {
+              "story": "body",
+              "paragraph_index": 364,
+              "token_offset": 38
+            },
+            {
+              "story": "body",
+              "paragraph_index": 369,
+              "token_offset": 27
+            },
+            {
+              "story": "body",
+              "paragraph_index": 393,
+              "token_offset": 2
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "xây dựng hệ thống tra",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 0
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 2
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 8
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 3
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "đa chiến lược và kiểm",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 16
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 16
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 18
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 24
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 19
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "đại học tài nguyên và",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 0,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 12,
+              "token_offset": 1
+            },
+            {
+              "story": "body",
+              "paragraph_index": 40,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 361,
+              "token_offset": 12
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "đồng bộ 1 1 1",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 89,
+              "token_offset": 45
+            },
+            {
+              "story": "body",
+              "paragraph_index": 409,
+              "token_offset": 17
+            },
+            {
+              "story": "body",
+              "paragraph_index": 655,
+              "token_offset": 77
+            },
+            {
+              "story": "body",
+              "paragraph_index": 807,
+              "token_offset": 121
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "ảnh màn hình kết quả",
+          "occurrences": 4,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 235,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 237,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 238,
+              "token_offset": 3
+            },
+            {
+              "story": "body",
+              "paragraph_index": 240,
+              "token_offset": 3
+            }
+          ]
+        },
+        {
+          "kind": "repeated_ngram",
+          "text": "ứng dụng rag đa chiến",
+          "occurrences": 5,
+          "locations": [
+            {
+              "story": "body",
+              "paragraph_index": 5,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 17,
+              "token_offset": 13
+            },
+            {
+              "story": "body",
+              "paragraph_index": 26,
+              "token_offset": 15
+            },
+            {
+              "story": "body",
+              "paragraph_index": 46,
+              "token_offset": 21
+            },
+            {
+              "story": "body",
+              "paragraph_index": 342,
+              "token_offset": 16
+            }
+          ]
+        }
+      ],
+      "classification": "HUMAN_REVIEW_HEURISTIC_NOT_AI_DETECTION",
+      "finding_count_total": 84,
+      "ngram_size": 5,
+      "scope": "Sentence openings and content-bearing phrases repeated across distinct body paragraphs; headings, captions, and table cells are excluded."
+    },
+    "unresolved_placeholders": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "DETERMINISTIC_COMPLETENESS_CHECK"
+    },
+    "ai_use_disclosure_provenance": {
+      "status": "WARN",
+      "finding_count": 1,
+      "findings": [
+        {
+          "kind": "ai_use_disclosure_not_found"
+        }
+      ],
+      "classification": "DISCLOSURE_CHECK_NOT_AI_DETECTION",
+      "declared": false
+    },
+    "external_corpus_similarity": {
+      "status": "PASS",
+      "finding_count": 1,
+      "findings": [
+        {
+          "source_id": "vn_bhvbqppl2015",
+          "source_title": "Luật Ban hành văn bản quy phạm pháp luật (Luật số 80/2015/QH13)",
+          "coverage_percentage": 0.04,
+          "matched_chars_count": 63,
+          "excerpts": [
+            "Chính phủ và Thông tư của Bộ trưởng/Thủ trưởng cơ quan ngang bộ"
+          ]
+        }
+      ],
+      "classification": "EXTERNAL_CORPUS_SIMILARITY_CHECK",
+      "total_similarity_score": 0.04,
+      "lexical_score": 0.04,
+      "semantic_score": 0.0,
+      "corpus_size": 20,
+      "html_report_path": null
+    },
+    "evidence_source_attribution_fidelity": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "EVIDENCE_SOURCE_FIDELITY_CHECK",
+      "cited_evidence_count": 20,
+      "evaluated_evidence_count": 20
+    },
+    "stylometric_profile_review": {
+      "status": "PASS",
+      "finding_count": 0,
+      "findings": [],
+      "classification": "STYLE_REVIEW_NOT_AI_EVIDENCE",
+      "decision": "HUMAN_ADVISORY",
+      "metrics": {
+        "transition_entropy": 12.783,
+        "ngram_uniformity_score": 0.856,
+        "sentence_length_variance": 313.47,
+        "burstiness": 0.016,
+        "repetition_ratio": 0.0,
+        "ttr": 0.074,
+        "root_ttr": 13.057,
+        "entropy": 5.2,
+        "avg_sentence_len": 17.15,
+        "root_type_token_ratio": 13.057,
+        "sentence_length_entropy": 5.2,
+        "avg_sentence_length": 17.15,
+        "type_token_ratio": 0.074,
+        "hapax_legomena_ratio": 0.027,
+        "burstiness_score": 0.016,
+        "stopword_ratio": 0.077,
+        "punctuation_density": 11.65,
+        "empirical_sample_perplexity": 7045.89,
+        "word_count": 31218,
+        "sentence_count": 1795
+      }
+    }
+  },
+  "limitations": [
+    "Similarity to external publications is evaluated using local corpus and registered evidence sources with non-overlapping coverage.",
+    "Prose repetition and citation-adjacency findings are review heuristics, not proof of misconduct or AI authorship.",
+    "Stylometric profile flags are descriptive stylistic indicators for human review, never proof of AI authorship.",
+    "Primary-source status is accepted only from an explicit primary tag in the evidence registry."
+  ]
+}

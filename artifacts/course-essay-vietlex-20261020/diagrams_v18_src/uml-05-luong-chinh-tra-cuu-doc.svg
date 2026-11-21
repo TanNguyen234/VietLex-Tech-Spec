@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="480" viewBox="0 0 1440 480">
+<rect x="0" y="0" width="1440" height="480" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="46" y="48" width="410" height="128" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="251.0" y="90.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Nhập truy vấn tra cứu</text>
+<text x="251.0" y="118.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Số hiệu, từ khóa hoặc</text>
+<text x="251.0" y="146.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">mốc ngày hiệu lực</text>
+<polyline points="456.0,112.0 514.0,112.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="514" y="48" width="410" height="128" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="719.0" y="90.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Chọn chế độ lọc</text>
+<text x="719.0" y="118.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Theo Siêu dữ liệu hoặc</text>
+<text x="719.0" y="146.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Toàn văn nội dung điều</text>
+<polyline points="924.0,112.0 982.0,112.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="982" y="48" width="410" height="128" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1187.0" y="90.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Truy vấn chỉ mục kép</text>
+<text x="1187.0" y="118.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Supabase FTS GIN và</text>
+<text x="1187.0" y="146.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Qdrant Payload Text</text>
+<polyline points="1187.0,176.0 1187.0,224.0 485.0,224.0 485.0,278.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="280" y="278" width="410" height="128" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="485.0" y="320.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Mở Trình đọc 3 cột</text>
+<text x="485.0" y="348.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Mục lục Điều, Toàn văn</text>
+<text x="485.0" y="376.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">và Cột Công cụ</text>
+<polyline points="690.0,342.0 748.0,342.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="748" y="278" width="410" height="128" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="953.0" y="320.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Kiểm tra &amp; Ghim nguồn</text>
+<text x="953.0" y="348.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Xem chuỗi hiệu lực hoặc</text>
+<text x="953.0" y="376.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">ghim sang Hồ sơ nghiên cứu</text>
+</svg>

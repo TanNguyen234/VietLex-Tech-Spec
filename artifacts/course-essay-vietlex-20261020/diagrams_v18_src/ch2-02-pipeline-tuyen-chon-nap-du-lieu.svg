@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="780" viewBox="0 0 1480 780">
+<rect x="0" y="0" width="1480" height="780" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="24" y="24" width="1432" height="232" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="40" y="52" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Giai đoạn 1: Tuyển chọn 4 tầng theo thẩm quyền quy phạm (518.255 -&gt; 6.541 văn bản)</text>
+<line x1="24" y1="64" x2="1456" y2="64" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="42" y="78" width="306" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="195.0" y="120.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Nguồn thô SQLite Zstd</text>
+<text x="195.0" y="148.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">518.255 VB (3,31 GB)</text>
+<text x="195.0" y="176.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Loại 5 cờ lỗi &amp; 77 Anh ngữ</text>
+<text x="195.0" y="204.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Gắn 44 VB superseded</text>
+<rect x="382" y="78" width="250" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="507.0" y="132.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Tầng A (627 VB)</text>
+<text x="507.0" y="162.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hiến pháp, Bộ luật, Luật</text>
+<text x="507.0" y="192.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">52.390 điểm (không trần)</text>
+<rect x="648" y="78" width="250" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="773.0" y="132.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Tầng B (1.712 VB)</text>
+<text x="773.0" y="162.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Nghị định 2015-2026</text>
+<text x="773.0" y="192.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">114.911 điểm (PL &lt;= 16)</text>
+<rect x="914" y="78" width="250" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1039.0" y="132.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Tầng D (2.288 VB)</text>
+<text x="1039.0" y="162.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Nghị quyết TW (6 CQ)</text>
+<text x="1039.0" y="192.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">28.496 điểm (PL &lt;= 16)</text>
+<rect x="1180" y="78" width="250" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1305.0" y="132.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Tầng E (1.914 VB)</text>
+<text x="1305.0" y="162.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Thông tư 2020-2026</text>
+<text x="1305.0" y="192.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">29.202 điểm (trần 20)</text>
+<polyline points="348.0,156.0 382.0,156.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="24" y="286" width="1432" height="232" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="40" y="314" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Giai đoạn 2: Tách cấu trúc phân cấp &amp; Mã hóa song song Dense + Sparse</text>
+<line x1="24" y1="326" x2="1456" y2="326" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="42" y="340" width="424" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="254.0" y="382.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Bóc cấu trúc &amp; chuẩn hóa NFC</text>
+<text x="254.0" y="410.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Chương -&gt; Mục -&gt; Điều -&gt; Khoản</text>
+<text x="254.0" y="438.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Giữ trọn Điều &lt;= 320 token (gối 32)</text>
+<text x="254.0" y="466.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Gắn SHA-256 từng văn bản</text>
+<rect x="522" y="340" width="434" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="739.0" y="382.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Nhánh Dense (Ngữ nghĩa)</text>
+<text x="739.0" y="410.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Google Vertex gemini-embedding-2</text>
+<text x="739.0" y="438.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">1.024 chiều · Khoảng cách Cosine</text>
+<text x="739.0" y="466.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Chỉ mục vector trên đĩa Qdrant</text>
+<rect x="1010" y="340" width="426" height="156" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1223.0" y="382.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Nhánh Sparse (BM25 Tiếng Việt)</text>
+<text x="1223.0" y="410.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">pyvi.ViTokenizer + blake2b 31-bit</text>
+<text x="1223.0" y="438.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">k1=1,2; b=0,75; avgdl=979,12</text>
+<text x="1223.0" y="466.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Giữ 192 từ, bảo toàn 64 từ đầu</text>
+<polyline points="466.0,418.0 522.0,418.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="956.0,418.0 1010.0,418.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="740.0,256.0 740.0,286.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="24" y="548" width="1432" height="208" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="40" y="576" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Giai đoạn 3: Nạp đồng bộ đa kho theo nguyên tắc 1:1:1 Parity (6.541 VB / 224.999 điểm)</text>
+<line x1="24" y1="588" x2="1456" y2="588" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="42" y="604" width="424" height="130" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="254.0" y="647.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Supabase PostgreSQL (public)</text>
+<text x="254.0" y="675.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">4 bảng: legal_documents (6.541),</text>
+<text x="254.0" y="703.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">runs, passages, active</text>
+<rect x="522" y="604" width="434" height="130" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="739.0" y="647.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Qdrant V3 Hybrid Collection</text>
+<text x="739.0" y="675.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">224.999 điểm · 449.998 vector</text>
+<text x="739.0" y="703.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">4 chỉ mục: year, id, type, validity</text>
+<rect x="1010" y="604" width="426" height="130" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1223.0" y="647.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Qdrant Body Search Collection</text>
+<text x="1223.0" y="675.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">6.541 VB đầy đủ (text index)</text>
+<text x="1223.0" y="703.8" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Khớp cụm từ số hiệu &amp; Điều</text>
+<polyline points="254.0,518.0 254.0,604.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="739.0,518.0 739.0,604.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="1223.0,518.0 1223.0,604.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+</svg>

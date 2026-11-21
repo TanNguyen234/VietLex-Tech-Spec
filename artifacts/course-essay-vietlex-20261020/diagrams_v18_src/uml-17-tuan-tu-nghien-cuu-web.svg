@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="780" viewBox="0 0 1640 780">
+<rect x="0" y="0" width="1640" height="780" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="0" y="34" width="260" height="58" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="130.0" y="69.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Trình duyệt</text>
+<line x1="130" y1="92" x2="130" y2="690" stroke="#000000" stroke-width="1.8" stroke-dasharray="7 5"/>
+<rect x="345" y="34" width="260" height="58" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="475.0" y="69.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Cổng Hồ sơ</text>
+<line x1="475" y1="92" x2="475" y2="690" stroke="#000000" stroke-width="1.8" stroke-dasharray="7 5"/>
+<rect x="690" y="34" width="260" height="58" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="820.0" y="69.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Quản lý Tác vụ</text>
+<line x1="820" y1="92" x2="820" y2="690" stroke="#000000" stroke-width="1.8" stroke-dasharray="7 5"/>
+<rect x="1035" y="34" width="260" height="58" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1165.0" y="69.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Tavily .gov.vn</text>
+<line x1="1165" y1="92" x2="1165" y2="690" stroke="#000000" stroke-width="1.8" stroke-dasharray="7 5"/>
+<rect x="1380" y="34" width="260" height="58" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1510.0" y="69.8" text-anchor="middle" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Worker Tài liệu</text>
+<line x1="1510" y1="92" x2="1510" y2="690" stroke="#000000" stroke-width="1.8" stroke-dasharray="7 5"/>
+<polyline points="130.0,136.0 475.0,136.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="48.5" y="104.5" width="508" height="27" fill="#FFFFFF"/>
+<text x="302.5" y="125.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">1. Yêu cầu lập kế hoạch và chạy nghiên cứu web</text>
+<polyline points="475.0,192.0 820.0,192.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="371.5" y="160.5" width="552" height="27" fill="#FFFFFF"/>
+<text x="647.5" y="181.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">2. Cấp mã tác vụ, khóa ngân sách 180s (5 truy vấn)</text>
+<polyline points="820.0,248.0 130.0,248.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="210.0" y="216.5" width="530" height="27" fill="#FFFFFF"/>
+<text x="475.0" y="237.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">3. Trả mã run_id để trình duyệt theo dõi định kỳ</text>
+<polyline points="820.0,304.0 1165.0,304.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="684.5" y="272.5" width="616" height="27" fill="#FFFFFF"/>
+<text x="992.5" y="293.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">4. Tìm nguồn chính thức .gov.vn (loại trang tin/dự thảo)</text>
+<polyline points="1165.0,360.0 820.0,360.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="700.5" y="328.5" width="584" height="27" fill="#FFFFFF"/>
+<text x="992.5" y="349.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">5. Danh sách tối đa 3 URL văn bản quy phạm chính thức</text>
+<polyline points="820.0,416.0 1510.0,416.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="867.5" y="384.5" width="595" height="27" fill="#FFFFFF"/>
+<text x="1165.0" y="405.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">6. Tải &amp; tách PDF/HTML (tối đa 5 trang; 256 MiB / 15s)</text>
+<polyline points="130.0,472.0 475.0,472.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="32.0" y="440.5" width="541" height="27" fill="#FFFFFF"/>
+<text x="302.5" y="461.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">7. Người dùng bấm Hủy yêu cầu hoặc hỏi trạng thái</text>
+<polyline points="475.0,528.0 820.0,528.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="388.0" y="496.5" width="519" height="27" fill="#FFFFFF"/>
+<text x="647.5" y="517.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">8. Đặt cờ hủy an toàn hoặc đọc tiến độ hiện tại</text>
+<polyline points="1510.0,584.0 820.0,584.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="927.0" y="552.5" width="476" height="27" fill="#FFFFFF"/>
+<text x="1165.0" y="573.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">9. Trả đoạn trích có vị trí trang &amp; URL gốc</text>
+<polyline points="820.0,640.0 130.0,640.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="210.0" y="608.5" width="530" height="27" fill="#FFFFFF"/>
+<text x="475.0" y="629.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">10. Lưu bằng chứng vào Hồ sơ &amp; chốt Hoàn tất/Hủy</text>
+</svg>

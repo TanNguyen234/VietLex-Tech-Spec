@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820">
+<rect x="0" y="0" width="1440" height="820" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="16" y="16" width="1408" height="788" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="16" y="16" width="1408" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="36.0" y="58.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">VietLex | Chi tiết Hồ sơ &amp; 4 bước</text>
+<rect x="540" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="598.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hỏi đáp</text>
+<rect x="668" y="29" width="149" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="742.5" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tìm văn bản</text>
+<rect x="829" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="887.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hiệu lực</text>
+<rect x="957" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1015.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Eval Lab</text>
+<rect x="1085" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="1143.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Hồ sơ</text>
+<rect x="1213" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1271.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Cài đặt</text>
+<rect x="16" y="84" width="286" height="720" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="32.0" y="122.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Trong hồ sơ</text>
+<rect x="32" y="142" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="3" shape-rendering="crispEdges"/>
+<text x="44.0" y="169.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Tổng quan 4 bước</text>
+<rect x="32" y="194" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="221.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Nguồn đã mở &amp; Web</text>
+<rect x="32" y="246" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="273.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tài liệu của tôi</text>
+<rect x="32" y="298" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="325.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Bảng bằng chứng</text>
+<rect x="32" y="350" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="377.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm chứng &amp; Timeline</text>
+<rect x="32" y="402" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="429.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">So sánh Redline</text>
+<rect x="32" y="454" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="481.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Báo cáo bàn giao</text>
+<rect x="324" y="104" width="1084" height="76" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="344.0" y="148.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Hồ sơ: QA Thử việc &amp; chấm dứt HĐLĐ</text>
+<rect x="1148" y="122" width="110" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="1203.0" y="148.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Lưu</text>
+<rect x="1273" y="122" width="115" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1330.5" y="148.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Xóa hồ sơ</text>
+<text x="324.0" y="218.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Quy trình nghiên cứu 4 bước: Từ câu hỏi đến bản ghi nhớ có căn cứ</text>
+<rect x="324" y="240" width="257" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" shape-rendering="crispEdges"/>
+<text x="338.0" y="274.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">1. Thu thập căn cứ</text>
+<text x="338.0" y="312.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Ghim kết quả hỏi,</text>
+<text x="338.0" y="344.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">VB hoặc web .gov</text>
+<rect x="599" y="240" width="257" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" shape-rendering="crispEdges"/>
+<text x="613.0" y="274.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">2. Đối chiếu nguồn</text>
+<text x="613.0" y="312.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm khẳng định,</text>
+<text x="613.0" y="344.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">lập timeline luật</text>
+<rect x="874" y="240" width="257" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" shape-rendering="crispEdges"/>
+<text x="888.0" y="274.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">3. Rà soát tài liệu</text>
+<text x="888.0" y="312.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tách Điều DOCX,</text>
+<text x="888.0" y="344.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Finding Board</text>
+<rect x="1149" y="240" width="257" height="146" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" shape-rendering="crispEdges"/>
+<text x="1163.0" y="274.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">4. Hoàn tất báo cáo</text>
+<text x="1163.0" y="312.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">So sánh Redline,</text>
+<text x="1163.0" y="344.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">xuất DOCX NĐ 30</text>
+<rect x="324" y="414" width="1084" height="270" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="344.0" y="450.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Khối điều khiển Phân tích Nguồn đã lưu &amp; Phát hiện Rà soát</text>
+<text x="344.0" y="492.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">- Bộ lọc Model AI &amp; Nút lập kế hoạch rà soát (đã sửa rớt dòng BF-06)</text>
+<text x="344.0" y="532.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">- Tóm tắt các khẳng định chưa đủ căn cứ / cần kiểm chứng lại</text>
+<rect x="344" y="602" width="280" height="48" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="484.0" y="632.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Rà soát điều khoản đã chọn</text>
+</svg>

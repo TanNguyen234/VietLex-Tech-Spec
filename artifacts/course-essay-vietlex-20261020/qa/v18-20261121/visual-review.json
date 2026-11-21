@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "document_path": "output/VietLex_20261121_v18_final.docx",
+  "document_sha256": "af69dbfcc87035bbe0efbc6065c51c69efee920f5038b57f9aece2c19ec9afed",
+  "pdf_path": "output/VietLex_20261121_v18_final.pdf",
+  "pdf_sha256": "c357760c993a357136ad41842fd878b460021eb422f3f9ac96cf532730b52575",
+  "page_count": 125,
+  "pages_reviewed": "1-125",
+  "render_dpi": 150,
+  "contact_sheets_dir": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\qa\\v18-20261121\\contact-sheets",
+  "contact_sheets": [
+    "sheet-01.png",
+    "sheet-02.png",
+    "sheet-03.png",
+    "sheet-04.png",
+    "sheet-05.png",
+    "sheet-06.png",
+    "sheet-07.png",
+    "sheet-08.png",
+    "sheet-09.png",
+    "sheet-10.png",
+    "sheet-11.png",
+    "sheet-12.png",
+    "sheet-13.png",
+    "sheet-14.png",
+    "sheet-15.png",
+    "sheet-16.png",
+    "sheet-17.png",
+    "sheet-18.png",
+    "sheet-19.png",
+    "sheet-20.png",
+    "sheet-21.png"
+  ],
+  "full_res_spot_check_pages": [
+    1,
+    2
+  ],
+  "blank_pages": 0,
+  "verify_report": "qa/v18-20261121/verify-final.json",
+  "visual_status": "PASS",
+  "reviewed_by": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+  "review_date": "2026-11-21"
+}

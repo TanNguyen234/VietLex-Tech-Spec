@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1080" viewBox="0 0 1640 1080">
+<rect x="0" y="0" width="1640" height="1080" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="24" y="56" width="1044" height="368" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="40" y="84" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Kho 1: Supabase PostgreSQL - Toàn văn &amp; xuất bản nguyên tử (4 bảng public)</text>
+<line x1="24" y1="96" x2="1068" y2="96" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="42" y="106" width="294" height="178" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="189.0" y="129" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">legal_documents</text>
+<line x1="42" y1="140" x2="336" y2="140" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="52" y="160" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] document_id</text>
+<text x="326" y="160" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">bigint</text>
+<text x="52" y="182" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">document_number</text>
+<text x="326" y="182" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">text</text>
+<text x="52" y="204" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">title / legal_type</text>
+<text x="326" y="204" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">text</text>
+<text x="52" y="226" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">issuing_authority</text>
+<text x="326" y="226" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">text</text>
+<text x="52" y="248" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">content_sha256</text>
+<text x="326" y="248" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">text</text>
+<text x="52" y="270" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">dataset_revision</text>
+<text x="326" y="270" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">text</text>
+<rect x="370" y="106" width="336" height="178" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="538.0" y="129" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">legal_body_passages</text>
+<line x1="370" y1="140" x2="706" y2="140" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="380" y="160" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] batch, doc, off</text>
+<text x="696" y="160" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">comp</text>
+<text x="380" y="182" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[FK] batch_id</text>
+<text x="696" y="182" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">uuid</text>
+<text x="380" y="204" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[FK] document_id</text>
+<text x="696" y="204" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">bigint</text>
+<text x="380" y="226" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">section_id / title</text>
+<text x="696" y="226" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">text</text>
+<text x="380" y="248" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">content_sha256</text>
+<text x="696" y="248" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">char64</text>
+<text x="380" y="270" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">body</text>
+<text x="696" y="270" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">1..2400</text>
+<rect x="740" y="106" width="308" height="156" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="894.0" y="129" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">legal_body_runs</text>
+<line x1="740" y1="140" x2="1048" y2="140" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="750" y="160" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] batch_id</text>
+<text x="1038" y="160" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">uuid</text>
+<text x="750" y="182" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">expected_docs</text>
+<text x="1038" y="182" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">int&gt;0</text>
+<text x="750" y="204" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">expected_passages</text>
+<text x="1038" y="204" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">int&gt;0</text>
+<text x="750" y="226" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">source_sha256</text>
+<text x="1038" y="226" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">char64</text>
+<text x="750" y="248" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">state</text>
+<text x="1038" y="248" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">ready</text>
+<rect x="740" y="286" width="308" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="894.0" y="309" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">legal_body_active</text>
+<line x1="740" y1="320" x2="1048" y2="320" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="750" y="340" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] singleton</text>
+<text x="1038" y="340" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">bool</text>
+<text x="750" y="362" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[FK] batch_id</text>
+<text x="1038" y="362" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">uuid</text>
+<text x="750" y="384" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">published_at</text>
+<text x="1038" y="384" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">tz</text>
+<polyline points="336.0,166.0 370.0,166.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#cf_many)" marker-start="url(#cf_one)" shape-rendering="crispEdges"/>
+<polyline points="740.0,166.0 706.0,166.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#cf_many)" marker-start="url(#cf_one)" shape-rendering="crispEdges"/>
+<polyline points="894.0,248.0 894.0,286.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#cf_zero_one)" marker-start="url(#cf_one)" shape-rendering="crispEdges"/>
+<rect x="1090" y="56" width="526" height="368" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1106" y="84" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Kho 2: Qdrant Cloud (4 collection)</text>
+<line x1="1090" y1="96" x2="1616" y2="96" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="1110" y="106" width="486" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1353.0" y="129" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">vietlex-legal-rag-v3-vertex-1024</text>
+<line x1="1110" y1="140" x2="1596" y2="140" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1120" y="160" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] dense 1024d + sparse idf</text>
+<text x="1586" y="160" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">224.999</text>
+<text x="1120" y="182" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">year, doc_id, type, validity</text>
+<text x="1586" y="182" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">indexed</text>
+<rect x="1110" y="208" width="486" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1353.0" y="231" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">vietlex-legal-body-search-v1</text>
+<line x1="1110" y1="242" x2="1596" y2="242" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1120" y="262" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] payload body phrase text</text>
+<text x="1586" y="262" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">6.541</text>
+<rect x="1110" y="288" width="236" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1228.0" y="311" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">embedding-stage</text>
+<line x1="1110" y1="322" x2="1346" y2="322" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1120" y="342" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] 384d Cos</text>
+<text x="1336" y="342" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">2.049</text>
+<rect x="1360" y="288" width="236" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1478.0" y="311" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">rerank-stage</text>
+<line x1="1360" y1="322" x2="1596" y2="322" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1370" y="342" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] ColBERT</text>
+<text x="1586" y="342" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">0</text>
+<polyline points="680.0,56.0 680.0,26.0 1353.0,26.0 1353.0,56.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<rect x="886.0" y="10.5" width="260" height="27" fill="#FFFFFF"/>
+<text x="1016.0" y="31.0" text-anchor="middle" font-family="Times New Roman" font-size="20" fill="#000000">1:1:1 Parity (6.541 VB)</text>
+<rect x="24" y="448" width="1592" height="608" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="40" y="476" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Kho 3: MongoDB Atlas Legal-RAG - Vận hành, tài khoản, hồ sơ &amp; nhật ký (9 col. nghiệp vụ)</text>
+<line x1="24" y1="488" x2="1616" y2="488" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="76" y="514" width="330" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="241.0" y="537" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">users</text>
+<line x1="76" y1="548" x2="406" y2="548" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="86" y="568" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="396" y="568" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="86" y="590" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[UK] email</text>
+<text x="396" y="590" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">uniq</text>
+<text x="86" y="612" font-family="Times New Roman" font-size="21" font-weight="normal" fill="#000000">role / status</text>
+<text x="396" y="612" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">text</text>
+<rect x="444" y="514" width="360" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="624.0" y="537" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">auth_sessions</text>
+<line x1="444" y1="548" x2="804" y2="548" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="454" y="568" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="794" y="568" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="454" y="590" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[UK] token_hash</text>
+<text x="794" y="590" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">uniq</text>
+<text x="454" y="612" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[TTL] expires_at</text>
+<text x="794" y="612" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">ttl=0</text>
+<rect x="842" y="514" width="366" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1025.0" y="537" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">account_tokens</text>
+<line x1="842" y1="548" x2="1208" y2="548" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="852" y="568" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="1198" y="568" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="852" y="590" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[UK] token_hash</text>
+<text x="1198" y="590" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">uniq</text>
+<text x="852" y="612" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[TTL] expires_at</text>
+<text x="1198" y="612" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">ttl=0</text>
+<rect x="1246" y="514" width="344" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1418.0" y="537" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">demo_usage</text>
+<line x1="1246" y1="548" x2="1590" y2="548" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1256" y="568" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="1580" y="568" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="1256" y="590" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[TTL] expires_at</text>
+<text x="1580" y="590" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">ttl=0</text>
+<rect x="76" y="686" width="468" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="310.0" y="709" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">research_workspaces</text>
+<line x1="76" y1="720" x2="544" y2="720" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="86" y="740" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="534" y="740" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="86" y="762" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] user_id / client_id, updated</text>
+<text x="534" y="762" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">comp</text>
+<text x="86" y="784" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[TTL] expires_at (retention)</text>
+<text x="534" y="784" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">ttl=0</text>
+<rect x="580" y="686" width="480" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="820.0" y="709" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">chat_sessions</text>
+<line x1="580" y1="720" x2="1060" y2="720" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="590" y="740" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="1050" y="740" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="590" y="762" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] client_id, ts / ts -1</text>
+<text x="1050" y="762" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">comp</text>
+<text x="590" y="784" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[TTL] expires_at (retention)</text>
+<text x="1050" y="784" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">ttl=0</text>
+<rect x="1096" y="686" width="494" height="112" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1343.0" y="709" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">evaluation_logs</text>
+<line x1="1096" y1="720" x2="1590" y2="720" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1106" y="740" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="1580" y="740" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="1106" y="762" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] session, eval_at, rating</text>
+<text x="1580" y="762" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">multi</text>
+<text x="1106" y="784" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[TTL] expires_at (retention)</text>
+<text x="1580" y="784" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">ttl=0</text>
+<rect x="76" y="876" width="720" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="436.0" y="899" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">admin_audit_logs</text>
+<line x1="76" y1="910" x2="796" y2="910" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="86" y="930" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="786" y="930" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="86" y="952" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[IDX] administrator_user_id, timestamp / timestamp -1</text>
+<text x="786" y="952" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">audit</text>
+<rect x="830" y="876" width="760" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1210.0" y="899" text-anchor="middle" font-family="Times New Roman" font-size="23" font-weight="bold" fill="#000000">raw_legal_documents</text>
+<line x1="830" y1="910" x2="1590" y2="910" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="840" y="930" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[PK] _id</text>
+<text x="1580" y="930" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">Oid</text>
+<text x="840" y="952" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">[UK] source_id (uniq sparse) / url (sparse)</text>
+<text x="1580" y="952" text-anchor="end" font-family="Times New Roman" font-size="20" fill="#000000">cache</text>
+<polyline points="406.0,560.0 444.0,560.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#cf_zero_many)" marker-start="url(#cf_one)" shape-rendering="crispEdges"/>
+<polyline points="350.0,618.0 350.0,650.0 1025.0,650.0 1025.0,618.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#cf_zero_many)" marker-start="url(#cf_one)" shape-rendering="crispEdges"/>
+<polyline points="220.0,618.0 220.0,686.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#cf_zero_many)" marker-start="url(#cf_one)" shape-rendering="crispEdges"/>
+<polyline points="76.0,560.0 44.0,560.0 44.0,920.0 76.0,920.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#cf_zero_many)" marker-start="url(#cf_one)" shape-rendering="crispEdges"/>
+<polyline points="1060.0,742.0 1096.0,742.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+</svg>

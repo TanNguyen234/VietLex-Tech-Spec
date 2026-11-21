@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "document_sha256": "af69dbfcc87035bbe0efbc6065c51c69efee920f5038b57f9aece2c19ec9afed",
+  "domain": "software",
+  "model_scope_reason": "Hệ thống hỏi đáp, tra cứu, hồ sơ nghiên cứu và quản trị vận hành VietLex V4 đòi hỏi đặc tả đầy đủ 7 góc nhìn mô hình hóa nghiệp vụ và dữ liệu (use case, lớp dịch vụ tách đôi, dữ liệu đa kho ERD, hoạt động 3 làn bơi, tuần tự, máy trạng thái, kiến trúc phân rã & 27 sơ đồ màn hình), trong khi hạ tầng triển khai được trình bày qua sơ đồ phân tầng năm lớp (Sơ đồ 2.1) và bảng môi trường (Bảng 3.1).",
+  "model_decisions": [
+    {
+      "dimension": "use_case",
+      "disposition": "REQUIRED",
+      "reason": "Phân hệ phục vụ ba tác nhân phân quyền rõ rệt (Khách truy cập, Người dùng đăng nhập, Quản trị viên).",
+      "authority": "Chương 2 mục 2.5.4 (Sơ đồ 2.13–2.15 và Bảng 2.4)",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "assets": [
+        {
+          "editable_file": "diagrams_v18_src/uml-09-use-case-khach.svg",
+          "editable_sha256": "faaf18e6799ce62260ce32ce4a8420e2ed25046a7d43b714dec71dba53c9c63f",
+          "rendered_file": "diagrams_v18/uml-09-use-case-khach.png",
+          "rendered_sha256": "2cbe28c9f5633cc0c6b76e29806ae6cb041eb9c16b40bdf21f393ccb876ef6bd",
+          "caption_title": "Sơ đồ 2.13. Sơ đồ ca sử dụng (Use Case) của tác nhân Khách truy cập",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Bao quát đủ 7 ca sử dụng UC-01..UC-07 kèm include quota và extend ghim dẫn chiếu.",
+          "notation_review": "Chuẩn UML Use Case 2 màu đen trắng, có tác nhân stick-figure và khung ranh giới hệ thống."
+        },
+        {
+          "editable_file": "diagrams_v18_src/uml-10-use-case-nguoi-dung.svg",
+          "editable_sha256": "7162f3d1812dccd4f1acdb4a5b0ae1e5fbf37957a2550e8003383fa4fd2c147c",
+          "rendered_file": "diagrams_v18/uml-10-use-case-nguoi-dung.png",
+          "rendered_sha256": "999bb4e07c6958d368eaff29e3ca6e59cf5fb24d2a6de217deec2ca3a11873fb",
+          "caption_title": "Sơ đồ 2.14. Sơ đồ ca sử dụng (Use Case) của tác nhân Người dùng đã đăng nhập",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Thể hiện rõ kế thừa từ Khách và bổ sung UC-08..UC-14 kèm ràng buộc 256 MiB / 180s.",
+          "notation_review": "Chuẩn UML với mũi tên tổng quát hóa rỗng từ Khách lên Người dùng."
+        },
+        {
+          "editable_file": "diagrams_v18_src/uml-11-use-case-quan-tri-vien.svg",
+          "editable_sha256": "888cf1154e53c6649d9abd0158ca21d22241e4e736ff5b60bf86e9367578ae19",
+          "rendered_file": "diagrams_v18/uml-11-use-case-quan-tri-vien.png",
+          "rendered_sha256": "15d44a1b8c20d2f516b0414b252df919be31224a4f41b130a241a4ba0d80fd08",
+          "caption_title": "Sơ đồ 2.15. Sơ đồ ca sử dụng (Use Case) của tác nhân Quản trị viên hệ thống",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Đầy đủ UC-15..UC-21 gắn include ghi nhật ký Audit cho thao tác nhạy cảm.",
+          "notation_review": "Chuẩn UML 2 màu đen trắng, nét mảnh sắc nét."
+        }
+      ]
+    },
+    {
+      "dimension": "data",
+      "disposition": "REQUIRED",
+      "reason": "VietLex vận hành trên kiến trúc lưu trữ đa kho gồm Supabase PostgreSQL, Qdrant Cloud và MongoDB Atlas với đối xứng 1:1:1.",
+      "authority": "Chương 2 mục 2.7 (Sơ đồ 2.52 và Bảng 2.5–2.22)",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "assets": [
+        {
+          "editable_file": "diagrams_v18_src/uml-21-erd-da-kho-vietlex.svg",
+          "editable_sha256": "4d76323350eca579c79fd288ad2f48015920214e54e34aff3425808f4bca12fc",
+          "rendered_file": "diagrams_v18/uml-21-erd-da-kho-vietlex.png",
+          "rendered_sha256": "8c8f1800469d53c85b5ad6e482b5ba2d6a88432dd7289562b085885dd3198c5a",
+          "caption_title": "Sơ đồ 2.52. Sơ đồ thực thể kết hợp (ERD) cơ sở dữ liệu đa kho của hệ thống VietLex",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\data\\ingestion\\curated_v4_verify_receipt.json",
+              "sha256": "a16bada7f4f76421ad3c65065758ae9bf69cbb7985aaaa5d6775b95f764897a5"
+            }
+          ],
+          "semantic_review": "Thể hiện đúng 4 bảng Supabase, 4 collection Qdrant và 9 collection nghiệp vụ MongoDB Atlas (loại collection trống kế thừa khỏi thiết kế nghiệp vụ).",
+          "notation_review": "Ký hiệu Crow's Foot 2 màu đen trắng, đường nối tách hành lang không cắt chữ."
+        }
+      ]
+    },
+    {
+      "dimension": "class",
+      "disposition": "REQUIRED",
+      "reason": "Tầng điều phối và dịch vụ có cấu trúc mô-đun rõ ràng; được tách thành 2 sơ đồ lớp chuyên biệt để đọc rõ trên trang A4.",
+      "authority": "Chương 2 mục 2.5.3 (Sơ đồ 2.11–2.12)",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "assets": [
+        {
+          "editable_file": "diagrams_v18_src/uml-07-lop-truy-hoi-va-kiem-chung.svg",
+          "editable_sha256": "0af429afa7afaac1445c0b6f57b0ec81a4a8a1de08fa107f4df2372154a9caf8",
+          "rendered_file": "diagrams_v18/uml-07-lop-truy-hoi-va-kiem-chung.png",
+          "rendered_sha256": "0b1899242839604068ecf0dd0b8bf77d17d896b8eadf6aa41e800425d7221306",
+          "caption_title": "Sơ đồ 2.11. Sơ đồ lớp nhóm dịch vụ truy hồi RAG, mở rộng Điều và kiểm chứng bằng chứng",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Phản ánh chính xác 7 lớp cốt lõi đường ống V4 cùng các tham số vận hành thực tế.",
+          "notation_review": "UML Class Diagram 3 ngăn chuẩn (tên, thuộc tính, phương thức) độ nét cao."
+        },
+        {
+          "editable_file": "diagrams_v18_src/uml-08-lop-ho-so-van-ban-va-phien.svg",
+          "editable_sha256": "1965e4276d8b0686a9ca342e96a9ecad55125da60b3fac089a6b1e36ec243042",
+          "rendered_file": "diagrams_v18/uml-08-lop-ho-so-van-ban-va-phien.png",
+          "rendered_sha256": "24665ab141755e28a65671bb8e8d580987993923efa587cee4606d3a21b84b39",
+          "caption_title": "Sơ đồ 2.12. Sơ đồ lớp nhóm dịch vụ hồ sơ nghiên cứu, xử lý tài liệu và quản lý phiên",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Bao quát đủ lớp hồ sơ, worker 256 MiB / 15s, Redline, tra cứu, Sổ hiệu lực và quản lý phiên.",
+          "notation_review": "UML Class Diagram tách nhóm đối xứng với Sơ đồ 2.11."
+        }
+      ]
+    },
+    {
+      "dimension": "activity",
+      "disposition": "REQUIRED",
+      "reason": "Các luồng hỏi đáp, tra cứu hiệu lực và nghiên cứu web chứa nhiều nhánh điều kiện kiểm duyệt, cache, xác thực SHA-256 và giới hạn ngân sách.",
+      "authority": "Chương 2 mục 2.5.5 (Sơ đồ 2.16–2.18)",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "assets": [
+        {
+          "editable_file": "diagrams_v18_src/uml-12-hoat-dong-hoi-dap.svg",
+          "editable_sha256": "7b636b48f957045548fd481308ed2adff4881d3aad9b299376cca0f4a2b9f2d0",
+          "rendered_file": "diagrams_v18/uml-12-hoat-dong-hoi-dap.png",
+          "rendered_sha256": "f3ed09d916d4991f26b924f07b093892b586deab847bf6412608bb343cc4a27e",
+          "caption_title": "Sơ đồ 2.16. Sơ đồ hoạt động ba làn bơi của luồng hỏi đáp và đối chiếu nguồn",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Phân định rõ trách nhiệm Client, Bộ điều phối V4 và Qdrant/Supabase/LLM kèm rẽ nhánh từ chối.",
+          "notation_review": "Activity Diagram 3 làn bơi với điểm khởi đầu, kết thúc và thoi quyết định chuẩn."
+        }
+      ]
+    },
+    {
+      "dimension": "sequence",
+      "disposition": "REQUIRED",
+      "reason": "Tương tác thời gian thực phát luồng NDJSON và tác vụ hủy bất đồng bộ đòi hỏi thứ tự thông điệp chặt chẽ theo trục thời gian.",
+      "authority": "Chương 2 mục 2.5.6 (Sơ đồ 2.19–2.21)",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "assets": [
+        {
+          "editable_file": "diagrams_v18_src/uml-15-tuan-tu-hoi-dap-ndjson.svg",
+          "editable_sha256": "3d7e744ff068382e3b60f83b7957268f3966813e7f59c686247da28acfc86c3b",
+          "rendered_file": "diagrams_v18/uml-15-tuan-tu-hoi-dap-ndjson.png",
+          "rendered_sha256": "7f1928313bdab60c073fd265579f6e24aa7a4b014372145cc42b468a5917e5cd",
+          "caption_title": "Sơ đồ 2.19. Sơ đồ tuần tự xử lý yêu cầu hỏi đáp và phát luồng NDJSON",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Đúng thứ tự 10 bước kiểm duyệt NeMo -> Cache -> Truy hồi V3 -> Supabase SHA-256 -> LLM -> Sửa Khoản.",
+          "notation_review": "Sequence Diagram đường sinh mệnh đứt nét và thông điệp đồng bộ/phản hồi chuẩn."
+        },
+        {
+          "editable_file": "diagrams_v18_src/uml-17-tuan-tu-nghien-cuu-web.svg",
+          "editable_sha256": "18c6ec23c3a4da05381b45d9f3d4da9876abab7d948032675c570a8b38b069ba",
+          "rendered_file": "diagrams_v18/uml-17-tuan-tu-nghien-cuu-web.png",
+          "rendered_sha256": "01913ca9cfb91d28a23a4379ad9f11e97d30632cdd267116597676810bc25379",
+          "caption_title": "Sơ đồ 2.21. Sơ đồ tuần tự khởi chạy, kiểm soát ngân sách và hủy tác vụ nghiên cứu web",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Khắc phục hoàn toàn lỗi co hẹp bản cũ, hiển thị rõ cơ chế cấp run_id và hủy an toàn.",
+          "notation_review": "Bản vẽ khổ ngang rộng 1.640 px dễ đọc toàn bộ nhãn bước."
+        }
+      ]
+    },
+    {
+      "dimension": "state",
+      "disposition": "REQUIRED",
+      "reason": "Trạng thái luồng hỏi đáp trình duyệt, tác vụ nghiên cứu web bất đồng bộ và vòng đời phiên/tài khoản có nhiều chuyển trạng thái hủy và vô hiệu hóa.",
+      "authority": "Chương 2 mục 2.5.7 (Sơ đồ 2.22–2.24)",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "assets": [
+        {
+          "editable_file": "diagrams_v18_src/uml-18-trang-thai-phien-hoi-dap.svg",
+          "editable_sha256": "1d8204476bd44c121182763f9eacd94a435ee7800bcb23b5267696d9b7601cb0",
+          "rendered_file": "diagrams_v18/uml-18-trang-thai-phien-hoi-dap.png",
+          "rendered_sha256": "d744dbd971a2ed2c2c0f4d33f138074e6402b7cbb169b39a6267440caa9b44bb",
+          "caption_title": "Sơ đồ 2.22. Sơ đồ trạng thái yêu cầu hỏi đáp phía trình duyệt",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\qa\\live-20261119\\manifest.json",
+              "sha256": "d8cd77b2f2e710ab6dcf4d38cc06f6bb0d1bf3eb95788378cc82de32ed850b44"
+            }
+          ],
+          "semantic_review": "Khớp hành vi nút Dừng, hoàn tất dẫn nguồn và khôi phục sau lỗi 429/503.",
+          "notation_review": "State Machine Diagram bo góc 2 màu đen trắng chuẩn UML."
+        }
+      ]
+    },
+    {
+      "dimension": "component",
+      "disposition": "REQUIRED",
+      "reason": "Toàn bộ hệ thống 5 tầng, tuyến tuyển chọn 4 tầng, đường ống V4 và 27 màn hình giao diện web cần đặc tả kiến trúc thành phần và thiết kế màn hình chi tiết.",
+      "authority": "Chương 2 mục 2.2–2.6 (Sơ đồ 2.1–2.4 và Sơ đồ 2.25–2.51)",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "assets": [
+        {
+          "editable_file": "diagrams_v18_src/ch2-01-kien-truc-phan-tang-tong-the.svg",
+          "editable_sha256": "4c77ffc4e4ae3c8ba8f0e87433434f65c8ea3967bc4385a4db12166269b36a41",
+          "rendered_file": "diagrams_v18/ch2-01-kien-truc-phan-tang-tong-the.png",
+          "rendered_sha256": "3065ad8430560a4380ca035fae0be2d6ad5a74e729c4727e5d39890dc7f2770f",
+          "caption_title": "Sơ đồ 2.1. Kiến trúc phân tầng năm lớp của hệ thống VietLex",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
+              "sha256": "5b7cee46080433aeb3167d0c646a774b8ca522b3dcce8f407f3e92067f0b09e1"
+            }
+          ],
+          "semantic_review": "Phản ánh đầy đủ 5 tầng từ 27 màn hình web đến Supabase/Qdrant/MongoDB.",
+          "notation_review": "Component layering 2 màu đen trắng cân đối."
+        },
+        {
+          "editable_file": "diagrams_v18_src/ch2-02-pipeline-tuyen-chon-nap-du-lieu.svg",
+          "editable_sha256": "97f6910e405d5d52c8ecc3b08c33a94623c99209e32c6f641a41fbaa3645f425",
+          "rendered_file": "diagrams_v18/ch2-02-pipeline-tuyen-chon-nap-du-lieu.png",
+          "rendered_sha256": "bd595db78e075c7b705460e5bc5601a47bb7e1a623eaf7406bd08088df1e7722",
+          "caption_title": "Sơ đồ 2.2. Quy trình tuyển chọn bốn tầng, phân đoạn cấu trúc và nạp đồng bộ dữ liệu đa kho",
+          "sources": [
+            {
+              "file": "D:\\Download\\ProfessionalLegalRAG\\data\\ingestion\\curated_v4_verify_receipt.json",
+              "sha256": "a16bada7f4f76421ad3c65065758ae9bf69cbb7985aaaa5d6775b95f764897a5"
+            }
+          ],
+          "semantic_review": "Trình bày thông số tái lập chính xác từ 518.255 hồ sơ xuống 6.541 VB / 224.999 điểm.",
+          "notation_review": "Pipeline 3 pha đen trắng sắc nét."
+        }
+      ]
+    },
+    {
+      "dimension": "deployment",
+      "disposition": "NOT_APPLICABLE",
+      "reason": "Cấu hình môi trường thử nghiệm (máy chủ cổng 8100, cụm Supabase/Qdrant/MongoDB Atlas và Google Chrome 157) được trình bày trực tiếp qua Sơ đồ 2.1 và Bảng 3.1 thay cho nút phần cứng UML riêng.",
+      "authority": "Chương 2 mục 2.2 và Chương 3 mục 3.1",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21"
+    }
+  ],
+  "section_reviews": [
+    {
+      "heading": "CHƯƠNG 1: TỔNG QUAN TÀI LIỆU",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "argument": "Hệ thống hóa bài toán hỏi đáp pháp luật, mô hình BM25, vector dày, hợp nhất RRF/DBSF, khung RAGAs và cấu trúc hiệu lực pháp lý.",
+      "evidence": "Toàn bộ 20 nguồn (5 văn bản pháp luật Việt Nam + 15 công trình khoa học) đã qua kiểm duyệt chứng cứ và gắn trích dẫn IEEE đầy đủ.",
+      "terminology": "Thuật ngữ truy hồi và pháp lý khớp bảng Kí hiệu viết tắt.",
+      "sufficiency": "Có công thức BM25/Cosine/RRF, Bảng 1.1 đối chiếu và Sơ đồ 1.1–1.2 dẫn dắt trực tiếp sang Chương 2."
+    },
+    {
+      "heading": "CHƯƠNG 2: PHƯƠNG PHÁP THỰC HIỆN",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "argument": "Đặc tả đủ sâu để kỹ sư có thể tái lập hệ thống: tuyển chọn 4 tầng, phân đoạn 320 token, băm Blake2b + BM25, công thức RRF+DBSF và xếp hạng hiệu lực, thuật toán SHA-256 Expansion & Citation Guard, UML tách lớp/khổ ngang, 27 sơ đồ màn hình và 17 bảng CSDL hợp lệ.",
+      "evidence": "Mọi tham số kỹ thuật đều lấy trực tiếp từ mã nguồn và receipt xác thực (3,31 GB SQLite, 6.541 VB, 224.999 điểm, SHA-256 selection hash).",
+      "terminology": "Loại bỏ hoàn toàn chú thích 503 local, nhãn thử nghiệm thô và bảng rác test khỏi đặc tả.",
+      "sufficiency": "Bao quát toàn bộ kiến trúc, thuật toán, 52 sơ đồ (Sơ đồ 2.1–2.52) và 23 bảng dữ liệu/chỉ số."
+    },
+    {
+      "heading": "CHƯƠNG 3: CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "argument": "Trình bày khách quan kết quả kiểm thử ngoại tuyến (2.556/2.556), kiểm thử trực tiếp 27 màn hình với RBAC và mongo_delta=0, 6 bản sửa TDD, Rubric 5/5, bộ chuẩn 31 câu (30/31 -> B02 hồi phục), Golden-50/Ragas (6,35x nhanh hơn vs faithfulness giảm) và phân quyền Supabase.",
+      "evidence": "Khớp từng số liệu trong manifest trực tiếp ngày 19/11/2026, báo cáo 31 câu ngày 18/11 và RAGAs JSON ngày 18/11, minh họa bằng 3 biểu đồ đơn sắc và 27 ảnh chụp sạch.",
+      "terminology": "Giữ ranh giới trung thực NOT RUN cho 6 ca live và NOT CAPTURED cho BSON production.",
+      "sufficiency": "Thuyết phục, cân bằng giữa kết quả đạt được và 5 hạn chế thực tế."
+    },
+    {
+      "heading": "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "argument": "Tổng kết bốn đóng góp cốt lõi và đề xuất năm hướng cải tiến trực tiếp từ các vấn đề đo được.",
+      "evidence": "Mọi con số kết luận nhất quán 100% với Chương 2 và Chương 3.",
+      "terminology": "Văn phong khoa học chuẩn mực.",
+      "sufficiency": "Hoàn chỉnh cho báo cáo ĐACN."
+    },
+    {
+      "heading": "PHỤ LỤC",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "argument": "Cung cấp trích 10 tuyến kiểm thử trực tiếp tiêu biểu và bảng đối chiếu trọn vẹn 31 câu hỏi chuẩn.",
+      "evidence": "Toàn bộ 31 dòng số liệu khớp 100% với báo cáo thực nghiệm ngày 18/11/2026.",
+      "terminology": "Nhất quán với Chương 3.",
+      "sufficiency": "Tăng độ tin cậy kiểm tra chéo cho người phản biện."
+    },
+    {
+      "heading": "DANH MỤC TÀI LIỆU THAM KHẢO",
+      "status": "REVIEWED",
+      "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+      "review_date": "2026-11-21",
+      "argument": "Liệt kê đủ 20 tài liệu tham khảo (5 tiếng Việt và 15 tiếng Anh) trích dẫn đầy đủ trong báo cáo.",
+      "evidence": "Mỗi mục đều ánh xạ tới bản ghi đã kiểm duyệt và hash nguồn.",
+      "terminology": "Định dạng chuẩn IEEE của profile HCMUNRE.",
+      "sufficiency": "Đạt và vượt ngưỡng tối thiểu 10 tài liệu của ĐACN."
+    }
+  ]
+}

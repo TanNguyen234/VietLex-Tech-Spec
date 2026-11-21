@@ -1,23 +1,6 @@
-# Active Handoff Brief — VietLex (ĐACN 2026–2027, bản v17-rev2)
+# Active Handoff Brief — VietLex_20261121_v18 (dacn)
 
 - **Workspace**: `D:\Download\ProfessionalLegalRAG\artifacts\course-essay-vietlex-20261020`
-- **Source repo & branch**: `D:\Download\ProfessionalLegalRAG` on `feat/vietlex-v4-fullstack-upgrade` (`HEAD 6a9f7c1` + working tree live-QA TDD fixes)
-- **Prior rev1 output preserved untouched by rev2**: `output/VietLex_20261119_v17_final.docx` (15:08 QA SHA-256 `9eb792f314e0368bafde5321503e7b86275fa33d7a28a27907414e3067604276`; current on-disk SHA-256 `9b1a2c651e80139f7713f66cc9f6a6e3981f06fc231c8b3c1cc3369a8ca2d2b1`, mtime 16:06:49 while open in user Word PID 5824)
-- **Canonical output DOCX (rev2)**: `output/VietLex_20261119_v17_rev2_final.docx`
-- **Canonical output DOCX SHA-256**: `2722c18accfc039ed3a216bc77365dfbeb051857aac37f01a089ad0557e2b24c`
-- **Canonical output PDF (rev2)**: `output/VietLex_20261119_v17_rev2_final.pdf` (`107` pages, SHA-256 `037509110d2f7071692d6c9602e8862524649d480f0bff2fa7cd6e1a97830af7`)
-- **Applied rev2 changes (vs rev1)**:
-  - A1: Keep double-line border on Outer Cover (`Bìa chính`, p.1) ONLY; removed border from Inner Cover (`Bìa phụ`, p.2).
-  - A2: Removed all `Nguồn:` lines under `Sơ đồ 2.1–2.20` and `Hình 3.1–3.27`; under `Bảng`, kept `Nguồn:` only for real IEEE citations (`Bảng 1.1`, `Bảng 2.22`, `Bảng 3.10`).
-  - Removed `Phụ lục 1. Lệnh tái lập và vị trí bằng chứng`; promoted `Phụ lục 2` -> `Phụ lục 1. Trích ma trận route × vai trò` (`Bảng P1.1`, 4 cols without source path column).
-  - A3: Stripped internal source-code paths (`app/...`, `tests/...`, `qa/...`, `*.py`, `*.sqlite3`, git hashes, `:line`) across report prose, tables, footnotes, and headings while keeping QA provenance intact.
-- **Latest QA reports (`qa/v17-rev2-20261119/`)**:
-  - `verify-final.json`: `overall_status=PASS`, `delivery_status=PASS`, `visual_status=PASS`, `native_word_status=PASS`
-  - `validate-final.json`: `valid=True` (0 errors, 1 expected `HeadingIntro` warning under workspace profile)
-  - `integrity-audit-final.json`: `status=WARN`, `PASS=8, WARN=5, FAIL=0` (all `124` WARN findings dispositioned in `integrity-warning-dispositions-v17-rev2.csv`)
-  - `provenance-final.json`: `20/20` reviewed academic/legal sources linked to `45` `<w:sdt>` citations
-  - `visual-review-v17-rev2.json`: `107/107` pages inspected (`sheet-01..sheet-18.png` + 9 full-res Pass-2 PNGs), 0 blank pages
-- **Controlling constraints**:
-  - Do NOT modify `VietLex_20261119_v17_final.docx` or `VietLex_20261119_v17_rev2_final.docx` in place.
-  - Keep `Khoá:` blank (`PLACEHOLDER` per Q4), `NHIỆM VỤ ĐỒ ÁN` blank dots per Q1/Q15, `NHẬN XÉT` GVPB blank per Q4, and no fabricated scoring rubric per Q6.
-  - **HARD STOP**: Wait for explicit user approval of VietLex Word v17-rev2 before starting LMS or StrongWine.
+- **Output DOCX**: `output/VietLex_20261121_v18_final.docx` (`af69dbfcc87035bbe0efbc6065c51c69efee920f5038b57f9aece2c19ec9afed`)
+- **Output PDF**: `output/VietLex_20261121_v18_final.pdf` (`125` pages, `c357760c993a357136ad41842fd878b460021eb422f3f9ac96cf532730b52575`)
+- **Latest QA**: `qa/v18-20261121/verify-final.json`, `qa/v18-20261121/readiness.json`, `qa/v18-20261121/REPORT.md`

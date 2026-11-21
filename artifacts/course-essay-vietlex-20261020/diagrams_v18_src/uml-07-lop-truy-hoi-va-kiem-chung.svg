@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="0 0 1500 820">
+<rect x="0" y="0" width="1500" height="820" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="490" y="30" width="520" height="188" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="750.0" y="57" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">RagPipelineOrchestrator</text>
+<line x1="490" y1="70" x2="1010" y2="70" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<line x1="490" y1="156" x2="1010" y2="156" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="502" y="91" font-family="Times New Roman" font-size="19" fill="#000000">- retrieval_limit: int = 12</text>
+<text x="502" y="115" font-family="Times New Roman" font-size="19" fill="#000000">- deep_reading_budget_s: int = 60</text>
+<text x="502" y="139" font-family="Times New Roman" font-size="19" fill="#000000">- max_context_tokens: int = 8000</text>
+<text x="502" y="177" font-family="Times New Roman" font-size="19" fill="#000000">+ stream_answer(query, session): AsyncIter</text>
+<text x="502" y="201" font-family="Times New Roman" font-size="19" fill="#000000">+ apply_stage_filters(hits): list</text>
+<rect x="26" y="290" width="456" height="188" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="254.0" y="317" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">VertexQdrantRetriever</text>
+<line x1="26" y1="330" x2="482" y2="330" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<line x1="26" y1="416" x2="482" y2="416" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="38" y="351" font-family="Times New Roman" font-size="19" fill="#000000">- dense_dim: int = 1024</text>
+<text x="38" y="375" font-family="Times New Roman" font-size="19" fill="#000000">- sparse_k1: float = 1.2</text>
+<text x="38" y="399" font-family="Times New Roman" font-size="19" fill="#000000">- rrf_weight: float = 0.5</text>
+<text x="38" y="437" font-family="Times New Roman" font-size="19" fill="#000000">+ hybrid_search(query, filters): list</text>
+<text x="38" y="461" font-family="Times New Roman" font-size="19" fill="#000000">+ apply_validity_rank(docs): list</text>
+<rect x="522" y="290" width="456" height="188" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="750.0" y="317" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">V3ArticleExpander</text>
+<line x1="522" y1="330" x2="978" y2="330" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<line x1="522" y1="416" x2="978" y2="416" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="534" y="351" font-family="Times New Roman" font-size="19" fill="#000000">- max_documents: int = 3</text>
+<text x="534" y="375" font-family="Times New Roman" font-size="19" fill="#000000">- timeout_s: float = 5.0</text>
+<text x="534" y="399" font-family="Times New Roman" font-size="19" fill="#000000">- sha_verified_only: bool = True</text>
+<text x="534" y="437" font-family="Times New Roman" font-size="19" fill="#000000">+ expand_article(hits): list[Clause]</text>
+<text x="534" y="461" font-family="Times New Roman" font-size="19" fill="#000000">+ verify_sha256(doc_id, h): bool</text>
+<rect x="1018" y="290" width="456" height="164" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1246.0" y="317" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">CitationClauseGuard</text>
+<line x1="1018" y1="330" x2="1474" y2="330" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<line x1="1018" y1="392" x2="1474" y2="392" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1030" y="351" font-family="Times New Roman" font-size="19" fill="#000000">- strict_article_match: bool = True</text>
+<text x="1030" y="375" font-family="Times New Roman" font-size="19" fill="#000000">- strip_ungrounded: bool = True</text>
+<text x="1030" y="413" font-family="Times New Roman" font-size="19" fill="#000000">+ correct_clauses(text, ev): str</text>
+<text x="1030" y="437" font-family="Times New Roman" font-size="19" fill="#000000">+ drop_ungrounded(text, ids): str</text>
+<rect x="26" y="565" width="456" height="164" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="254.0" y="592" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">NemoGuardrailsService</text>
+<line x1="26" y1="605" x2="482" y2="605" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<line x1="26" y1="667" x2="482" y2="667" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="38" y="626" font-family="Times New Roman" font-size="19" fill="#000000">- mode: str = &#x27;enforce&#x27;</text>
+<text x="38" y="650" font-family="Times New Roman" font-size="19" fill="#000000">- timeout_s: float = 75.0</text>
+<text x="38" y="688" font-family="Times New Roman" font-size="19" fill="#000000">+ check_input_rail(q): Decision</text>
+<text x="38" y="712" font-family="Times New Roman" font-size="19" fill="#000000">+ check_output_rail(ans, ev): Decision</text>
+<rect x="522" y="565" width="456" height="164" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="750.0" y="592" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">GuardedAnswerCache</text>
+<line x1="522" y1="605" x2="978" y2="605" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<line x1="522" y1="667" x2="978" y2="667" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="534" y="626" font-family="Times New Roman" font-size="19" fill="#000000">- capacity: int = 256</text>
+<text x="534" y="650" font-family="Times New Roman" font-size="19" fill="#000000">- pipeline_fingerprint: str</text>
+<text x="534" y="688" font-family="Times New Roman" font-size="19" fill="#000000">+ lookup(query, scope): Cached?</text>
+<text x="534" y="712" font-family="Times New Roman" font-size="19" fill="#000000">+ store_if_ok(query, ans): void</text>
+<rect x="1018" y="565" width="456" height="164" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1246.0" y="592" text-anchor="middle" font-family="Times New Roman" font-size="21" font-weight="bold" fill="#000000">DirectLlmProviderRouter</text>
+<line x1="1018" y1="605" x2="1474" y2="605" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<line x1="1018" y1="667" x2="1474" y2="667" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="1030" y="626" font-family="Times New Roman" font-size="19" fill="#000000">- providers: list[6]</text>
+<text x="1030" y="650" font-family="Times New Roman" font-size="19" fill="#000000">- fallback_order: list[str]</text>
+<text x="1030" y="688" font-family="Times New Roman" font-size="19" fill="#000000">+ route_stream(prompt, cfg): Iter</text>
+<text x="1030" y="712" font-family="Times New Roman" font-size="19" fill="#000000">+ record_usage(trace): void</text>
+<polyline points="750.0,198.0 750.0,244.0 254.0,244.0 254.0,290.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="750.0,198.0 750.0,244.0 750.0,244.0 750.0,290.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="750.0,198.0 750.0,244.0 1246.0,244.0 1246.0,290.0" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="254.0,460.0 254.0,565.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="750.0,460.0 750.0,565.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+<polyline points="1246.0,460.0 1246.0,565.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)" shape-rendering="crispEdges"/>
+</svg>

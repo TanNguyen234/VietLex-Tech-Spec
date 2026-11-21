@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820">
+<rect x="0" y="0" width="1440" height="820" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="16" y="16" width="1408" height="788" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="16" y="16" width="1408" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="36.0" y="58.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">VietLex | Sổ Đăng ký Hiệu lực Chung</text>
+<rect x="540" y="29" width="127" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="603.5" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Trang chủ</text>
+<rect x="679" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="737.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Eval Lab</text>
+<rect x="807" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="865.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Quản trị</text>
+<rect x="16" y="84" width="286" height="720" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="32.0" y="122.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">VietLex Admin</text>
+<rect x="32" y="142" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" shape-rendering="crispEdges"/>
+<text x="44.0" y="169.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tổng quan</text>
+<rect x="32" y="194" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="221.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Nhà cung cấp AI</text>
+<rect x="32" y="246" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="273.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Nhật ký requests</text>
+<rect x="32" y="298" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="325.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Kiểm toán</text>
+<rect x="32" y="350" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="377.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tài khoản</text>
+<rect x="32" y="402" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="3" shape-rendering="crispEdges"/>
+<text x="44.0" y="429.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Sổ hiệu lực</text>
+<rect x="32" y="454" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="481.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Corpus Queue</text>
+<rect x="32" y="506" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="533.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Feedback</text>
+<rect x="32" y="558" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="585.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Chất lượng</text>
+<rect x="32" y="610" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="637.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Usage</text>
+<rect x="32" y="662" width="254" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1" stroke-dasharray="6 4" shape-rendering="crispEdges"/>
+<text x="44.0" y="689.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hệ thống</text>
+<text x="324.0" y="132.0" text-anchor="start" font-family="Times New Roman" font-size="22" font-weight="bold" fill="#000000">Registry hiệu lực dùng chung: Phê duyệt công bố &amp; Thu hồi</text>
+<rect x="324" y="158" width="1084" height="236" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="344.0" y="196.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">1. Hàng đợi Bản duyệt chờ công bố từ Hồ sơ nghiên cứu</text>
+<text x="344.0" y="234.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">- Hồ sơ nguồn &amp; Văn bản được đối chiếu (VD: 45/2019/QH14)</text>
+<text x="344.0" y="272.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">- Chuỗi sự kiện: ban hành, hiệu lực, sửa đổi, hết hiệu lực</text>
+<rect x="344" y="320" width="220" height="44" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="454.0" y="348.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Công bố bản duyệt</text>
+<rect x="324" y="418" width="1084" height="276" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="344.0" y="456.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">2. Các bản đang công bố trên hệ thống (25 bản/trang)</text>
+<rect x="344" y="482" width="1044" height="180" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="354.0" y="521.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Số hiệu văn bản</text>
+<line x1="639.0" y1="482" x2="639.0" y2="662" stroke="#000000" stroke-width="1"/>
+<text x="649.0" y="521.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Trạng thái</text>
+<line x1="866.0" y1="482" x2="866.0" y2="662" stroke="#000000" stroke-width="1"/>
+<text x="876.0" y="521.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Ngày công bố</text>
+<line x1="1070.3" y1="482" x2="1070.3" y2="662" stroke="#000000" stroke-width="1"/>
+<text x="1080.3" y="521.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Thao tác Quản trị</text>
+<line x1="344" y1="542" x2="1388" y2="542" stroke="#000000" stroke-width="2"/>
+<text x="354.0" y="581.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">45/2019/QH14</text>
+<text x="649.0" y="581.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đang công bố</text>
+<text x="876.0" y="581.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">2026-11-18</text>
+<text x="1080.3" y="581.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Thu hồi khỏi tra cứu</text>
+<line x1="344" y1="602" x2="1388" y2="602" stroke="#000000" stroke-width="1"/>
+<text x="354.0" y="641.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">293/2025/NĐ-CP</text>
+<text x="649.0" y="641.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Đang công bố</text>
+<text x="876.0" y="641.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">2026-11-19</text>
+<text x="1080.3" y="641.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Thu hồi khỏi tra cứu</text>
+</svg>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820">
+<rect x="0" y="0" width="1440" height="820" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="16" y="16" width="1408" height="788" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<rect x="16" y="16" width="1408" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="36.0" y="58.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">VietLex | Cài đặt Tài khoản &amp; Phiên</text>
+<rect x="540" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="598.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hỏi đáp</text>
+<rect x="668" y="29" width="149" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="742.5" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Tìm văn bản</text>
+<rect x="829" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="887.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hiệu lực</text>
+<rect x="957" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1015.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Eval Lab</text>
+<rect x="1085" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="1143.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hồ sơ</text>
+<rect x="1213" y="29" width="116" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="1271.0" y="56.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Cài đặt</text>
+<rect x="32" y="104" width="1376" height="130" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="56.0" y="146.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">1. Cài đặt tài khoản (Email, Vai trò, Xác minh)</text>
+<text x="56.0" y="188.0" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Nút &#x27;Đăng xuất&#x27; gom gọn trong khu vực cài đặt (khắc phục BF-06)</text>
+<rect x="1198" y="146" width="180" height="48" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="1288.0" y="176.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Đăng xuất</text>
+<rect x="32" y="258" width="1376" height="224" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="56.0" y="298.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">2. Phiên đăng nhập (auth_sessions)</text>
+<rect x="56" y="318" width="1328" height="96" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="66.0" y="349.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Thiết bị / Tác nhân</text>
+<line x1="508.7" y1="318" x2="508.7" y2="414" stroke="#000000" stroke-width="1"/>
+<text x="518.7" y="349.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Thời điểm</text>
+<line x1="840.7" y1="318" x2="840.7" y2="414" stroke="#000000" stroke-width="1"/>
+<text x="850.7" y="349.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Hạn TTL</text>
+<line x1="1082.2" y1="318" x2="1082.2" y2="414" stroke="#000000" stroke-width="1"/>
+<text x="1092.2" y="349.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Thao tác</text>
+<line x1="56" y1="366" x2="1384" y2="366" stroke="#000000" stroke-width="2"/>
+<text x="66.0" y="397.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Chrome Windows</text>
+<text x="518.7" y="397.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">2026-11-19 UTC</text>
+<text x="850.7" y="397.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Hợp lệ</text>
+<text x="1092.2" y="397.2" text-anchor="start" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Thu hồi phiên</text>
+<rect x="56" y="428" width="260" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="186.0" y="454.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Thu hồi các phiên khác</text>
+<rect x="32" y="502" width="1376" height="180" fill="#FFFFFF" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<text x="56.0" y="542.0" text-anchor="start" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">3. Quản lý dữ liệu cá nhân (Xóa có xác nhận)</text>
+<rect x="56" y="582" width="370" height="50" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" rx="6" shape-rendering="crispEdges"/>
+<text x="241.0" y="613.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="normal" fill="#000000">Xóa hội thoại và hồ sơ nghiên cứu</text>
+<rect x="446" y="582" width="350" height="50" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="6" shape-rendering="crispEdges"/>
+<text x="621.0" y="613.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Xóa tài khoản và toàn bộ dữ liệu</text>
+</svg>

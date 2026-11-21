@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780">
+<rect x="0" y="0" width="1400" height="780" fill="#FFFFFF"/>
+<defs>
+  <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 1 L 11 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open_arrow" markerUnits="userSpaceOnUse" viewBox="0 0 12 10" refX="10.5" refY="5" markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="comp_diamond" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="hollow_agg" markerUnits="userSpaceOnUse" viewBox="0 0 22 14" refX="1" refY="7" markerWidth="20" markerHeight="14" orient="auto">
+    <path d="M 1 7 L 11 1.5 L 21 7 L 11 12.5 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="hollow_tri" markerUnits="userSpaceOnUse" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="13" markerHeight="11" orient="auto">
+    <path d="M 1 1 L 13 6 L 1 11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_one" markerUnits="userSpaceOnUse" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="14" markerHeight="14" orient="auto">
+    <line x1="6" y1="2" x2="6" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <line x1="10" y1="2" x2="10" y2="12" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_one" markerUnits="userSpaceOnUse" viewBox="0 0 18 14" refX="1" refY="7" markerWidth="18" markerHeight="14" orient="auto">
+    <line x1="5" y1="2" x2="5" y2="12" stroke="#000000" stroke-width="1.8"/>
+    <circle cx="12" cy="7" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  </marker>
+  <marker id="cf_many" markerUnits="userSpaceOnUse" viewBox="0 0 18 16" refX="16" refY="8" markerWidth="18" markerHeight="16" orient="auto">
+    <line x1="5" y1="3" x2="5" y2="13" stroke="#000000" stroke-width="1.8"/>
+    <path d="M 6 8 L 16 2 M 6 8 L 16 8 M 6 8 L 16 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+  <marker id="cf_zero_many" markerUnits="userSpaceOnUse" viewBox="0 0 22 16" refX="20" refY="8" markerWidth="22" markerHeight="16" orient="auto">
+    <circle cx="5" cy="8" r="3.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <path d="M 10 8 L 20 2 M 10 8 L 20 8 M 10 8 L 20 14" fill="none" stroke="#000000" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect x="260" y="24" width="1116" height="732" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="276" y="52" font-family="Times New Roman" font-size="20" font-weight="bold" fill="#000000">Phạm vi hệ thống VietLex - Tác nhân Quản trị viên (RBAC admin)</text>
+<line x1="260" y1="64" x2="1376" y2="64" stroke="#000000" stroke-width="2" shape-rendering="crispEdges"/>
+<circle cx="126" cy="348" r="16" fill="#FFFFFF" stroke="#000000" stroke-width="2.2"/>
+<line x1="126" y1="364" x2="126" y2="408" stroke="#000000" stroke-width="2.2"/>
+<line x1="102" y1="378" x2="150" y2="378" stroke="#000000" stroke-width="2.2"/>
+<line x1="126" y1="408" x2="106" y2="438" stroke="#000000" stroke-width="2.2"/>
+<line x1="126" y1="408" x2="146" y2="438" stroke="#000000" stroke-width="2.2"/>
+<text x="126" y="462" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">Quản trị viên</text>
+<ellipse cx="576" cy="98" rx="294" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="576" y="104.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">UC-15: Theo dõi Tổng quan, Usage &amp; Admission</text>
+<polyline points="170.0,390.0 282.0,98.0" fill="none" stroke="#000000" stroke-width="2"/>
+<ellipse cx="576" cy="190" rx="294" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="576" y="196.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">UC-16: Cấu hình &amp; kiểm thử 6 Nhà cung cấp LLM</text>
+<polyline points="170.0,390.0 282.0,190.0" fill="none" stroke="#000000" stroke-width="2"/>
+<ellipse cx="576" cy="282" rx="294" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="576" y="288.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">UC-17: Tra cứu Nhật ký Yêu cầu &amp; Chi tiết Trace</text>
+<polyline points="170.0,390.0 282.0,282.0" fill="none" stroke="#000000" stroke-width="2"/>
+<ellipse cx="576" cy="374" rx="294" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="576" y="380.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">UC-18: Giám sát Nhật ký Kiểm toán Quản trị</text>
+<polyline points="170.0,390.0 282.0,374.0" fill="none" stroke="#000000" stroke-width="2"/>
+<ellipse cx="576" cy="466" rx="294" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="576" y="472.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">UC-19: Cấp/Hạ quyền, Bật/Tắt &amp; Thu hồi phiên User</text>
+<polyline points="170.0,390.0 282.0,466.0" fill="none" stroke="#000000" stroke-width="2"/>
+<ellipse cx="576" cy="558" rx="294" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="576" y="564.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">UC-20: Công bố &amp; Thu hồi Sổ Hiệu lực Dùng chung</text>
+<polyline points="170.0,390.0 282.0,558.0" fill="none" stroke="#000000" stroke-width="2"/>
+<ellipse cx="576" cy="650" rx="294" ry="34" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="576" y="656.5" text-anchor="middle" font-family="Times New Roman" font-size="19" font-weight="bold" fill="#000000">UC-21: Xử lý Hàng đợi Corpus, Feedback &amp; Ragas</text>
+<polyline points="170.0,390.0 282.0,650.0" fill="none" stroke="#000000" stroke-width="2"/>
+<ellipse cx="1170" cy="512" rx="175" ry="38" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1170" y="518.1" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#000000">Ghi nhật ký Audit</text>
+<polyline points="870.0,558.0 995.0,520.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="879.0" y="546.0" width="112" height="24" fill="#FFFFFF"/>
+<text x="935.0" y="564.2" text-anchor="middle" font-family="Times New Roman" font-size="17" fill="#000000">&lt;&lt;include&gt;&gt;</text>
+<polyline points="870.0,466.0 995.0,504.0" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="879.0" y="438.0" width="112" height="24" fill="#FFFFFF"/>
+<text x="935.0" y="456.2" text-anchor="middle" font-family="Times New Roman" font-size="17" fill="#000000">&lt;&lt;include&gt;&gt;</text>
+</svg>

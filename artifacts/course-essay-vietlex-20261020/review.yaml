@@ -1,0 +1,217 @@
+reviewer: "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
+review_date: "2026-11-21"
+domain: software
+include_official_rubric_in_docx: false
+assignment_summary: "Xây dựng, đặc tả tái lập và đánh giá hệ thống VietLex V4 tra cứu và nghiên cứu pháp luật Việt Nam ứng dụng RAG đa chiến lược và kiểm chứng bằng chứng."
+model_scope_reason: "Hệ thống hỏi đáp, tra cứu, hồ sơ nghiên cứu và quản trị vận hành VietLex V4 đòi hỏi đặc tả đầy đủ 7 góc nhìn mô hình hóa nghiệp vụ và dữ liệu (use case, lớp dịch vụ tách đôi, dữ liệu đa kho ERD, hoạt động 3 làn bơi, tuần tự, máy trạng thái, kiến trúc phân rã & 27 sơ đồ màn hình), trong khi hạ tầng triển khai được trình bày qua sơ đồ phân tầng năm lớp (Sơ đồ 2.1) và bảng môi trường (Bảng 3.1)."
+
+model_decisions:
+  - dimension: use_case
+    disposition: REQUIRED
+    reason: "Phân hệ phục vụ ba tác nhân phân quyền rõ rệt (Khách truy cập, Người dùng đăng nhập, Quản trị viên)."
+    authority: "Chương 2 mục 2.5.4 (Sơ đồ 2.13–2.15 và Bảng 2.4)"
+    assets:
+      - editable_file: "diagrams_v18_src/uml-09-use-case-khach.svg"
+        rendered_file: "diagrams_v18/uml-09-use-case-khach.png"
+        caption_title: "Sơ đồ 2.13. Sơ đồ ca sử dụng (Use Case) của tác nhân Khách truy cập"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Bao quát đủ 7 ca sử dụng UC-01..UC-07 kèm include quota và extend ghim dẫn chiếu."
+        notation_review: "Chuẩn UML Use Case 2 màu đen trắng, có tác nhân stick-figure và khung ranh giới hệ thống."
+      - editable_file: "diagrams_v18_src/uml-10-use-case-nguoi-dung.svg"
+        rendered_file: "diagrams_v18/uml-10-use-case-nguoi-dung.png"
+        caption_title: "Sơ đồ 2.14. Sơ đồ ca sử dụng (Use Case) của tác nhân Người dùng đã đăng nhập"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Thể hiện rõ kế thừa từ Khách và bổ sung UC-08..UC-14 kèm ràng buộc 256 MiB / 180s."
+        notation_review: "Chuẩn UML với mũi tên tổng quát hóa rỗng từ Khách lên Người dùng."
+      - editable_file: "diagrams_v18_src/uml-11-use-case-quan-tri-vien.svg"
+        rendered_file: "diagrams_v18/uml-11-use-case-quan-tri-vien.png"
+        caption_title: "Sơ đồ 2.15. Sơ đồ ca sử dụng (Use Case) của tác nhân Quản trị viên hệ thống"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Đầy đủ UC-15..UC-21 gắn include ghi nhật ký Audit cho thao tác nhạy cảm."
+        notation_review: "Chuẩn UML 2 màu đen trắng, nét mảnh sắc nét."
+
+  - dimension: data
+    disposition: REQUIRED
+    reason: "VietLex vận hành trên kiến trúc lưu trữ đa kho gồm Supabase PostgreSQL, Qdrant Cloud và MongoDB Atlas với đối xứng 1:1:1."
+    authority: "Chương 2 mục 2.7 (Sơ đồ 2.52 và Bảng 2.5–2.22)"
+    assets:
+      - editable_file: "diagrams_v18_src/uml-21-erd-da-kho-vietlex.svg"
+        rendered_file: "diagrams_v18/uml-21-erd-da-kho-vietlex.png"
+        caption_title: "Sơ đồ 2.52. Sơ đồ thực thể kết hợp (ERD) cơ sở dữ liệu đa kho của hệ thống VietLex"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/data/ingestion/curated_v4_verify_receipt.json"
+        semantic_review: "Thể hiện đúng 4 bảng Supabase, 4 collection Qdrant và 9 collection nghiệp vụ MongoDB Atlas (loại collection trống kế thừa khỏi thiết kế nghiệp vụ)."
+        notation_review: "Ký hiệu Crow's Foot 2 màu đen trắng, đường nối tách hành lang không cắt chữ."
+
+  - dimension: class
+    disposition: REQUIRED
+    reason: "Tầng điều phối và dịch vụ có cấu trúc mô-đun rõ ràng; được tách thành 2 sơ đồ lớp chuyên biệt để đọc rõ trên trang A4."
+    authority: "Chương 2 mục 2.5.3 (Sơ đồ 2.11–2.12)"
+    assets:
+      - editable_file: "diagrams_v18_src/uml-07-lop-truy-hoi-va-kiem-chung.svg"
+        rendered_file: "diagrams_v18/uml-07-lop-truy-hoi-va-kiem-chung.png"
+        caption_title: "Sơ đồ 2.11. Sơ đồ lớp nhóm dịch vụ truy hồi RAG, mở rộng Điều và kiểm chứng bằng chứng"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Phản ánh chính xác 7 lớp cốt lõi đường ống V4 cùng các tham số vận hành thực tế."
+        notation_review: "UML Class Diagram 3 ngăn chuẩn (tên, thuộc tính, phương thức) độ nét cao."
+      - editable_file: "diagrams_v18_src/uml-08-lop-ho-so-van-ban-va-phien.svg"
+        rendered_file: "diagrams_v18/uml-08-lop-ho-so-van-ban-va-phien.png"
+        caption_title: "Sơ đồ 2.12. Sơ đồ lớp nhóm dịch vụ hồ sơ nghiên cứu, xử lý tài liệu và quản lý phiên"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Bao quát đủ lớp hồ sơ, worker 256 MiB / 15s, Redline, tra cứu, Sổ hiệu lực và quản lý phiên."
+        notation_review: "UML Class Diagram tách nhóm đối xứng với Sơ đồ 2.11."
+
+  - dimension: activity
+    disposition: REQUIRED
+    reason: "Các luồng hỏi đáp, tra cứu hiệu lực và nghiên cứu web chứa nhiều nhánh điều kiện kiểm duyệt, cache, xác thực SHA-256 và giới hạn ngân sách."
+    authority: "Chương 2 mục 2.5.5 (Sơ đồ 2.16–2.18)"
+    assets:
+      - editable_file: "diagrams_v18_src/uml-12-hoat-dong-hoi-dap.svg"
+        rendered_file: "diagrams_v18/uml-12-hoat-dong-hoi-dap.png"
+        caption_title: "Sơ đồ 2.16. Sơ đồ hoạt động ba làn bơi của luồng hỏi đáp và đối chiếu nguồn"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Phân định rõ trách nhiệm Client, Bộ điều phối V4 và Qdrant/Supabase/LLM kèm rẽ nhánh từ chối."
+        notation_review: "Activity Diagram 3 làn bơi với điểm khởi đầu, kết thúc và thoi quyết định chuẩn."
+
+  - dimension: sequence
+    disposition: REQUIRED
+    reason: "Tương tác thời gian thực phát luồng NDJSON và tác vụ hủy bất đồng bộ đòi hỏi thứ tự thông điệp chặt chẽ theo trục thời gian."
+    authority: "Chương 2 mục 2.5.6 (Sơ đồ 2.19–2.21)"
+    assets:
+      - editable_file: "diagrams_v18_src/uml-15-tuan-tu-hoi-dap-ndjson.svg"
+        rendered_file: "diagrams_v18/uml-15-tuan-tu-hoi-dap-ndjson.png"
+        caption_title: "Sơ đồ 2.19. Sơ đồ tuần tự xử lý yêu cầu hỏi đáp và phát luồng NDJSON"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Đúng thứ tự 10 bước kiểm duyệt NeMo -> Cache -> Truy hồi V3 -> Supabase SHA-256 -> LLM -> Sửa Khoản."
+        notation_review: "Sequence Diagram đường sinh mệnh đứt nét và thông điệp đồng bộ/phản hồi chuẩn."
+      - editable_file: "diagrams_v18_src/uml-17-tuan-tu-nghien-cuu-web.svg"
+        rendered_file: "diagrams_v18/uml-17-tuan-tu-nghien-cuu-web.png"
+        caption_title: "Sơ đồ 2.21. Sơ đồ tuần tự khởi chạy, kiểm soát ngân sách và hủy tác vụ nghiên cứu web"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Khắc phục hoàn toàn lỗi co hẹp bản cũ, hiển thị rõ cơ chế cấp run_id và hủy an toàn."
+        notation_review: "Bản vẽ khổ ngang rộng 1.640 px dễ đọc toàn bộ nhãn bước."
+
+  - dimension: state
+    disposition: REQUIRED
+    reason: "Trạng thái luồng hỏi đáp trình duyệt, tác vụ nghiên cứu web bất đồng bộ và vòng đời phiên/tài khoản có nhiều chuyển trạng thái hủy và vô hiệu hóa."
+    authority: "Chương 2 mục 2.5.7 (Sơ đồ 2.22–2.24)"
+    assets:
+      - editable_file: "diagrams_v18_src/uml-18-trang-thai-phien-hoi-dap.svg"
+        rendered_file: "diagrams_v18/uml-18-trang-thai-phien-hoi-dap.png"
+        caption_title: "Sơ đồ 2.22. Sơ đồ trạng thái yêu cầu hỏi đáp phía trình duyệt"
+        sources:
+          - "qa/live-20261119/manifest.json"
+        semantic_review: "Khớp hành vi nút Dừng, hoàn tất dẫn nguồn và khôi phục sau lỗi 429/503."
+        notation_review: "State Machine Diagram bo góc 2 màu đen trắng chuẩn UML."
+
+  - dimension: component
+    disposition: REQUIRED
+    reason: "Toàn bộ hệ thống 5 tầng, tuyến tuyển chọn 4 tầng, đường ống V4 và 27 màn hình giao diện web cần đặc tả kiến trúc thành phần và thiết kế màn hình chi tiết."
+    authority: "Chương 2 mục 2.2–2.6 (Sơ đồ 2.1–2.4 và Sơ đồ 2.25–2.51)"
+    assets:
+      - editable_file: "diagrams_v18_src/ch2-01-kien-truc-phan-tang-tong-the.svg"
+        rendered_file: "diagrams_v18/ch2-01-kien-truc-phan-tang-tong-the.png"
+        caption_title: "Sơ đồ 2.1. Kiến trúc phân tầng năm lớp của hệ thống VietLex"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/docs/CURRENT_ARCHITECTURE.md"
+        semantic_review: "Phản ánh đầy đủ 5 tầng từ 27 màn hình web đến Supabase/Qdrant/MongoDB."
+        notation_review: "Component layering 2 màu đen trắng cân đối."
+      - editable_file: "diagrams_v18_src/ch2-02-pipeline-tuyen-chon-nap-du-lieu.svg"
+        rendered_file: "diagrams_v18/ch2-02-pipeline-tuyen-chon-nap-du-lieu.png"
+        caption_title: "Sơ đồ 2.2. Quy trình tuyển chọn bốn tầng, phân đoạn cấu trúc và nạp đồng bộ dữ liệu đa kho"
+        sources:
+          - "D:/Download/ProfessionalLegalRAG/data/ingestion/curated_v4_verify_receipt.json"
+        semantic_review: "Trình bày thông số tái lập chính xác từ 518.255 hồ sơ xuống 6.541 VB / 224.999 điểm."
+        notation_review: "Pipeline 3 pha đen trắng sắc nét."
+
+  - dimension: deployment
+    disposition: NOT_APPLICABLE
+    reason: "Cấu hình môi trường thử nghiệm (máy chủ cổng 8100, cụm Supabase/Qdrant/MongoDB Atlas và Google Chrome 157) được trình bày trực tiếp qua Sơ đồ 2.1 và Bảng 3.1 thay cho nút phần cứng UML riêng."
+    authority: "Chương 2 mục 2.2 và Chương 3 mục 3.1"
+
+section_reviews:
+  "MỞ ĐẦU":
+    argument: "Xác lập rõ tính cấp thiết của truy nguồn cấp Điều/Khoản và hiệu lực văn bản pháp luật Việt Nam, mục tiêu tái lập và phạm vi thực nghiệm."
+    evidence: "Đối chiếu đồng bộ với các hạn chế và phạm vi giữ NOT RUN/NOT CAPTURED trong Chương 3."
+    terminology: "Thuật ngữ nhất quán với Luật Ban hành VBQPPL 2015 và Nghị định 30/2020/NĐ-CP."
+    sufficiency: "Đủ 8 tiểu mục quy chuẩn phần Mở đầu của ĐACN HCMUNRE."
+  "CHƯƠNG 1: TỔNG QUAN TÀI LIỆU":
+    argument: "Hệ thống hóa bài toán hỏi đáp pháp luật, mô hình BM25, vector dày, hợp nhất RRF/DBSF, khung RAGAs và cấu trúc hiệu lực pháp lý."
+    evidence: "Toàn bộ 20 nguồn (5 văn bản pháp luật Việt Nam + 15 công trình khoa học) đã qua kiểm duyệt chứng cứ và gắn trích dẫn IEEE đầy đủ."
+    terminology: "Thuật ngữ truy hồi và pháp lý khớp bảng Kí hiệu viết tắt."
+    sufficiency: "Có công thức BM25/Cosine/RRF, Bảng 1.1 đối chiếu và Sơ đồ 1.1–1.2 dẫn dắt trực tiếp sang Chương 2."
+  "CHƯƠNG 2: PHƯƠNG PHÁP THỰC HIỆN":
+    argument: "Đặc tả đủ sâu để kỹ sư có thể tái lập hệ thống: tuyển chọn 4 tầng, phân đoạn 320 token, băm Blake2b + BM25, công thức RRF+DBSF và xếp hạng hiệu lực, thuật toán SHA-256 Expansion & Citation Guard, UML tách lớp/khổ ngang, 27 sơ đồ màn hình và 17 bảng CSDL hợp lệ."
+    evidence: "Mọi tham số kỹ thuật đều lấy trực tiếp từ mã nguồn và receipt xác thực (3,31 GB SQLite, 6.541 VB, 224.999 điểm, SHA-256 selection hash)."
+    terminology: "Loại bỏ hoàn toàn chú thích 503 local, nhãn thử nghiệm thô và bảng rác test khỏi đặc tả."
+    sufficiency: "Bao quát toàn bộ kiến trúc, thuật toán, 52 sơ đồ (Sơ đồ 2.1–2.52) và 23 bảng dữ liệu/chỉ số."
+  "CHƯƠNG 3: CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ":
+    argument: "Trình bày khách quan kết quả kiểm thử ngoại tuyến (2.556/2.556), kiểm thử trực tiếp 27 màn hình với RBAC và mongo_delta=0, 6 bản sửa TDD, Rubric 5/5, bộ chuẩn 31 câu (30/31 -> B02 hồi phục), Golden-50/Ragas (6,35x nhanh hơn vs faithfulness giảm) và phân quyền Supabase."
+    evidence: "Khớp từng số liệu trong manifest trực tiếp ngày 19/11/2026, báo cáo 31 câu ngày 18/11 và RAGAs JSON ngày 18/11, minh họa bằng 3 biểu đồ đơn sắc và 27 ảnh chụp sạch."
+    terminology: "Giữ ranh giới trung thực NOT RUN cho 6 ca live và NOT CAPTURED cho BSON production."
+    sufficiency: "Thuyết phục, cân bằng giữa kết quả đạt được và 5 hạn chế thực tế."
+  "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN":
+    argument: "Tổng kết bốn đóng góp cốt lõi và đề xuất năm hướng cải tiến trực tiếp từ các vấn đề đo được."
+    evidence: "Mọi con số kết luận nhất quán 100% với Chương 2 và Chương 3."
+    terminology: "Văn phong khoa học chuẩn mực."
+    sufficiency: "Hoàn chỉnh cho báo cáo ĐACN."
+  "PHỤ LỤC":
+    argument: "Cung cấp trích 10 tuyến kiểm thử trực tiếp tiêu biểu và bảng đối chiếu trọn vẹn 31 câu hỏi chuẩn."
+    evidence: "Toàn bộ 31 dòng số liệu khớp 100% với báo cáo thực nghiệm ngày 18/11/2026."
+    terminology: "Nhất quán với Chương 3."
+    sufficiency: "Tăng độ tin cậy kiểm tra chéo cho người phản biện."
+  "DANH MỤC TÀI LIỆU THAM KHẢO":
+    argument: "Liệt kê đủ 20 tài liệu tham khảo (5 tiếng Việt và 15 tiếng Anh) trích dẫn đầy đủ trong báo cáo."
+    evidence: "Mỗi mục đều ánh xạ tới bản ghi đã kiểm duyệt và hash nguồn."
+    terminology: "Định dạng chuẩn IEEE của profile HCMUNRE."
+    sufficiency: "Đạt và vượt ngưỡng tối thiểu 10 tài liệu của ĐACN."
+
+project_claims:
+  - id: "CURATION-4TIER"
+    summary: "Tuyển chọn 4 tầng từ 518.255 hồ sơ xuống 6.541 VB / 224.999 điểm V3 đồng bộ 1:1:1 giữa Supabase và Qdrant."
+    report_location: "Chương 2, mục 2.3"
+    source_file: "D:/Download/ProfessionalLegalRAG/data/ingestion/curated_v4_verify_receipt.json"
+    support_location: "curated_v4_verify_receipt.json (parity & tier summary)"
+  - id: "BENCHMARK-31Q-V4"
+    summary: "Đánh giá 31 câu hỏi chuẩn V4 đạt 30/31 câu (tăng từ 13/31 câu ở baseline 17/11), trung vị TTFT 13,66s và tổng 36,00s."
+    report_location: "Chương 3, mục 3.5 và Phụ lục 2"
+    source_file: "D:/Download/ProfessionalLegalRAG/docs/evaluation/runs/v4-fullstack-upgrade-20261118/REPORT.md"
+    support_location: "REPORT.md §1–§2"
+  - id: "RAGAS-GOLDEN50"
+    summary: "Trên Golden-50, độ trễ P50 giảm 6,35 lần (56,95s xuống 8,96s) trong khi Ragas faithfulness giảm từ 0,8333 xuống 0,7115."
+    report_location: "Chương 3, mục 3.6"
+    source_file: "D:/Download/ProfessionalLegalRAG/docs/evaluation/runs/ragas-golden50-v4-remediated-20261118/REPORT.md"
+    support_location: "REPORT.md json summary"
+  - id: "LIVE-UI-27-SCREENS"
+    summary: "Kiểm thử trực tiếp ngày 19/11/2026 xác minh 27/27 màn hình thực tế, 5/5 kịch bản Rubric (bao gồm B02 HTTP 200), 9/9 RBAC và mongo_delta=0."
+    report_location: "Chương 3, mục 3.3–3.5"
+    source_file: "qa/live-20261119/manifest.json"
+    support_location: "manifest.json + qa/live-20261119/rubric/REPORT.md + BUGFIX_LOG.md"
+
+requirements:
+  - requirement_id: "REQ-GUIDE-001"
+    rubric_requirement: "Tuân thủ định dạng A4 (lề 3-2-2-2 cm), Times New Roman 13pt dãn dòng 1.5, logo trường chuẩn trên bìa chính/phụ, SEQ riêng Sơ đồ và Hình, mục lục và tham khảo IEEE."
+    rubric_location: "D:/Download/WordAssistant/profiles/hcmunre_dacn_2026_2027.json"
+    report_section: "Toàn văn báo cáo"
+    evidence_files: "qa/v18-20261121/verify-final.json;qa/v18-20261121/validate-final.json;qa/v18-20261121/visual-review.json"
+    verification: "verify-final PASS, validate-final valid=True, 100% trang PDF đã kiểm tra trực quan."
+    status: "PASS"
+    notes: "Ngày trang bìa căn sát đáy bên trong khung trang bìa đầu, bìa phụ không khung."
+    waived_by: ""
+  - requirement_id: "REQ-USER-001"
+    rubric_requirement: "Tăng độ sâu kỹ thuật tái lập (cơ sở dữ liệu nguồn, tuyển chọn, phân đoạn, RAG V4), vẽ đủ 27 sơ đồ màn hình trắng đen, làm sạch chú thích (đường dẫn /...), bỏ bảng test và sửa sơ đồ co hẹp/cỡ chữ nhỏ."
+    rubric_location: "task-brief.md"
+    report_section: "Chương 1, Chương 2, Chương 3, Phụ lục"
+    evidence_files: "diagrams_v18/manifest.csv;qa/v18-diagrams-sheets/sheet-01.png;qa/v18-20261121/visual-review.json"
+    verification: "57 đồ họa 2 màu đen trắng (0 cảnh báo DOM lint) + 27 ảnh chụp sạch chú thích."
+    status: "PASS"
+    notes: ""
+    waived_by: ""
