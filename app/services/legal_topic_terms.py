@@ -73,6 +73,7 @@ _TOPIC_ALIASES = {
     "thuê phòng": "thuê nhà", "tiền cọc": "đặt cọc", "cọc thuê": "đặt cọc",
     "nghỉ hằng năm": "nghỉ phép năm", "nghỉ hàng năm": "nghỉ phép năm",
     "nghỉ thường niên": "nghỉ phép năm",
+    "tập nghề": "thực tập", "học nghề": "thực tập",
 }
 
 _LOCAL_STOPWORDS = frozenset(
@@ -111,6 +112,7 @@ _COLLOQUIAL_REPLACEMENTS = (
     (re.compile(r"\bkhông\s+lập\s+văn\s+bản\b", re.I), "không lập thành văn bản"),
     (re.compile(r"\b[đd]em\s+ra\s+t[òo]a\b", re.I), "khởi kiện ra Tòa án"),
     (re.compile(r"\bgiờ\s+[đd]òi\s+không\s+được\b", re.I), "đòi nợ không được trả"),
+    (re.compile(r"\bth[ựư]c\s+t[ậa]p(?!\s+h[ọo]c\s+ngh[ềe])\b", re.I), "thực tập học nghề tập nghề"),
 )
 
 

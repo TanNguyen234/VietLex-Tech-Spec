@@ -163,7 +163,8 @@ _LABOR = _LawTitle(
      "thực tập", "sa thải", "nghỉ phép", "lương tối thiểu", "trợ cấp thôi việc"),
     "45/2019/QH14",
     domain_rules=(
-        (r"thuc tap|khong ky hop dong|part[- ]?time", ("khai niem hop dong lao dong", "giao ket hop dong lao dong", "hinh thuc hop dong", "bang loi noi", "bang van ban")),
+        (r"thuc tap|tap nghe|hoc nghe", ("hoc nghe, tap nghe", "nguoi tap nghe", "thoi han tap nghe", "tra luong theo muc do hai ben thoa thuan")),
+        (r"thuc tap|khong ky hop dong|khong co hop dong|part[- ]?time", ("hop dong lao dong la su thoa thuan", "bang ten goi khac", "su quan ly, dieu hanh, giam sat", "hinh thuc hop dong lao dong", "hop dong lao dong bang loi noi")),
         (r"don phuong cham dut|nghi viec|duoi viec|bao truoc|xin nghi|muon nghi|nghi phai|khong xac dinh thoi han", ("don phuong cham dut", "bao truoc", "nghia vu cua nguoi lao dong khi don phuong", "it nhat 45 ngay", "khong xac dinh thoi han")),
         (r"giu luong|no luong|tra luong|doi tien|so bao hiem", ("thanh toan day du", "nguyen tac tra luong", "tra lai ban chinh", "bao hiem xa hoi", "thoi han thanh toan")),
         (r"kien|giai quyet tranh chap|hoa giai|toa an|thanh tra", ("hoa giai vien lao dong", "toa an nhan dan", "thoi hieu yeu cau giai quyet tranh chap lao dong ca nhan", "tham quyen giai quyet tranh chap lao dong")),
@@ -182,7 +183,7 @@ _CIVIL_GENERAL = _LawTitle(
     legal_types=("luat", "bo luat"),
     exact_title_only=False,
     domain_rules=(
-        (r"thuc tap|thoa thuan|hop dong", ("khai niem hop dong", "hinh thuc cua hop dong", "giao dich dan su", "thuc hien hop dong")),
+        (r"thuc tap|thoa thuan|hop dong", ("khai niem hop dong", "hinh thuc cua hop dong", "thuc hien hop dong")),
         (r"chu ky|zalo|thong diep|dien tu", ("hinh thuc giao dich dan su", "phuong tien dien tu", "giao dich dien tu")),
         (r"vay|muon tien|khong giay to|khong tra", ("hop dong vay tai san", "nghia vu tra no", "hinh thuc giao dich dan su", "bang loi noi", "thoi hieu khoi kien")),
         (r"cho (?:.*\s)?vay|vay .* khong giay to|khong lap thanh van ban|doi no", ("thoi hieu khoi kien ve hop dong", "03 nam")),
@@ -1439,4 +1440,11 @@ def prefer_primary_topic_contexts(
         distinct_topic_contexts = distinct_topic_contexts[:distinct_slots]
     # Keep verified primary clauses first, but reserve capacity for recognized
     # topics that the primary source does not cover.
-    return [*selected_primary, *distinct_topic_contexts]
+    combined = [*selected_primary, *distinct_topic_contexts]
+    if max_evidence > 3 and len(combined) < max_evidence:
+        for context in corpus_contexts:
+            if context not in combined and supported(context):
+                combined.append(context)
+                if len(combined) >= max_evidence:
+                    break
+    return combined
