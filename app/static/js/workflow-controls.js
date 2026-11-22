@@ -28,18 +28,55 @@
     }
     try { if (rows.length) sessionStorage.setItem(storageKey, JSON.stringify(selection.map(row => row.querySelector('[name="selected_evidence"]').value))); } catch { /* In-memory selection remains usable. */ }
   }
+  let hasSavedSelection = false;
   try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
-    if (Array.isArray(saved)) rows.forEach(row => { const input = row.querySelector('[name="selected_evidence"]'); if (saved.includes(input.value)) input.checked = true; });
+    const rawSaved = sessionStorage.getItem(storageKey);
+    if (rawSaved !== null) {
+      hasSavedSelection = true;
+      const saved = JSON.parse(rawSaved);
+      if (Array.isArray(saved)) rows.forEach(row => { const input = row.querySelector('[name="selected_evidence"]'); if (input && saved.includes(input.value)) input.checked = true; });
+    }
   } catch { /* Private browsing may block storage. */ }
+  if (!hasSavedSelection && rows.length) {
+    rows.slice(0, 10).forEach(row => {
+      const input = row.querySelector('[name="selected_evidence"]');
+      if (input) input.checked = true;
+    });
+  }
   search?.addEventListener('input', update); filter?.addEventListener('change', update);
   document.addEventListener('change', update);
+  document.querySelector('[data-select-all-evidence]')?.addEventListener('click', () => {
+    rows.forEach((row, index) => {
+      row.querySelectorAll('[name="selected_evidence"]').forEach(input => { input.checked = index < 10; });
+    });
+    document.dispatchEvent(new Event('change'));
+  });
   document.querySelector('[data-clear-selection]')?.addEventListener('click', () => {
     rows.forEach(row => row.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; }));
     document.dispatchEvent(new Event('change'));
   });
   if (rows.length) document.dispatchEvent(new Event('change'));
   update();
+  const toolPicker = document.querySelector('[data-tool-picker]');
+  const toolPanels = [...document.querySelectorAll('[data-tool-panel]')];
+  const syncToolPicker = () => {
+    if (!toolPicker || !toolPanels.length) return;
+    const selectedTool = toolPicker.value || 'selected';
+    toolPanels.forEach(panel => { panel.hidden = panel.dataset.toolPanel !== selectedTool; });
+  };
+  if (toolPicker && toolPanels.length) {
+    toolPicker.addEventListener('change', syncToolPicker);
+    addEventListener('hashchange', () => {
+      if (location.hash === '#reports' && [...toolPicker.options].some(opt => opt.value === 'report')) {
+        toolPicker.value = 'report';
+        syncToolPicker();
+      }
+    });
+    if (location.hash === '#reports' && [...toolPicker.options].some(opt => opt.value === 'report')) {
+      toolPicker.value = 'report';
+    }
+    syncToolPicker();
+  }
   document.querySelectorAll('[data-finding-filter]').forEach(select => select.addEventListener('change', () => {
     const findings = [...document.querySelectorAll('[data-finding-status]')];
     findings.forEach(row => { row.hidden = select.value !== 'all' && row.dataset.findingStatus !== select.value; });

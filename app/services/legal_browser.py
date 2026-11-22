@@ -33,6 +33,7 @@ LOCAL_QUALITY_QUEUE_TIMEOUT_SECONDS = 45.0
 _LOCAL_QUALITY_QUEUE_CACHE_MAX = 64
 _LOCAL_QUALITY_QUEUE_CACHE: OrderedDict[tuple[str, int, int, str, int], list[int]] = OrderedDict()
 _LOCAL_QUALITY_QUEUE_CACHE_LOCK = threading.Lock()
+_LOCAL_CORPUS_HEALTH_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
 
 
 @dataclass(frozen=True)
@@ -674,6 +675,46 @@ class LegalBrowser:
             return []
         metadata = self._store.get_metadata_many(ids)
         return [metadata[value] for value in ids if value in metadata]
+
+    def corpus_health_summary(self) -> dict[str, Any]:
+        if not hasattr(self._store, "path"):
+            return {
+                "total_documents": None,
+                "missing_date_count": None,
+                "missing_source_count": None,
+                "backend": "Supabase online",
+            }
+        resolved = Path(self._store.path).resolve()
+        try:
+            stat = resolved.stat()
+        except OSError as error:
+            raise LegalBrowserBackendError("Local corpus health summary unavailable.") from error
+        cache_key = (str(resolved), stat.st_mtime_ns, stat.st_size)
+        with _LOCAL_QUALITY_QUEUE_CACHE_LOCK:
+            cached = _LOCAL_CORPUS_HEALTH_CACHE.get(cache_key)
+            if cached is not None:
+                return dict(cached)
+        try:
+            with closing(sqlite3.connect(resolved.as_uri() + "?mode=ro", uri=True)) as connection:
+                deadline = time.monotonic() + LOCAL_QUALITY_QUEUE_TIMEOUT_SECONDS
+                connection.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
+                row = connection.execute(
+                    "SELECT COUNT(*), "
+                    "SUM(CASE WHEN issuance_date IS NULL OR TRIM(issuance_date) = '' THEN 1 ELSE 0 END), "
+                    "SUM(CASE WHEN source_url IS NULL OR TRIM(source_url) = '' THEN 1 ELSE 0 END) "
+                    "FROM metadata"
+                ).fetchone()
+        except sqlite3.Error as error:
+            raise LegalBrowserBackendError("Local corpus health summary unavailable.") from error
+        summary = {
+            "total_documents": int((row[0] if row else 0) or 0),
+            "missing_date_count": int((row[1] if row else 0) or 0),
+            "missing_source_count": int((row[2] if row else 0) or 0),
+            "backend": "SQLite local",
+        }
+        with _LOCAL_QUALITY_QUEUE_CACHE_LOCK:
+            _LOCAL_CORPUS_HEALTH_CACHE[cache_key] = dict(summary)
+        return summary
 
     def _filtered_local_ids(self, query: str, filters: SearchFilters, limit: int, offset: int = 0) -> list[int]:
         # Filter the metadata relation before LIMIT; never scan/decompress bodies.

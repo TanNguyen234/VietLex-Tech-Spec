@@ -23,8 +23,9 @@ async def corpus_queue(request: Request, issue: Literal["missing_date", "missing
                        skip: int = Query(0, ge=0, le=100_000), _admin=Depends(require_admin)):
     from app.api.legal_routes import _get_browser
     from app.services.legal_browser import LegalBrowserBackendError
+    browser = _get_browser()
     try:
-        rows = await asyncio.to_thread(_get_browser().quality_queue, issue, offset=skip)
+        rows = await asyncio.to_thread(browser.quality_queue, issue, offset=skip)
     except LegalBrowserBackendError:
         return _admin_response(
             request,
@@ -34,8 +35,16 @@ async def corpus_queue(request: Request, issue: Literal["missing_date", "missing
             {"message": "Không thể truy cập chỉ mục metadata corpus lúc này. Vui lòng thử lại sau."},
             status_code=503,
         )
+    health_summary = None
+    summary_fn = getattr(browser, "corpus_health_summary", None)
+    if callable(summary_fn):
+        try:
+            health_summary = await asyncio.to_thread(summary_fn)
+        except LegalBrowserBackendError:
+            health_summary = None
     return _admin_response(request, "admin_corpus_queue.html", "corpus", "Chất lượng corpus", {
         "rows": rows, "issue": issue, "skip": skip, "has_next": len(rows) == 50,
+        "health_summary": health_summary,
         "backend": "Supabase online" if settings.SERVERLESS_ONLINE_ONLY else "SQLite local"})
 
 

@@ -59,10 +59,10 @@
     source_page_window_text_limit: 'Nhóm trang có quá nhiều chữ. Hãy chọn ít trang hơn.',
     source_malformed_pdf: 'Chưa đọc được cấu trúc PDF này. Hãy đối chiếu bản gốc.',
     source_encrypted_pdf: 'PDF được bảo vệ; không thể trích xuất nội dung.',
-    ocr_file_limit: 'Nhóm trang quá lớn để OCR. Hãy chọn một trang.',
-    ocr_timeout: 'OCR chưa hoàn tất trong thời gian cho phép. Hãy thử nhóm nhỏ hơn.',
-    ocr_incomplete: 'OCR chưa trả đủ nội dung. Hãy thử từng trang.',
-    ocr_provider_error: 'Dịch vụ OCR chưa khả dụng. Nội dung không được suy đoán.',
+    ocr_file_limit: 'Nhóm trang quá lớn để nhận diện chữ bản quét. Hãy chọn một trang.',
+    ocr_timeout: 'Nhận diện chữ bản quét chưa hoàn tất trong thời gian cho phép. Hãy thử nhóm nhỏ hơn.',
+    ocr_incomplete: 'Nhận diện chữ bản quét chưa trả đủ nội dung. Hãy thử từng trang.',
+    ocr_provider_error: 'Dịch vụ nhận diện chữ bản quét chưa khả dụng. Nội dung không được suy đoán.',
     source_http_403: 'Cổng nguồn đang từ chối truy cập. Hãy mở bản gốc.',
     source_http_404: 'Không tìm thấy tệp tại địa chỉ nguồn.'
   };
@@ -91,7 +91,7 @@
     if (!target) return;
     target.replaceChildren();
     const dossier = payload.result || payload;
-    const summary = dossier.status === 'complete' ? 'Cả 5 bước đều có kết quả metadata từ nguồn chính thức.' : dossier.status === 'failed' ? 'Không bước nào có kết quả metadata từ nguồn chính thức.' : 'Kết quả tìm kiếm một phần; xem trạng thái từng bước.';
+    const summary = dossier.status === 'complete' ? 'Cả 5 bước đều tìm thấy thông tin văn bản từ nguồn chính thức.' : dossier.status === 'failed' ? 'Không bước nào tìm thấy thông tin văn bản từ nguồn chính thức.' : 'Kết quả tìm kiếm một phần; xem trạng thái từng bước.';
     target.append(element('p', summary, 'legal-warning'));
     target.append(element('p', 'Tìm thấy tiêu đề chưa đủ để trả lời. Đọc nguồn, ghim đoạn căn cứ rồi chọn Phân tích; hiệu lực vẫn chưa xác minh.'));
     const seen = new Set();
@@ -1013,15 +1013,25 @@
     if (!['delete-workspace', 'unpin-evidence', 'delete-document'].includes(button.dataset.action)) return;
     const removeWorkspace = button.dataset.action === 'delete-workspace';
     const removeDocument = button.dataset.action === 'delete-document';
-    const prompt = removeWorkspace ? 'Xóa hồ sơ, ghi chú, bằng chứng và phân tích đã lưu? Không thể hoàn tác.' : removeDocument ? 'Xóa tài liệu và mọi điều khoản đã ghim từ tài liệu này?' : 'Bỏ ghim bằng chứng này?';
-    if (!confirm(prompt)) return;
+    const promptText = removeWorkspace ? 'Xóa hồ sơ, ghi chú, bằng chứng và phân tích đã lưu? Không thể hoàn tác.' : removeDocument ? 'Xóa tài liệu và mọi điều khoản đã ghim từ tài liệu này?' : 'Bỏ ghim bằng chứng này?';
+    const confirmed = await globalThis.VietLexUI.confirm({
+      title: removeWorkspace ? 'Xóa hồ sơ nghiên cứu' : removeDocument ? 'Xóa tài liệu khỏi hồ sơ' : 'Bỏ ghim bằng chứng',
+      message: promptText,
+      confirmText: 'Xác nhận xóa',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
     button.disabled = true;
     try {
       const path = '/workspaces/' + workspaceId + (removeWorkspace ? '' : removeDocument ? '/documents/' + button.dataset.documentId : '/evidence/' + button.dataset.evidenceId);
       const response = await fetch(path, {method: 'DELETE', headers: {'X-CSRF-Token': csrf}});
       if (!response.ok) throw new Error('delete_failed');
       if (removeWorkspace) location.href = '/workspaces'; else location.reload();
-    } catch { result.textContent = 'Không thể lưu thay đổi. Vui lòng thử lại.'; }
+    } catch {
+      const errMsg = 'Không thể lưu thay đổi. Vui lòng thử lại.';
+      if (result) result.textContent = errMsg;
+      globalThis.VietLexUI?.toast?.(errMsg, {type: 'error'});
+    }
     finally { button.disabled = false; }
   });
   document.addEventListener('submit', async event => {
@@ -1038,12 +1048,12 @@
         location.reload();
       } catch (error) {
         const uploadErrors = {
-          ocr_incomplete: 'OCR chưa đọc đầy đủ tài liệu; chưa lưu kết quả. Thử tách PDF thành ít trang hơn.',
-          ocr_invalid_response: 'Kết quả OCR không đủ hoặc sai thứ tự trang; chưa lưu tài liệu.',
-          ocr_page_limit: 'OCR chỉ hỗ trợ tối đa 5 trang mỗi tài liệu.',
-          ocr_file_limit: 'OCR chỉ hỗ trợ PDF tối đa 3,7 MB.',
-          ocr_pdf_only: 'Chỉ chọn OCR khi tải file PDF.',
-          ocr_timeout: 'OCR vượt thời gian xử lý. Không tự thử lại.',
+          ocr_incomplete: 'Nhận diện chữ bản quét chưa đọc đầy đủ tài liệu; chưa lưu kết quả. Thử tách PDF thành ít trang hơn.',
+          ocr_invalid_response: 'Kết quả nhận diện chữ không đủ hoặc sai thứ tự trang; chưa lưu tài liệu.',
+          ocr_page_limit: 'Chế độ nhận diện chữ bản quét chỉ hỗ trợ tối đa 5 trang mỗi tài liệu.',
+          ocr_file_limit: 'Chế độ nhận diện chữ bản quét chỉ hỗ trợ PDF tối đa 3,7 MB.',
+          ocr_pdf_only: 'Chỉ chọn chế độ nhận diện chữ khi tải tệp PDF.',
+          ocr_timeout: 'Nhận diện chữ bản quét vượt thời gian xử lý. Không tự thử lại.',
           duplicate_document: 'Tài liệu này đã có trong hồ sơ.',
           demo_daily_quota: 'Đã hết lượt AI hôm nay.',
           workspace_changed: 'Hồ sơ đã thay đổi hoặc chạm giới hạn tổng dung lượng 12 MB; chưa lưu tài liệu.'

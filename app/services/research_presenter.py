@@ -14,6 +14,13 @@ _CLAIM_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 _ARTICLE = re.compile(r"\bĐiều\s+\d+[a-zđ]?\b", re.IGNORECASE)
 _DOCUMENT = re.compile(r"\b\d{1,4}/\d{4}/[A-ZĐ0-9-]+\b", re.IGNORECASE)
 _CLAUSE = re.compile(r"\bkhoản\s+\d+[a-zđ]?\b", re.IGNORECASE)
+_EXCERPT_CLAUSE = re.compile(
+    r"(?:^|\n|\s)(\d{1,2})\.\s+[A-ZĐÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸ]"
+)
+
+
+def _excerpt_clauses(excerpt: str) -> set[str]:
+    return {f"khoản {m.group(1)}" for m in _EXCERPT_CLAUSE.finditer(excerpt or "")}
 _STAGES = (
     "pinecone_hits",
     "fts_hits",
@@ -106,7 +113,7 @@ def _titled_documents(claim: str, aliases: Mapping[str, set[str]]) -> set[str]:
 
 
 def build_claim_support(answer: str, contexts: list[str]) -> list[dict[str, Any]]:
-    evidence = [present_context(item) for item in contexts[:10]]
+    evidence = [present_context(item) for item in contexts[:20]]
     aliases = _document_aliases(evidence)
     result = []
     for index, claim in enumerate(_select_claims(_claims(answer)), start=1):
@@ -128,8 +135,14 @@ def build_claim_support(answer: str, contexts: list[str]) -> list[dict[str, Any]
                 continue  # the evidence names a different clause of the same article
             if documents or articles:
                 matched.append(evidence_index)
-                # Article-level evidence without a clause cannot verify a claim that names one.
-                if articles and (not clauses or citation_clauses):
+                clause_ok = (
+                    not clauses
+                    or bool(citation_clauses)
+                    or bool(clauses.intersection(_excerpt_clauses(item.excerpt)))
+                )
+                # Article-level evidence without a clause cannot verify a claim that names one
+                # unless the retrieved excerpt itself contains the numbered clause text.
+                if articles and clause_ok:
                     verified.append(evidence_index)
         # An article number alone cannot distinguish two different legal documents.
         if not documents and len({evidence[i].document_number for i in matched}) > 1:
