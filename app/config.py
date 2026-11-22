@@ -108,7 +108,10 @@ class Settings(BaseSettings):
     
     # LLM Gateway (OmniGate)
     OMNIGATE_BASE_URL: str = "https://llmgateway.onrender.com"
+    OMNIGATE_API_KEY: Optional[str] = None
     LITELLM_MASTER_KEY: Optional[str] = None
+    OMNIGATE_RAGAS_MODEL: str = "legal-core-model"
+    RAGAS_GEMINI_MODEL: str = "gemini-2.5-flash"
     
     # Direct APIs (Gemini, Groq, OpenRouter, Nvidia NIM)
     GEMINI_API_KEY: Optional[str] = None

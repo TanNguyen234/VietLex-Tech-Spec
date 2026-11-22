@@ -9,18 +9,52 @@
 </table>
 {% endmacro %}
 {% block content %}<div class="evaluation-content{{ ' evaluation-lab-page' if admin_view else '' }}">
-  <header class="research-page-heading"><span class="eyebrow">Chất lượng và kiểm chứng</span><h1>Chất lượng được kiểm chứng như thế nào?</h1><p>Kết quả dưới đây được đọc từ lần đánh giá đã lưu. Mở trang này không chạy đánh giá mới.</p></header>
+  <header class="research-page-heading"><span class="eyebrow">Chất lượng và kiểm chứng</span><h1>Chất lượng được kiểm chứng như thế nào?</h1><p>Kết hợp nhật ký hỏi đáp thực tế và bộ kiểm tra định kỳ đã lưu (Mở trang này không chạy đánh giá mới.).</p></header>
+  {% if admin_view %}
+  <section class="eval-live-runner admin-card" aria-label="Kiểm tra câu hỏi trực tiếp và chấm điểm">
+    <div class="section-rule"><h2>Kiểm tra câu hỏi trực tiếp &amp; Chấm điểm AI</h2><span>Thử nghiệm trực tiếp + Chấm tự động</span></div>
+    <p class="muted">Nhập một câu hỏi pháp lý bất kỳ để hệ thống tìm luật, trả lời và tự động chấm điểm chất lượng (nếu có sẵn đáp án mẫu sẽ chấm đủ 5 tiêu chí).</p>
+    <form class="eval-live-form" data-eval-live-run action="/admin/evaluations/live-run" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+      <label for="eval-live-query">Câu hỏi kiểm tra (bắt buộc)<textarea id="eval-live-query" name="query" rows="3" maxlength="2000" required placeholder="Ví dụ: Có quy định nào về tiền trợ cấp khi thực tập tại công ty không?"></textarea></label>
+      <label for="eval-live-ref">Đáp án mẫu để đối chiếu (tùy chọn — điền để chấm đủ 5 tiêu chí)<textarea id="eval-live-ref" name="reference_answer" rows="3" maxlength="4000" placeholder="Để trống nếu chỉ chấm mức bám sát nguồn luật và mức đúng trọng tâm; điền thêm đáp án mẫu để chấm cả độ chính xác và độ đầy đủ nguồn luật."></textarea></label>
+      <div class="eval-live-actions"><button class="button button-primary" type="submit">Chạy kiểm tra &amp; Chấm điểm</button><span class="muted" role="status" data-eval-live-status>Sẵn sàng kiểm tra trực tiếp.</span></div>
+    </form>
+    <div class="eval-live-result" data-eval-live-result hidden></div>
+  </section>
+  {% endif %}
+  <section class="eval-live-logs" aria-label="Nhật ký tương tác trực tiếp">
+    <div class="section-rule"><h2>Nhật ký tương tác trực tiếp</h2><span>{% if live_logs is defined %}{{ live_logs|length }} lượt gần nhất{% else %}0 lượt{% endif %}</span></div>
+    {% if live_logs is defined and live_logs %}
+    <div class="admin-table-wrap">
+      <table class="evaluation-table eval-live-table">
+        <thead><tr><th scope="col">Thời điểm</th><th scope="col">Câu hỏi thực tế</th><th scope="col">Hệ thống AI xử lý</th><th scope="col">Bám sát nguồn luật</th><th scope="col">Đúng trọng tâm</th><th scope="col">Trạng thái chấm điểm</th>{% if admin_view %}<th scope="col">Thao tác</th>{% endif %}</tr></thead>
+        <tbody>{% for item in live_logs %}
+          <tr data-eval-row="{{ item.trace_id }}">
+            <td>{{ item.timestamp_text or 'Chưa rõ' }}</td>
+            <td><strong>{{ item.user_query|truncate(110) }}</strong>{% if admin_view and item.trace_id %}<small class="muted eval-trace-id">{{ item.trace_id }}</small>{% endif %}</td>
+            <td>{{ item.observed_provider }} · {{ item.observed_model }}</td>
+            <td data-cell-faithfulness>{{ '%.4f'|format(item.faithfulness) if item.faithfulness is not none else 'Chưa chấm' }}</td>
+            <td data-cell-relevance>{{ '%.4f'|format(item.answer_relevance) if item.answer_relevance is not none else 'Chưa chấm' }}</td>
+            <td data-cell-status>{{ item.ragas_status }}</td>
+            {% if admin_view %}<td><button class="button button-quiet" type="button" data-eval-score-trace="{{ item.trace_id }}" data-csrf-token="{{ csrf_token|default('') }}">Chấm điểm AI</button></td>{% endif %}
+          </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted">Chưa có nhật ký hỏi đáp thực tế nào được lưu hoặc hệ thống đang chạy ở chế độ ngoại tuyến.</p>{% endif %}
+  </section>
   {% include 'metric_guide.html' %}
   {% if admin_view or (runs is defined and runs) %}<form class="run-selector" method="get"><label for="evaluation-run">Lần đánh giá đã lưu</label><select id="evaluation-run" name="run">{% for run in runs %}<option value="{{ run }}" {% if run == selected_run %}selected{% endif %}>{{ run }}</option>{% endfor %}</select><button class="button button-primary" type="submit">Xem đánh giá</button></form>{% endif %}
   {% if lab.status == 'available' %}
   {% if lab.record_count is defined %}
   <section class="evaluation-overview" aria-label="Tổng quan lần đánh giá">
-    <article><small>Phạm vi đánh giá</small><strong>{{ lab.run_kind }}</strong><span>{{ lab.displayed_count }} / {{ lab.record_count }} case trong dashboard</span></article>
-    <article><small>Quality gate đã lưu</small><strong class="{{ 'gate-pass' if lab.quality_gate and lab.quality_gate.passed else 'gate-fail' if lab.quality_gate else '' }}">{{ 'Đạt' if lab.quality_gate and lab.quality_gate.passed else 'Không đạt' if lab.quality_gate else 'Chưa ghi nhận' }}</strong><span>Gate của run, không phải chứng nhận pháp lý</span></article>
-    <article><small>Provenance trong manifest</small><strong>{{ lab.provenance.provenance_status or 'N/A' }}</strong><span>Thông tin đã ghi; dashboard không tái xác minh hash</span></article>
+    <article><small>Phạm vi kiểm tra</small><strong>{{ lab.run_kind }}</strong><span>{{ lab.displayed_count }} / {{ lab.record_count }} tình huống trong bảng theo dõi</span></article>
+    <article><small>Ngưỡng đạt đã lưu</small><strong class="{{ 'gate-pass' if lab.quality_gate and lab.quality_gate.passed else 'gate-fail' if lab.quality_gate else '' }}">{{ 'Đạt' if lab.quality_gate and lab.quality_gate.passed else 'Không đạt' if lab.quality_gate else 'Chưa ghi nhận' }}</strong><span>Kết quả của lần kiểm tra này, không phải chứng nhận pháp lý</span></article>
+    <article><small>Nguồn gốc dữ liệu</small><strong>{{ lab.provenance.provenance_status or 'Chưa rõ' }}</strong><span>Thông tin đã ghi nhận sẵn khi lưu báo cáo</span></article>
   </section>
   {% if lab.truncated %}<p role="status" class="legal-warning">Dashboard giới hạn 100 case đầu. Các thống kê dưới đây chỉ áp dụng cho {{ lab.displayed_count }}/{{ lab.record_count }} case; gate đã lưu có thể có phạm vi khác.</p>{% endif %}
-  <div class="evaluation-diagnostics"><section><h2>Trạng thái từng lượt</h2>{% for state, count in lab.status_counts.items() %}<div class="status-distribution"><span>{{ state }}</span><progress max="{{ lab.displayed_count or 1 }}" value="{{ count }}" aria-label="{{ state }}"></progress><strong>{{ count }} / {{ lab.displayed_count }}</strong></div>{% else %}<p>Chưa ghi nhận case.</p>{% endfor %}</section><section><h2>Điều kiện và lỗi của gate</h2>{% if lab.quality_gate %}<details><summary>Xem ngưỡng và kết quả đã lưu</summary><pre>{{ lab.quality_gate|tojson(indent=2) }}</pre></details>{% for failure in lab.quality_gate.get('failures', []) %}<p class="gate-fail">{{ failure }}</p>{% endfor %}{% else %}<p class="muted">Không có quality_gate.json. Không suy ra đạt từ điểm trung bình.</p>{% endif %}</section></div>
+  <div class="evaluation-diagnostics"><section><h2>Trạng thái từng lượt</h2>{% for state, count in lab.status_counts.items() %}<div class="status-distribution"><span>{{ state }}</span><progress max="{{ lab.displayed_count or 1 }}" value="{{ count }}" aria-label="{{ state }}"></progress><strong>{{ count }} / {{ lab.displayed_count }}</strong></div>{% else %}<p>Chưa ghi nhận tình huống.</p>{% endfor %}</section><section><h2>Điều kiện và lỗi đạt chuẩn</h2>{% if lab.quality_gate %}<details><summary>Xem ngưỡng và kết quả đã lưu</summary><pre>{{ lab.quality_gate|tojson(indent=2) }}</pre></details>{% for failure in lab.quality_gate.get('failures', []) %}<p class="gate-fail">{{ failure }}</p>{% endfor %}{% else %}<p class="muted">Chưa có hồ sơ điều kiện đạt chuẩn. Không suy ra đạt chỉ từ điểm trung bình.</p>{% endif %}</section></div>
   {% endif %}
   <details><summary>Nguồn số liệu và thông tin kỹ thuật</summary><section class="provenance-strip">
     <div><small>Run ID</small><strong>{{ lab.provenance.run_id }}</strong></div>
@@ -28,17 +62,17 @@
     <div><small>Git dirty</small><strong>{{ 'Có' if lab.provenance.git_dirty is sameas true else 'Không' if lab.provenance.git_dirty is sameas false else 'N/A' }}</strong></div>
     <div><small>Thời điểm artifact (UTC)</small><strong>{{ lab.provenance.utc_timestamp or 'N/A' }}</strong></div>
   </section>
-  <details><summary>Dataset và fingerprint</summary><dl class="trace-overview">
+  <details><summary>Thông tin bộ dữ liệu và phiên bản kiểm tra</summary><dl class="trace-overview">
     {% for key in ['dataset_revision','dataset_sha256','configuration_fingerprint','git_diff_sha256','provenance_status','judge_mode','selected_case_count','code_metric_version','command','configured_provider_models'] %}<dt>{{ key }}</dt><dd>{{ lab.provenance.get(key) if lab.provenance.get(key) is not none else 'N/A' }}</dd>{% endfor %}
   </dl></details></details>
   <p class="legal-warning">{{ lab.boundary }}</p>
-  <p class="muted">Mean là macro average trên case có số liệu. N/A không phải 0. Tương đồng từ vựng không chứng minh tính đúng đắn pháp lý; LLM judge là nguồn đánh giá thứ cấp.</p>
+  <p class="muted">Điểm trung bình tính trên các tình huống có số liệu. "Không áp dụng" không phải 0 điểm. Độ tương đồng câu chữ không thay thế thẩm định pháp lý; AI chấm điểm chỉ là nguồn tham khảo bổ sung.</p>
   <section class="lab-grid">
-    <article><div class="section-rule"><h2>Chỉ số tính toán tự động</h2><span>Tính bằng mã</span></div>{% if lab.metric_groups %}{% for group, metrics in lab.metric_groups.items() %}<h3>{{ group }}</h3>{{ metrics_table(metrics) }}{% endfor %}{% else %}{{ metrics_table(lab.deterministic_metrics) }}{% endif %}</article>
-    <article><div class="section-rule"><h2>Ragas</h2><span>AI đánh giá · tham khảo bổ sung</span></div>{{ metrics_table(lab.ragas_metrics) }}</article>
+    <article><div class="section-rule"><h2>Chỉ số kiểm tra tự động</h2><span>Hệ thống tự đối chiếu</span></div>{% if lab.metric_groups %}{% for group, metrics in lab.metric_groups.items() %}<h3>{{ group }}</h3>{{ metrics_table(metrics) }}{% endfor %}{% else %}{{ metrics_table(lab.deterministic_metrics) }}{% endif %}</article>
+    <article><div class="section-rule"><h2>Chấm điểm tham khảo bằng AI</h2><span>Tham khảo bổ sung</span></div>{{ metrics_table(lab.ragas_metrics) }}</article>
   </section>
-  {% if lab.stage_metrics %}<details class="stage-metrics"><summary>Stage survival · Recall theo từng giai đoạn</summary><p class="muted">Macro mean trên case có gold áp dụng. Mỗi K giữ lý do bỏ qua của artifact; stage không có dữ liệu không được coi là thất bại.</p>{{ metrics_table(lab.stage_metrics) }}</details>{% endif %}
-  {% if lab.latency %}<section><div class="section-rule"><h2>Thời gian xử lý đã ghi</h2><span>Giây · macro mean trên case có dữ liệu</span></div><p class="muted">Các bộ đếm có thể đo những giai đoạn khác nhau; không cộng chúng thành tổng thời gian.</p>{{ metrics_table(lab.latency, false) }}</section>{% endif %}
+  {% if lab.stage_metrics %}<details class="stage-metrics"><summary>Tỷ lệ giữ đúng tài liệu qua từng bước lọc</summary><p class="muted">Trung bình trên các tình huống có đáp án đối chiếu. Mỗi bước giữ nguyên lý do bỏ qua; bước không có dữ liệu không bị tính là thất bại.</p>{{ metrics_table(lab.stage_metrics) }}</details>{% endif %}
+  {% if lab.latency %}<section><div class="section-rule"><h2>Thời gian xử lý đã ghi</h2><span>Giây · trung bình trên tình huống có số liệu</span></div><p class="muted">Các bộ đếm đo những bước khác nhau; không cộng dồn thành tổng thời gian.</p>{{ metrics_table(lab.latency, false) }}</section>{% endif %}
   <section class="case-explorer">
     <div class="section-rule"><h2>Xem từng câu hỏi</h2><span>{{ lab.cases|length }} câu hỏi</span></div>
     <form method="get">{% if admin_view or selected_run %}<input type="hidden" name="run" value="{{ selected_run }}">{% endif %}<label>Chọn câu hỏi<select name="case"><option value="">— Chọn một câu hỏi —</option>{% for item in lab.cases %}<option value="{{ item.case_id }}" {% if item.case_id == selected_case_id %}selected{% endif %}>{{ item.case_id }} · {{ item.status }} · {{ item.question }}</option>{% endfor %}</select></label><button class="button button-quiet" type="submit">Mở câu hỏi</button></form>
@@ -47,11 +81,11 @@
       <span class="support-state">{{ lab.case.status }}</span><h3>{{ lab.case.question }}</h3>
       <div class="case-columns"><section><h4>Câu trả lời đã ghi</h4><p>{{ lab.case.answer or 'Không ghi nhận câu trả lời.' }}</p>
         <h4>Trạng thái / lỗi kỹ thuật</h4>{% for key, value in lab.case.technical_errors.items() %}<p>{{ key }}: {{ value }}</p>{% else %}<p>Không có lỗi kỹ thuật trong bản ghi.</p>{% endfor %}
-        <details><summary>Metric từng câu hỏi và lý do không áp dụng</summary><pre>{{ lab.case.metrics|tojson(indent=2) }}</pre><pre>{{ lab.case.ragas_metrics|tojson(indent=2) }}</pre></details>
+        <details><summary>Chi tiết điểm từng câu hỏi và lý do không áp dụng</summary><pre>{{ lab.case.metrics|tojson(indent=2) }}</pre><pre>{{ lab.case.ragas_metrics|tojson(indent=2) }}</pre></details>
       </section><section><h4>Bằng chứng truy xuất · thứ tự cuối</h4>
         {% for evidence in lab.case.evidence %}<article class="evidence-row"><strong>#{{ evidence.rank }} · {{ evidence.citation }}</strong>{% if evidence.document_id %}<a href="/documents/{{ evidence.document_id }}">Mở văn bản</a>{% endif %}<p>{{ evidence.text }}</p></article>{% else %}<p>Không có bằng chứng truy xuất.</p>{% endfor %}
       </section></div>
-      <details><summary>Retrieval: tử số, mẫu số, stage survival và skip reasons đã ghi</summary><pre>{{ lab.case.retrieval_metrics|tojson(indent=2) }}</pre></details>
+      <details><summary>Chi tiết quá trình tìm kiếm nguồn văn bản</summary><pre>{{ lab.case.retrieval_metrics|tojson(indent=2) }}</pre></details>
       <p class="muted">Bản ghi answer không chứa nguyên văn expected evidence; không suy đoán nội dung chuẩn tham chiếu.</p>
     </article>
     {% elif selected_case_id %}<p role="status">Không tìm thấy câu hỏi trong lần đánh giá này.</p>{% endif %}

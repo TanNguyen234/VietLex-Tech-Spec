@@ -9,7 +9,7 @@ from app.evaluation.legal_citations import parse_legal_citations
 
 
 _CODE_LIMITATION = (
-    "Code evaluation không chứng minh kết luận pháp lý đúng hoặc văn bản còn hiệu lực."
+    "Kiểm tra tự động không thay thế ý kiến luật sư hoặc xác nhận hiệu lực hiện hành của văn bản."
 )
 _STRUCTURED_MODES = frozenset({
     "bounded_full_document_review", "selected_evidence_research_report",
@@ -19,17 +19,17 @@ _STRUCTURED_MODES = frozenset({
 })
 
 _TIMING_LABELS = {
-    "t_guardrails_input": "NeMo input guardrail",
-    "t_cache": "Semantic cache",
-    "t_rewrite": "Query rewrite",
-    "t_retrieval": "Retrieval",
-    "t_hybrid": "Pinecone hybrid",
-    "t_lexical": "SQLite FTS",
-    "t_candidate": "Candidate merge",
-    "t_resolve_chunk": "Resolve và chunk",
-    "t_rerank": "Rerank",
-    "t_llm": "Generation",
-    "t_guardrails_output": "NeMo output guardrail",
+    "t_guardrails_input": "Kiểm tra an toàn câu hỏi",
+    "t_cache": "Tra cứu kết quả đã lưu",
+    "t_rewrite": "Chuẩn hóa câu hỏi",
+    "t_retrieval": "Tìm kiếm văn bản luật",
+    "t_hybrid": "Tìm kiếm theo ngữ nghĩa",
+    "t_lexical": "Tìm kiếm theo từ khóa",
+    "t_candidate": "Tổng hợp kết quả tìm kiếm",
+    "t_resolve_chunk": "Trích xuất điều khoản liên quan",
+    "t_rerank": "Sắp xếp mức độ phù hợp",
+    "t_llm": "Tổng hợp câu trả lời",
+    "t_guardrails_output": "Kiểm tra an toàn câu trả lời",
     "t_total": "Tổng thời gian",
 }
 
@@ -100,28 +100,28 @@ def build_code_evaluation(interaction: Mapping[str, Any]) -> dict[str, Any]:
         "checks": [
             {
                 "key": "request_completed",
-                "label": "Request hoàn tất",
+                "label": "Xử lý hoàn tất",
                 "status": "pass" if (request_status in {"ok", "cache_hit"} or request_status.endswith("_ok")) and not technical_error else "fail",
                 "value": request_status,
-                "meaning": "Backend hoàn thành request mà không ghi nhận lỗi kỹ thuật.",
+                "meaning": "Hệ thống hoàn tất trả lời mà không gặp lỗi kỹ thuật.",
             },
             {
                 "key": "context_present",
-                "label": "Có context",
+                "label": "Có nguồn luật tham khảo",
                 "status": "N/A" if structured else "pass" if observed_context_count > 0 else "fail",
                 "value": "N/A" if structured else observed_context_count,
-                "meaning": "Chỉ áp dụng cho chat lưu context." if structured else "Số đoạn bằng chứng được đưa vào bước tạo câu trả lời.",
+                "meaning": "Chỉ áp dụng cho lượt hỏi đáp có lưu nguồn." if structured else "Số đoạn văn bản pháp luật được dùng để lập câu trả lời.",
             },
             {
                 "key": "citation_present",
-                "label": "Có trích dẫn",
+                "label": "Có trích dẫn điều luật",
                 "status": "N/A" if structured else "pass" if parsed_citation_count > 0 else "fail",
                 "value": "N/A" if structured else parsed_citation_count,
-                "meaning": "Chỉ áp dụng cho chat lưu câu trả lời." if structured else "Số trích dẫn pháp lý được code nhận diện trong câu trả lời.",
+                "meaning": "Chỉ áp dụng cho lượt hỏi đáp có lưu câu trả lời." if structured else "Số trích dẫn điều luật được nhận diện trong câu trả lời.",
             },
         ],
         "timings": timings,
-        "limitations": [_CODE_LIMITATION] + (["Structured workflows lưu kết quả riêng; kiểm tra context/trích dẫn chat không áp dụng."] if structured else []),
+        "limitations": [_CODE_LIMITATION] + (["Quy trình nghiên cứu theo hồ sơ lưu kết quả riêng; không áp dụng bộ kiểm tra hỏi đáp nhanh."] if structured else []),
     }
 
 
@@ -129,43 +129,43 @@ def ragas_metric_catalog(*, has_reference: bool) -> list[dict[str, Any]]:
     return [
         {
             "key": "faithfulness",
-            "label": "Faithfulness",
-            "meaning": "Mức độ các nhận định trong câu trả lời được context hỗ trợ.",
+            "label": "Mức bám sát nguồn luật",
+            "meaning": "Mức độ các nhận định trong câu trả lời được đoạn luật trích xuất hỗ trợ.",
             "applicable": True,
-            "limitation": "Điểm cao không chứng minh context hoặc kết luận pháp lý đúng.",
+            "limitation": "Điểm cao không chứng minh văn bản còn hiệu lực hoặc kết luận pháp lý tuyệt đối đúng.",
         },
         {
             "key": "answer_relevance",
-            "label": "Answer Relevance",
-            "meaning": "Mức độ câu trả lời trực tiếp giải quyết câu hỏi của người dùng.",
+            "label": "Mức đúng trọng tâm câu hỏi",
+            "meaning": "Mức độ câu trả lời giải quyết đúng vấn đề người dùng hỏi.",
             "applicable": True,
-            "limitation": "Điểm dùng LLM và embedding judge; không chứng minh đúng pháp lý.",
+            "limitation": "Điểm đánh giá tự động bởi AI chỉ mang tính tham khảo.",
         },
         {
             "key": "answer_accuracy",
-            "label": "Answer Accuracy",
-            "meaning": "Mức độ câu trả lời phù hợp với đáp án tham chiếu.",
+            "label": "Độ chính xác so với đáp án mẫu",
+            "meaning": "Mức độ câu trả lời khớp với đáp án mẫu đã kiểm chứng.",
             "applicable": has_reference,
             "display_value": None if has_reference else "N/A",
-            "reason_not_applicable": "Public chat không có reference answer đã kiểm chứng.",
-            "limitation": "Cần đáp án tham chiếu đã được kiểm chứng.",
+            "reason_not_applicable": "Hỏi đáp trực tiếp chưa có đáp án mẫu để đối chiếu.",
+            "limitation": "Cần có đáp án mẫu đã được kiểm chứng.",
         },
         {
             "key": "context_precision",
-            "label": "Context Precision",
-            "meaning": "Mức độ context truy xuất tập trung vào bằng chứng liên quan.",
+            "label": "Độ tập trung nguồn luật",
+            "meaning": "Mức độ các đoạn luật tìm được tập trung vào đúng vấn đề cần hỏi.",
             "applicable": has_reference,
             "display_value": None if has_reference else "N/A",
-            "reason_not_applicable": "Public chat không có reference contexts đã kiểm chứng.",
-            "limitation": "Cần bằng chứng tham chiếu để chấm đáng tin cậy.",
+            "reason_not_applicable": "Hỏi đáp trực tiếp chưa có bộ nguồn chuẩn để so sánh.",
+            "limitation": "Cần bộ nguồn tham chiếu để chấm chính xác.",
         },
         {
             "key": "context_recall",
-            "label": "Context Recall",
-            "meaning": "Tỷ lệ bằng chứng cần thiết được tìm thấy trong context.",
+            "label": "Độ đầy đủ nguồn luật",
+            "meaning": "Tỷ lệ căn cứ cần thiết đã được tìm thấy trong các đoạn luật.",
             "applicable": has_reference,
             "display_value": None if has_reference else "N/A",
-            "reason_not_applicable": "Public chat không có reference contexts đầy đủ.",
-            "limitation": "Cần tập reference contexts đầy đủ.",
+            "reason_not_applicable": "Hỏi đáp trực tiếp chưa có tập căn cứ chuẩn đầy đủ.",
+            "limitation": "Cần tập căn cứ chuẩn đầy đủ.",
         },
     ]
