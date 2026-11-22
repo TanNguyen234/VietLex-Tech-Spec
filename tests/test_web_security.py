@@ -192,6 +192,6 @@ def test_security_headers_are_set_and_hsts_requires_https() -> None:
     assert chat_response.headers["Cache-Control"] == "no-store"
     assert admin_response.headers["Cache-Control"] == "no-store"
     assert api_response.headers["Cache-Control"] == "no-store"
-    assert "Cache-Control" not in static_response.headers
+    assert static_response.headers.get("Cache-Control") == "no-cache"
     assert "Strict-Transport-Security" not in http.headers
     assert https.headers["Strict-Transport-Security"] == "max-age=31536000"

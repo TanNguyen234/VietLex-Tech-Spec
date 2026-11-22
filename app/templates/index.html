@@ -4,8 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="VietLex — tra cứu, lưu bằng chứng và nghiên cứu pháp luật Việt Nam.">
   <title>VietLex · Không gian nghiên cứu pháp luật</title>
-  <link rel="stylesheet" href="/static/css/vietlex.css"><link rel="stylesheet" href="/static/css/vietlex-enhancements.css"><script src="/static/js/vietlex.js" defer></script>
-<script src="/static/js/product.js" defer></script><link rel="stylesheet" href="/static/css/vietlex-redesign.css"></head>
+  <link rel="stylesheet" href="/static/css/vietlex.css"><link rel="stylesheet" href="/static/css/vietlex-enhancements.css"><script src="/static/js/product.js" defer></script>
+<script src="/static/js/vietlex.js" defer></script><link rel="stylesheet" href="/static/css/vietlex-redesign.css"></head>
 <body data-progress-transport="{{ progress_transport | default('sse') }}">
   <a class="skip-link" href="#chat-input">Bỏ qua đến ô nhập câu hỏi</a>
   <header class="topbar">
@@ -16,11 +16,13 @@
   {% include "demo_notice.html" %}
   <main class="workspace">
     <aside class="session-panel" aria-label="Lịch sử hội thoại">
-      <div class="session-heading"><div><span class="eyebrow">Không gian làm việc</span><h1>Hội thoại</h1></div><button class="button button-primary" type="button" data-action="new-session">+ Mới</button></div>
+      <div class="session-heading"><div><span class="eyebrow">Không gian làm việc</span><h1>Hội thoại</h1></div><div class="session-heading-actions"><button class="button button-primary" type="button" data-action="new-session">+ Mới</button><button class="icon-button vl-sidebar-toggle" type="button" data-sidebar-toggle="chat" aria-label="Thu gọn thanh hội thoại" aria-expanded="true" title="Thu gọn thanh hội thoại">‹</button></div></div>
       <label class="search-field"><span class="sr-only">Tìm hội thoại</span><input id="session-search" type="search" aria-label="Tìm hội thoại" placeholder="Tìm theo tiêu đề…" autocomplete="off"></label>
       <div id="sidebar-sessions-list" class="session-list" aria-live="polite"><p class="muted">Đang tải lịch sử…</p></div>
     </aside>
+    <div class="vl-sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Thay đổi độ rộng thanh hội thoại" aria-valuemin="220" aria-valuemax="480" aria-valuenow="300" tabindex="0" data-sidebar-resizer="chat"></div>
     <section class="chat-panel" aria-label="Trợ lý pháp luật VietLex">
+      <div class="chat-panel-toolbar"><button class="button button-quiet vl-sidebar-reopen" type="button" data-sidebar-reopen="chat" hidden>Mở danh sách hội thoại ›</button></div>
       <div id="chat-status" class="sr-only" role="status" aria-live="polite"></div>
       <div id="chat-history" class="chat-history" aria-live="polite">
         <section id="welcome-container" class="welcome-card"><span class="eyebrow">Không gian nghiên cứu pháp luật</span><h2>Từ câu hỏi đến<br>hồ sơ có căn cứ.</h2><p>Tra cứu văn bản, đọc nguồn và tổ chức bằng chứng cho công việc pháp lý của bạn.</p>
@@ -46,7 +48,7 @@
         <div class="composer-dev-controls" aria-label="Tùy chọn mô hình và chế độ tra cứu">
           <label>Mô hình AI
             <select data-llm-target aria-label="Chọn mô hình AI">
-              <option value="auto|">Tự động (Auto Router)</option>
+              <option value="auto|">Tự động (chọn hệ thống phù hợp nhất)</option>
               {% for target in llm_targets %}
               <option value="{{ target.provider }}|{{ target.model }}">{{ target.label }}</option>
               {% endfor %}
@@ -57,7 +59,7 @@
           <label>Tra cứu Web
             <select name="web_mode" aria-label="Chế độ tra cứu Web">
               <option value="auto">Tự động</option>
-              <option value="force">Ưu tiên duyệt Web + Tavily</option>
+              <option value="force">Ưu tiên tìm thêm từ nguồn chính thức trên web</option>
               <option value="off">Chỉ kho nội bộ</option>
             </select>
           </label>
@@ -71,6 +73,20 @@
     </section>
   </main>
   <aside id="evidence-drawer" class="drawer" aria-label="Nguồn pháp lý" aria-hidden="true" inert><div class="drawer-header"><div><span class="eyebrow">Bằng chứng</span><h2>Nguồn pháp lý</h2></div><button type="button" class="icon-button" data-action="close-drawer" aria-label="Đóng nguồn">×</button></div><div id="evidence-drawer-content" class="drawer-content"></div></aside>
+  <div id="message-reader-backdrop" class="vl-reader-backdrop" hidden data-action="close-message-reader"></div>
+  <section id="message-reader-modal" class="vl-reader-modal" role="dialog" aria-modal="true" aria-labelledby="message-reader-title" aria-hidden="true" hidden>
+    <header class="vl-reader-header">
+      <div><span id="message-reader-eyebrow" class="eyebrow">Chế độ đọc tập trung</span><h2 id="message-reader-title">Nội dung chi tiết</h2></div>
+      <div class="vl-reader-tools">
+        <button type="button" class="button button-quiet" data-action="reader-font-down" aria-label="Giảm cỡ chữ">A-</button>
+        <button type="button" class="button button-quiet" data-action="reader-font-up" aria-label="Tăng cỡ chữ">A+</button>
+        <button type="button" class="button button-quiet" data-action="reader-copy">Sao chép</button>
+        <button type="button" class="icon-button" data-action="close-message-reader" aria-label="Đóng cửa sổ đọc">×</button>
+      </div>
+    </header>
+    <div id="message-reader-body" class="vl-reader-body answer-text"></div>
+    <footer id="message-reader-sources" class="vl-reader-sources" hidden></footer>
+  </section>
   <dialog id="pin-evidence-dialog" class="research-dialog"><form id="pin-evidence-form" method="dialog"><div class="drawer-header"><div><span class="eyebrow">Bằng chứng đã lưu</span><h2>Lưu vào hồ sơ</h2></div><button type="button" class="icon-button" data-action="close-pin-dialog" aria-label="Đóng">×</button></div><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="trace_id"><input type="hidden" name="evidence_index"><label>Không gian làm việc<select name="workspace_id" required></select></label><label>Ghi chú ngắn<textarea name="note" maxlength="500" rows="3"></textarea></label><p id="pin-evidence-empty" class="muted" hidden>Chưa có hồ sơ. <a href="/workspaces">Tạo hồ sơ trước</a>.</p><button class="button button-primary" type="submit">Ghim bằng chứng</button></form></dialog>
   <div id="drawer-backdrop" class="drawer-backdrop" hidden data-action="close-drawer"></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body></html>

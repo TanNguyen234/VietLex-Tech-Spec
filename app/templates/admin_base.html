@@ -8,8 +8,9 @@
 <link rel="stylesheet" href="/static/css/vietlex-redesign.css"></head><body class="admin-app">
 <a class="admin-skip" href="#admin-main">Bỏ qua đến nội dung</a>
 {% include 'admin_sidebar.html' %}
+<div class="vl-sidebar-resizer vl-admin-resizer" role="separator" aria-orientation="vertical" aria-label="Thay đổi độ rộng thanh điều hướng quản trị" aria-valuemin="210" aria-valuemax="420" aria-valuenow="260" tabindex="0" data-sidebar-resizer="admin"></div>
 <div class="admin-frame">
-<header class="admin-topbar"><div class="admin-breadcrumb">VietLex <span>/</span> Quản trị <span>/</span> <strong>{{ page_title|default('Kiểm chứng') }}</strong></div><div class="admin-top-actions"><span class="admin-private">Không gian riêng tư</span><button type="button" class="admin-theme" data-theme-switch aria-label="Đổi giao diện sáng tối">◐</button><a class="admin-avatar" href="/settings" aria-label="Tài khoản của tôi">VL</a></div></header>
+<header class="admin-topbar"><div class="admin-breadcrumb"><button type="button" class="button button-quiet vl-sidebar-reopen" data-sidebar-reopen="admin" hidden>Mở thanh điều hướng ›</button>VietLex <span>/</span> Quản trị <span>/</span> <strong>{{ page_title|default('Kiểm chứng') }}</strong></div><div class="admin-top-actions"><span class="admin-private">Không gian riêng tư</span><button type="button" class="admin-theme" data-theme-switch aria-label="Đổi giao diện sáng tối">◐</button><a class="admin-avatar" href="/settings" aria-label="Tài khoản của tôi">VL</a></div></header>
 <main id="admin-main" class="admin-workspace" tabindex="-1">{% block content %}{% endblock %}</main>
 <footer class="admin-footer"><span>VietLex / Quản trị vận hành</span><span>Số liệu thực đo · Múi giờ UTC</span></footer>
 </div></body></html>
