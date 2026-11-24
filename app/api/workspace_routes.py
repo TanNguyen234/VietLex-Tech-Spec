@@ -56,6 +56,7 @@ from app.services.workspace_ocr import extract_ocr_document
 from app.services.workspace_documents import (
     DocumentExtractionError,
     MAX_UPLOAD_BYTES,
+    assess_legal_document_relevance,
 )
 from app.services.document_worker import extract_isolated as extract_workspace_document
 
@@ -198,7 +199,21 @@ async def workspace_detail(
     )
     from app.api.routes import build_index_llm_controls
     from app.services.model_comparison import available_model_choices
+    from app.services.report_deliverables import report_preview, report_sources
     from app.services.tavily_search import is_tavily_search_enabled
+
+    latest_report = next(
+        (
+            item
+            for item in reversed(workspace.get("analyses") or [])
+            if item.get("kind") == "research_report"
+            and item.get("status") == "ok"
+            and (item.get("markdown") or (item.get("result") or {}).get("report"))
+        ),
+        None,
+    )
+    latest_report_preview = report_preview(latest_report) if latest_report else ""
+    latest_report_sources = report_sources(latest_report) if latest_report else []
 
     if is_tavily_search_enabled(settings):
         coverage_text = (
@@ -232,6 +247,9 @@ async def workspace_detail(
             "official_research_enabled": (
                 settings.OFFICIAL_WEB_RESEARCH_ENABLED
             ),
+            "latest_report": latest_report,
+            "latest_report_preview": latest_report_preview,
+            "latest_report_sources": latest_report_sources,
             **build_index_llm_controls(current_user, settings),
         },
     )
@@ -304,6 +322,11 @@ async def workspace_document_upload(
         async with _DOCUMENT_PARSE_GATE:
             if ocr_enabled:
                 extracted = await extract_ocr_document(document.filename or 'document', document.content_type or '', payload)
+                ocr_sample = "\n".join(
+                    f"{clause.title}\n{clause.text}" for clause in (extracted.clauses or [])
+                )[:40_000]
+                if not assess_legal_document_relevance(extracted.filename, ocr_sample).relevant:
+                    raise DocumentExtractionError("non_legal_document")
             else:
                 extracted = await asyncio.to_thread(
                     extract_workspace_document, document.filename or "document",
@@ -311,7 +334,10 @@ async def workspace_document_upload(
                 )
     except DocumentExtractionError as error:
         if ocr_enabled:
-            validation_errors = {'ocr_pdf_only','ocr_file_limit','ocr_page_limit','encrypted_document','malformed_document'}
+            validation_errors = {
+                'ocr_pdf_only', 'ocr_file_limit', 'ocr_page_limit',
+                'encrypted_document', 'malformed_document', 'non_legal_document',
+            }
             technical = error.kind not in validation_errors
             await log_ocr('failed', error.kind if technical else None)
             raise HTTPException(502 if technical else 422, error.kind) from None
@@ -764,6 +790,79 @@ async def workspace_pin_evidence(
             {"status": "not_pinned", "reason": "duplicate_or_workspace_limit"},
             status_code=409,
         )
+    return JSONResponse({"status": "pinned", "evidence": evidence})
+
+
+@router.post("/workspaces/{workspace_id}/evidence/text")
+@limiter.limit(settings.SESSION_RATE_LIMIT)
+async def workspace_pin_text_evidence(
+    request: Request,
+    workspace_id: str,
+    title: str = Form("", max_length=200),
+    content: str = Form("", max_length=20000),
+    note: str = Form("", max_length=500),
+    source_url: str = Form("", max_length=500),
+    _csrf: str = Depends(verify_csrf),
+    current_user=Depends(optional_user),
+):
+    import hashlib
+    from urllib.parse import urlsplit
+
+    workspace, client_id, user_id = await _owned_workspace(
+        request, workspace_id, current_user
+    )
+    clean_content = content.strip()
+    if len(clean_content) < 20:
+        raise HTTPException(status_code=422, detail="text_too_short")
+
+    raw_title = " ".join(title.split())
+    clean_title = raw_title or "Đoạn văn bản người dùng dán"
+    clean_note = " ".join(note.split())
+    clean_url = source_url.strip()
+    if clean_url:
+        parsed = urlsplit(clean_url)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or parsed.username
+            or parsed.password
+        ):
+            raise HTTPException(status_code=422, detail="invalid_source_url")
+
+    relevance = assess_legal_document_relevance(
+        raw_title, clean_content, allow_short_excerpt=True
+    )
+    if not relevance.relevant:
+        raise HTTPException(status_code=422, detail="non_legal_document")
+
+    if len(workspace.get("evidence") or []) >= 100:
+        raise HTTPException(status_code=409, detail="workspace_evidence_limit")
+
+    digest = hashlib.sha256(f"{clean_title}\n{clean_content}".encode("utf-8")).hexdigest()
+    evidence = {
+        "evidence_id": f"text-{digest[:16]}",
+        "trace_id": None,
+        "evidence_index": None,
+        "document_id": None,
+        "document_number": None,
+        "clause_id": None,
+        "citation": clean_title,
+        "title": clean_title,
+        "original": clean_content,
+        "excerpt": clean_content,
+        "note": clean_note,
+        "source_url": clean_url or None,
+        "source_kind": "user_document",
+        "source_type": "user_pasted_text",
+        "extraction_method": "user_pasted_text",
+        "legal_effect_status": "unverified",
+        "source_sha256": digest,
+    }
+    pinned = await pin_workspace_evidence(
+        workspace_id, evidence, client_id, user_id=user_id
+    )
+    if not pinned:
+        raise HTTPException(status_code=409, detail="duplicate_evidence")
     return JSONResponse({"status": "pinned", "evidence": evidence})
 
 

@@ -67,6 +67,17 @@ def test_message_template_has_visible_actions_and_honest_source_copy() -> None:
     assert "Liên kết bằng chứng" in html
 
 
+def test_history_template_and_registry_summary_match_live_card_structure() -> None:
+    history_html = (ROOT / "app/templates/chat_history_messages.html").read_text(encoding="utf-8")
+    summary_tpl = (ROOT / "app/templates/legal_registry_summary.html").read_text(encoding="utf-8")
+
+    assert 'class="claim-evidence-link"' in history_html
+    assert 'data-action="toggle-tech-details"' in history_html
+    assert 'class="tech-details-bar"' in history_html
+    assert "if registry_number and registry_number.strip()" in summary_tpl
+
+
+
 def test_external_official_evidence_is_labeled_in_current_and_saved_chat() -> None:
     from jinja2 import Environment, FileSystemLoader, select_autoescape
     from types import SimpleNamespace

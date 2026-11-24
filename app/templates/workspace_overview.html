@@ -1,7 +1,9 @@
 {% set summary = workspace_summary|default({}) %}
-<section id="overview" class="workspace-progress-strip" data-workspace-panel="sources">
-  <div><span class="step-number">01 / Nguồn &amp; Tài liệu</span><h3>Thu thập &amp; Đối chiếu</h3><strong>{{ summary.sources|default(0) }} trích đoạn · {{ summary.documents|default(0) }} tài liệu</strong><p class="muted">{{ summary.text_checked|default(0) }}/{{ summary.sources|default(0) }} đã đối chiếu chữ · {{ summary.follow_up|default(0) }} cần làm rõ.</p></div>
-  <div><span class="step-number">02 / Phân tích &amp; Rà soát</span><h3>Xử lý căn cứ</h3><strong>Chọn tối đa 10 mục</strong><p class="muted">Các trích đoạn đã ghim được tự chọn sẵn để phân tích, so sánh hoặc kiểm chứng.</p></div>
-  <div><span class="step-number">03 / Báo cáo &amp; Xuất file</span><h3>Bản ghi nhớ</h3><strong>{{ summary.reports|default(0) }} bản đã lưu</strong><p class="muted">Tổng hợp thành báo cáo có trích dẫn, chỉnh sửa và xuất DOCX / PDF.</p></div>
-  <div class="next-action"><div><h3>{% if not workspace.evidence and not workspace.documents %}Bước tiếp theo: Tra cứu nguồn chính thức hoặc tải tài liệu{% elif summary.follow_up|default(0) %}Có {{ summary.follow_up }} căn cứ cần làm rõ trước khi phân tích{% else %}Bằng chứng đã sẵn sàng cho Bước 2{% endif %}</h3><p class="muted">Đánh dấu căn cứ bên dưới rồi chuyển sang Bước 2 · Phân tích hoặc Bước 3 · Báo cáo.</p></div><a class="button button-primary" href="#analysis">Sang Bước 2 · Phân tích →</a></div>
+<section id="overview" class="studio-status-strip" data-workspace-panel="sources analysis reports" aria-label="Tóm tắt hồ sơ">
+  <div class="studio-strip-counts">
+    <span class="studio-stat-chip"><strong>{{ summary.sources|default(0) }}</strong> căn cứ</span>
+    <span class="studio-stat-chip"><strong>{{ summary.documents|default(0) }}</strong> tài liệu</span>
+    <span class="studio-stat-chip"><strong>{{ summary.reports|default(0) }}</strong> báo cáo</span>
+  </div>
+  <span class="muted studio-strip-note">{% if latest_report %}Đã có báo cáo tổng hợp · có thể hỏi tiếp hoặc xuất file{% elif not workspace.evidence and not workspace.documents %}Nhập câu hỏi để hệ thống tự tìm nguồn và viết báo cáo chuyên sâu{% elif summary.follow_up|default(0) %}{{ summary.follow_up }} căn cứ cần kiểm tra thêm{% else %}Sẵn sàng tổng hợp báo cáo{% endif %}</span>
 </section>

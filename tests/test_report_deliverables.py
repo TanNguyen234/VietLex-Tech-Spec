@@ -161,3 +161,26 @@ def test_report_adverse_claims_do_not_hide_technical_or_citation_failure(status)
     assert report_display_status(analysis) == status
     notice = report_review_notice(analysis)
     assert ('Dẫn nguồn' if status == 'citation_mismatch' else 'Dịch vụ') in notice
+
+
+def test_report_preview_renders_markdown_tables_and_numeric_citations_safely():
+    from app.services.report_deliverables import report_preview
+
+    analysis = _analysis()
+    analysis['markdown'] = (
+        "## Bảng tổng hợp\n\n"
+        "| Hành vi | Mức phạt <script>alert(1)</script> |\n"
+        "| --- | --- |\n"
+        "| Vượt đèn đỏ | Phạt tiền [1]<br>Tước GPLX<br/>Ghi chú và chưa rõ [9] |\n"
+        "| Dòng bị cắt ngang | Phạt"
+    )
+    html = report_preview(analysis)
+    assert '<table class="report-table">' in html
+    assert "<th>Mức phạt &lt;script&gt;alert(1)&lt;/script&gt;</th>" in html
+    assert '<script>' not in html
+    assert 'Phạt tiền <a' in html
+    assert '</a><br>Tước GPLX<br>Ghi chú' in html
+    assert 'Dòng bị cắt ngang' not in html
+    assert 'href="#report-source-e-1"' in html
+    assert '[9]' in html
+    assert 'href="#report-source-9"' not in html

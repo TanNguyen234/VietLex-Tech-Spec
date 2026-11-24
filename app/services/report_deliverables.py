@@ -59,32 +59,93 @@ def report_review_notice(analysis: dict) -> str:
 
 
 def report_preview(analysis: dict) -> str:
-    """Render the report's headings, lists and source references; no active Markdown links/HTML."""
-    sources = {source["id"]: source for source in report_sources(analysis)}
+    """Render the report's headings, lists, pipe tables and source references; no active HTML."""
+    source_list = report_sources(analysis)
+    sources = {source["id"]: source for source in source_list}
+    index_sources = {str(idx): source for idx, source in enumerate(source_list, 1)}
 
     def inline(value: str) -> str:
         value = html_escape(value)
+        value = re.sub(r"&lt;br\s*/?&gt;", "<br>", value, flags=re.IGNORECASE)
         value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
 
         def references(match: re.Match[str]) -> str:
             ids = [item.strip() for item in match.group(1).split(",")]
-            if not ids or any(identifier not in sources for identifier in ids):
+            if not ids:
                 return match.group(0)
-            return " · ".join(
-                '<a href="#report-source-'
-                + html_escape(identifier, quote=True)
-                + '">'
-                + html_escape(sources[identifier]["citation"] or identifier)
-                + "</a>"
-                for identifier in ids
-            )
+            links = []
+            for identifier in ids:
+                if identifier in sources:
+                    src = sources[identifier]
+                    links.append(
+                        '<a href="#report-source-'
+                        + html_escape(identifier, quote=True)
+                        + '">'
+                        + html_escape(src["citation"] or identifier)
+                        + "</a>"
+                    )
+                elif identifier in index_sources:
+                    src = index_sources[identifier]
+                    links.append(
+                        '<a class="citation-pill" href="#report-source-'
+                        + html_escape(src["id"], quote=True)
+                        + '" title="'
+                        + html_escape(src["citation"] or identifier, quote=True)
+                        + '">['
+                        + html_escape(identifier)
+                        + "]</a>"
+                    )
+                else:
+                    return match.group(0)
+            return " ".join(links)
 
         return re.sub(r"\[([A-Za-z0-9, -]+)\](?!\()", references, value)
 
+    def split_pipe_row(raw_line: str) -> list[str]:
+        stripped = raw_line.strip()
+        if stripped.startswith("|"):
+            stripped = stripped[1:]
+        if stripped.endswith("|"):
+            stripped = stripped[:-1]
+        return [cell.strip() for cell in stripped.split("|")]
+
+    def is_table_line(raw: str) -> bool:
+        return bool(re.match(r"^\s*\|.+\|\s*$", raw))
+
+    def is_separator_line(raw: str) -> bool:
+        return bool(
+            re.match(r"^\s*\|\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)*\s*\|\s*$", raw)
+        )
+
     notice = report_review_notice(analysis)
     blocks = ['<p class="legal-warning">' + html_escape(notice) + "</p>"] if notice else []
+    body_lines = report_body(analysis).splitlines()
     in_list = False
-    for line in report_body(analysis).splitlines():
+    i = 0
+    while i < len(body_lines):
+        line = body_lines[i]
+        if (
+            i + 1 < len(body_lines)
+            and is_table_line(line)
+            and is_separator_line(body_lines[i + 1])
+        ):
+            if in_list:
+                blocks.append("</ul>")
+                in_list = False
+            headers = split_pipe_row(line)
+            blocks.append('<div class="report-table-wrap"><table class="report-table"><thead><tr>')
+            blocks.append("".join(f"<th>{inline(cell)}</th>" for cell in headers))
+            blocks.append("</tr></thead><tbody>")
+            i += 2
+            while i < len(body_lines) and is_table_line(body_lines[i]):
+                row_cells = split_pipe_row(body_lines[i])
+                blocks.append(
+                    "<tr>" + "".join(f"<td>{inline(cell)}</td>" for cell in row_cells) + "</tr>"
+                )
+                i += 1
+            blocks.append("</tbody></table></div>")
+            continue
+
         is_item = line.startswith("- ")
         if in_list and not is_item:
             blocks.append("</ul>")
@@ -98,7 +159,14 @@ def report_preview(analysis: dict) -> str:
             tag = "h" + str(len(match.group(1)))
             blocks.append(f"<{tag}>" + inline(match.group(2)) + f"</{tag}>")
         elif line.strip():
+            if (
+                line.lstrip().startswith("|")
+                and not line.rstrip().endswith("|")
+                and not any(tail.strip() for tail in body_lines[i + 1 :])
+            ):
+                break
             blocks.append("<p>" + inline(line) + "</p>")
+        i += 1
     if in_list:
         blocks.append("</ul>")
     return "\n".join(blocks)
@@ -200,6 +268,12 @@ def report_docx(analysis: dict) -> bytes:
         for i, source in enumerate(sources)
         if source["id"] and counts[source["id"]] == 1
     }
+    numeric_anchors = {
+        str(i + 1): anchors[source["id"]]
+        for i, source in enumerate(sources)
+        if source["id"] in anchors and str(i + 1) not in anchors
+    }
+    anchors.update(numeric_anchors)
     relationships: list[str] = []
 
     def clean(value: str) -> str:

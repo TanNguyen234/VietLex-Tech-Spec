@@ -824,3 +824,187 @@ def test_saved_source_search_is_owned_escaped_and_provider_free(client, monkeypa
     assert client.get("/workspaces/w-1", params={"source_query": "x" * 201}).status_code == 422
     get.return_value = None
     assert client.get("/workspaces/other", params={"source_query": "phụ cấp"}).status_code == 404
+
+
+def test_workspace_paste_text_evidence_and_upload_ui_contract(client, monkeypatch):
+    workspace = {
+        "workspace_id": "w-1",
+        "title": "Hồ sơ",
+        "documents": [],
+        "evidence": [],
+        "analyses": [],
+        "research_sources": [],
+    }
+    get_mock = AsyncMock(return_value=workspace)
+    pin_mock = AsyncMock(return_value=True)
+    monkeypatch.setattr("app.api.workspace_routes.get_workspace", get_mock)
+    monkeypatch.setattr("app.api.workspace_routes.pin_workspace_evidence", pin_mock)
+
+    page = client.get("/workspaces/w-1")
+    assert page.status_code == 200
+    assert "data-upload-status" in page.text
+    assert "data-upload-file-hint" in page.text
+    assert "data-paste-source" in page.text
+    assert "data-workspace-corpus-search" in page.text
+
+    import re
+
+    match = re.search(r'name="csrf_token"\s+value="([^"]+)"', page.text)
+    assert match is not None
+    csrf = match.group(1)
+
+    ok_res = client.post(
+        "/workspaces/w-1/evidence/text",
+        data={
+            "csrf_token": csrf,
+            "title": "Khoản 1 Điều 36 Bộ luật Lao động 2019",
+            "content": (
+                "Người sử dụng lao động có quyền đơn phương chấm dứt hợp đồng lao động "
+                "trong trường hợp người lao động thường xuyên không hoàn thành công việc "
+                "theo hợp đồng lao động."
+            ),
+            "note": "Căn cứ chấm dứt hợp đồng",
+            "source_url": "https://vbpl.vn/tw/Pages/vbpq-toanvan.aspx?ItemID=139376",
+        },
+    )
+    assert ok_res.status_code == 200
+    payload = ok_res.json()
+    assert payload["status"] == "pinned"
+    assert payload["evidence"]["extraction_method"] == "user_pasted_text"
+    assert payload["evidence"]["source_kind"] == "user_document"
+    pin_mock.assert_awaited_once()
+
+    bad_url = client.post(
+        "/workspaces/w-1/evidence/text",
+        data={
+            "csrf_token": csrf,
+            "title": "Điều 36 Bộ luật Lao động 2019",
+            "content": "Người sử dụng lao động có quyền đơn phương chấm dứt hợp đồng lao động theo quy định pháp luật.",
+            "source_url": "javascript:alert(1)",
+        },
+    )
+    assert bad_url.status_code == 422
+    assert bad_url.json()["detail"] == "invalid_source_url"
+
+    junk = client.post(
+        "/workspaces/w-1/evidence/text",
+        data={
+            "csrf_token": csrf,
+            "title": "Bài tập về nhà môn Toán",
+            "content": "Giải phương trình bậc hai x^2 - 5x + 6 = 0 và tính diện tích tam giác cân có cạnh đáy 6cm.",
+        },
+    )
+    assert junk.status_code == 422
+    assert junk.json()["detail"] == "non_legal_document"
+
+    junk_no_title = client.post(
+        "/workspaces/w-1/evidence/text",
+        data={
+            "csrf_token": csrf,
+            "title": "",
+            "content": "Giải phương trình bậc hai x^2 - 5x + 6 = 0 và tính diện tích tam giác cân.",
+        },
+    )
+    assert junk_no_title.status_code == 422
+    assert junk_no_title.json()["detail"] == "non_legal_document"
+
+    pin_mock.return_value = False
+    dup = client.post(
+        "/workspaces/w-1/evidence/text",
+        data={
+            "csrf_token": csrf,
+            "title": "Khoản 1 Điều 36 Bộ luật Lao động 2019",
+            "content": (
+                "Người sử dụng lao động có quyền đơn phương chấm dứt hợp đồng lao động "
+                "trong trường hợp người lao động thường xuyên không hoàn thành công việc "
+                "theo hợp đồng lao động."
+            ),
+        },
+    )
+    assert dup.status_code == 409
+    assert dup.json()["detail"] == "duplicate_evidence"
+
+    get_mock.return_value = None
+    missing = client.post(
+        "/workspaces/missing/evidence/text",
+        data={
+            "csrf_token": csrf,
+            "title": "Điều 1 Luật",
+            "content": "Quy định pháp luật về hợp đồng lao động.",
+        },
+    )
+    assert missing.status_code == 404
+
+
+
+
+def test_workspace_guided_deep_research_studio_ui_contract(client, monkeypatch):
+    import re
+
+    workspace = {
+        "workspace_id": "w-1",
+        "title": "Hồ sơ Giao thông",
+        "description": "Các hành vi vi phạm đường bộ phổ biến",
+        "documents": [],
+        "evidence": [],
+        "analyses": [],
+        "research_sources": [],
+    }
+    monkeypatch.setattr("app.api.workspace_routes.get_workspace", AsyncMock(return_value=workspace))
+    monkeypatch.setattr(client.app.state, "free_web_research_enabled", True, raising=False)
+
+    page = client.get("/workspaces/w-1")
+    assert page.status_code == 200
+    assert 'id="editable-research-plan"' in page.text
+    assert 'id="deep-research-live-progress"' in page.text
+    assert 'id="deep-research-report-stage"' in page.text
+    assert "data-deep-research-followup" in page.text
+    assert "data-preview-research-plan" in page.text
+    assert "data-studio-drawer-tab" in page.text
+    assert "data-source-addon-tab" in page.text
+    assert "data-quick-tool" in page.text
+    assert 'id="research-checkpoint-bar"' in page.text
+    assert "data-include-corpus-search" in page.text
+    assert '<section class="case-main" data-workspace-panel="analysis reports">' in page.text
+    assert '<div class="source-addons-hub" data-workspace-panel="sources">' in page.text
+    report_tag = re.search(r'<section\b[^>]*\bid="deep-research-report-stage"[^>]*>', page.text)
+    assert report_tag is not None and " hidden" in report_tag.group(0)
+    for panel_id, addon_name in (
+        ("documents", "documents"),
+        ("paste-source", "paste"),
+        ("corpus-search", "corpus"),
+        ("workspace-source-library", "library"),
+    ):
+        opening = re.search(rf'<section\b[^>]*\bid="{panel_id}"[^>]*>', page.text)
+        assert opening is not None, f"Missing section #{panel_id}"
+        tag = opening.group(0)
+        assert f'data-source-addon-panel="{addon_name}"' in tag
+        assert " hidden" in tag
+        assert "data-workspace-panel=" not in tag
+    assert re.search(r"\s(?:style|on[a-z]+)=", page.text, re.I) is None
+    scripts = re.findall(r"<script\b([^>]*)>", page.text, re.I)
+    assert all('src="' in attrs or 'type="application/json"' in attrs for attrs in scripts)
+
+    workspace["analyses"] = [
+        {
+            "analysis_id": "rep-1",
+            "kind": "research_report",
+            "question": "Các hành vi vi phạm đường bộ phổ biến",
+            "status": "ok",
+            "markdown": "## Tóm tắt\nÁp dụng NĐ 168 [1].\n\n| Lỗi | Phạt |\n| --- | --- |\n| Đèn đỏ | 18-20tr [1] |",
+            "evidence_snapshot": [
+                {
+                    "evidence_id": "ev-168",
+                    "citation": "Nghị định 168/2024/NĐ-CP",
+                    "excerpt": "Phạt tiền...",
+                    "source_url": "https://congbao.chinhphu.vn/168.htm",
+                }
+            ],
+        }
+    ]
+    with_report = client.get("/workspaces/w-1")
+    assert with_report.status_code == 200
+    visible_tag = re.search(r'<section\b[^>]*\bid="deep-research-report-stage"[^>]*>', with_report.text)
+    assert visible_tag is not None and " hidden" not in visible_tag.group(0)
+    assert '<table class="report-table">' in with_report.text
+    assert 'href="#report-source-ev-168"' in with_report.text

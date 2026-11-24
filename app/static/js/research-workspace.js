@@ -398,7 +398,7 @@
       }
       if (freeResearch) {
         const readAt = source.snapshot_timestamp || source.retrieved_at;
-        if (readAt) card.append(element('p', `${source.snapshot_reused ? 'Bản đọc đã lưu' : 'Đọc lúc'} · ${readAt}`, 'muted'));
+        if (readAt) card.append(element('p', `${source.snapshot_reused ? 'Bản đọc đã lưu' : 'Đọc lúc'} · ${formatReadTime(readAt)}`, 'muted'));
       }
       (source.attachments || []).filter(url => url !== source.attachment_url).slice(0,10).forEach(url => {
         const attachment = element('button', 'Đọc tệp đính kèm: ' + url.split('/').pop(), 'button button-quiet'); attachment.type = 'button';
@@ -691,53 +691,151 @@
   let freeResearchController = null;
   let freeResearchPending = false;
   let freeResearchCancelRecorded = false;
+  function formatReadTime(raw) {
+    if (!raw) return 'chưa rõ thời điểm';
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return String(raw);
+    try {
+      return parsed.toLocaleString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    } catch {
+      return String(raw).slice(0, 16).replace('T', ' ');
+    }
+  }
   function renderFreeSource(source, analysisId, index, target) {
+    const cardsContainer = target.querySelector('.research-source-cards') || target;
     const card = element('article', undefined, 'free-research-source');
-    const title = element('h3', source.title || source.document_number || source.url);
-    const link = element('a', source.url);
-    link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    const state = source.snapshot_reused ? 'Bản đọc đã lưu trong 15 phút gần đây.' : 'Đã tải và trích xuất nội dung mới.';
-    card.append(title, element('p', state + ' · Đọc lúc ' + (source.retrieved_at || source.snapshot_timestamp || 'không rõ'), 'muted'));
-    card.append(element('p', [source.document_number, source.issued_date, source.domain].filter(Boolean).join(' · '), 'muted'));
-    card.append(element('p', 'Nội dung nguồn đã đọc; tình trạng hiệu lực chưa xác minh.', 'legal-warning'));
-    if (source.page_count) card.append(element('p', `Đọc các trang ${source.page_start}–${source.page_end}/${source.page_count}; đã kiểm tra ${source.inspected_page_count ?? 'không rõ'} trang.`));
-    card.append(element('pre', source.text || (source.pages || []).map(page => page.text || '').join('\n\n') || 'Không có nội dung đọc được.', 'source-excerpt'));
-    if (source.discovery_snippet) {
-      const metadata = element('details');
-      metadata.append(element('summary', 'Thông tin từ kết quả tìm kiếm (chưa phải nội dung văn bản)'), element('p', source.discovery_snippet));
-      card.append(metadata);
+    const urlStr = String(source.url || '');
+    let hostLabel = source.domain || '';
+    if (!hostLabel && urlStr) {
+      try { hostLabel = new URL(urlStr).hostname; } catch { hostLabel = ''; }
+    }
+    const topBar = element('div', undefined, 'source-card-top');
+    const tierBadge = element('span', 'Nguồn cơ quan nhà nước', 'source-tier-badge');
+    const domainSpan = element('span', hostLabel || 'Cổng chính thức', 'muted');
+    const timeText = formatReadTime(source.snapshot_timestamp || source.retrieved_at);
+    const timeSpan = element('span', (source.snapshot_reused ? 'Bản lưu · ' : 'Đọc lúc ') + timeText, 'muted');
+    topBar.append(tierBadge, domainSpan, timeSpan);
+    card.append(topBar);
+
+    const heading = element('h3', undefined, 'source-card-title');
+    const link = element('a', source.title || source.document_number || urlStr);
+    link.href = urlStr; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    heading.append(link);
+    card.append(heading);
+
+    const metaParts = [source.document_number, source.issued_date].filter(Boolean);
+    if (source.page_count) {
+      metaParts.push(`Trang ${source.page_start}–${source.page_end}/${source.page_count}`);
+    }
+    if (metaParts.length) card.append(element('p', metaParts.join(' · '), 'muted'));
+
+    const rawText = String(source.text || (source.pages || []).map(page => page.text || '').join('\n\n') || '').trim();
+    const preview = rawText
+      ? rawText.slice(0, 320).replace(/\s+/g, ' ') + (rawText.length > 320 ? '…' : '')
+      : 'Không có nội dung đọc được.';
+    card.append(element('p', preview, 'source-preview-snippet'));
+
+    if (rawText) {
+      const fullDrawer = element('details', undefined, 'source-fulltext-drawer');
+      fullDrawer.append(
+        element('summary', `Xem đoạn nội dung đã đọc (${rawText.length.toLocaleString('vi-VN')} ký tự)`),
+        element('pre', rawText, 'source-excerpt')
+      );
+      card.append(fullDrawer);
+    }
+
+    const actions = element('div', undefined, 'source-card-actions');
+    if (analysisId && rawText) {
+      const pinBtn = element('button', '+ Chọn làm căn cứ', 'button button-primary');
+      pinBtn.type = 'button';
+      pinBtn.dataset.action = 'pin-stored-source-auto';
+      pinBtn.dataset.analysisId = analysisId;
+      pinBtn.dataset.sourceIndex = String(index);
+      actions.append(pinBtn);
     }
     if (analysisId) {
-      const reopen = element('a', 'Mở bản đọc để ghim trích đoạn');
+      const reopen = element('a', 'Mở bản đọc chi tiết', 'button button-quiet');
       reopen.href = '/workspaces/' + encodeURIComponent(workspaceId) + '/sources/' + encodeURIComponent(analysisId) + '#stored-source-' + index;
-      card.append(reopen);
+      actions.append(reopen);
     }
-    target.append(card);
+    const effectNote = element('span', 'Hiệu lực chưa xác minh', 'muted');
+    actions.append(effectNote);
+    card.append(actions);
+    cardsContainer.append(card);
   }
   function renderFreeResearchEvent(event, target, analysisId) {
+    const checkpointBar = document.querySelector('#research-checkpoint-bar');
     if (event.type === 'started') {
-      target.replaceChildren(element('p', 'Đang tìm trên Cổng Chính phủ và Công báo; không dùng lượt AI/OCR.', 'muted'));
+      if (checkpointBar) { checkpointBar.hidden = true; checkpointBar.replaceChildren(); }
+      const feed = element('details', undefined, 'research-progress-feed');
+      feed.open = true;
+      feed.append(
+        element('summary', 'Đang tìm kiếm và đọc nguồn chính thức…', 'research-progress-summary'),
+        element('p', 'Đang tìm trên Cổng Chính phủ và Công báo; không dùng lượt AI/OCR.', 'muted'),
+        element('div', undefined, 'research-query-list')
+      );
+      const cardsGrid = element('div', undefined, 'research-source-cards');
+      target.replaceChildren(feed, cardsGrid);
     } else if (event.type === 'query') {
-      const state = {results_found:'Có kết quả tìm kiếm',partial_results:'Có kết quả, một nguồn tìm kiếm gặp lỗi',no_results:'Không tìm thấy với truy vấn này',provider_error:'Nguồn tìm kiếm chưa phản hồi'}[event.status] || event.status;
-      const row = element('p', `${event.query} · ${state}`);
-      target.append(row);
+      const queryList = target.querySelector('.research-query-list') || target;
+      const state = {
+        results_found: 'Có kết quả',
+        partial_results: 'Có kết quả · 1 cổng lỗi',
+        no_results: 'Chưa có kết quả',
+        provider_error: 'Chưa phản hồi'
+      }[event.status] || event.status;
+      queryList.append(element('span', `${event.query} · ${state}`, `research-query-chip is-${event.status || 'unknown'}`));
     } else if (event.type === 'source' && event.status === 'readable') {
       const index = target.querySelectorAll('.free-research-source').length;
       renderFreeSource(event.source || {}, analysisId, index, target);
     } else if (event.type === 'source') {
+      const queryList = target.querySelector('.research-query-list') || target;
       let text = `Chưa đọc được ${event.url}: ${event.error_kind || 'source_unreadable'}.`;
       if (Array.isArray(event.inspected_pages)) text += ` Đã xét ${event.inspected_page_count ?? event.inspected_pages.length} trang.`;
-      target.append(element('p', text, 'legal-warning'));
+      queryList.append(element('p', text, 'legal-warning'));
     } else if (event.type === 'terminal') {
       const messages = {
-        complete: 'Đã đọc xong các nguồn được chọn. Đây không phải kết luận pháp lý.',
-        partial: 'Đã lưu kết quả một phần. Hãy kiểm tra lỗi và mở bản nguồn.',
+        complete: 'Đã đọc xong các nguồn chính thức. Hãy rà thẻ nguồn và chọn căn cứ bên dưới.',
+        partial: 'Đã đọc và lưu các nguồn khả dụng. Bạn có thể chọn căn cứ ngay bên dưới.',
         failed: 'Không đọc được nguồn chính thức nào. Kết quả này không chứng minh không có quy định.',
         cancelled: 'Yêu cầu đã dừng trước khi đọc được nguồn; trạng thái đã lưu.',
         interrupted: 'Phiên chạy bị gián đoạn; trạng thái đã lưu có thể mở lại.'
       };
-      const counts = `Đọc mới: ${event.fetched_count ?? 0} · Dùng lại bản lưu: ${event.reused_count ?? 0} · Nguồn có chữ: ${event.source_count ?? 0}.`;
-      target.append(element('p', messages[event.status] || 'Phiên tra cứu đã kết thúc.', 'legal-warning'), element('p', counts, 'muted'));
+      const sourceCount = event.source_count ?? 0;
+      const counts = `Đọc mới: ${event.fetched_count ?? 0} · Dùng lại bản lưu: ${event.reused_count ?? 0} · Nguồn có chữ: ${sourceCount}.`;
+      const feed = target.querySelector('.research-progress-feed');
+      if (feed) {
+        const sum = feed.querySelector('.research-progress-summary');
+        if (sum) sum.textContent = `Tiến trình tìm kiếm · ${counts}`;
+        if (sourceCount > 0) feed.open = false;
+      }
+      const statusBox = element('div', undefined, 'research-terminal-summary');
+      statusBox.append(element('p', messages[event.status] || 'Phiên tra cứu đã kết thúc.', sourceCount > 0 ? 'muted' : 'legal-warning'));
+      target.append(statusBox);
+      if (checkpointBar && sourceCount > 0) {
+        const info = element('div', undefined, 'checkpoint-meta');
+        info.append(
+          element('strong', `Chốt kiểm soát 2 · Đã thu thập ${sourceCount} nguồn chính thức`),
+          element('p', 'Chọn từng thẻ ở trên hoặc ghim nhanh tất cả rồi chuyển sang tổng hợp báo cáo có trích dẫn.', 'muted')
+        );
+        const btns = element('div', undefined, 'checkpoint-actions');
+        const pinAllBtn = element('button', `Ghim tất cả ${sourceCount} nguồn vào căn cứ`, 'button button-quiet');
+        pinAllBtn.type = 'button';
+        pinAllBtn.dataset.action = 'pin-all-discovered-sources';
+        const synthBtn = element('button', 'Tổng hợp báo cáo từ nguồn đã chọn →', 'button button-primary');
+        synthBtn.type = 'button';
+        synthBtn.dataset.action = 'synthesize-from-discovered';
+        btns.append(pinAllBtn, synthBtn);
+        checkpointBar.replaceChildren(info, btns);
+        checkpointBar.hidden = false;
+      }
       refreshAfterResearch(analysisId, target);
     }
   }
@@ -939,11 +1037,17 @@
     const button = freeResearchForm.querySelector('button[type="submit"]');
     const data = new FormData(freeResearchForm);
     const runId = crypto.randomUUID();
+    const questionText = String(data.get('question') || '').trim();
+    let readableCount = 0;
+    let terminalEvent = null;
     data.set('csrf_token', csrf);
     data.set('run_id', runId);
     if (!data.has('refresh')) data.set('refresh', 'false');
     freeResearchForm.querySelector('[name="run_id"]').value = runId;
-    button.disabled = true;
+    setResearchBusy(true);
+    updateResearchProgress(1, 'Đang tìm kiếm nguồn chính thức trên Cổng Chính phủ và Công báo…');
+    void runParallelCorpusSearch(questionText);
+    if (button) button.disabled = true;
     if (freeCancelButton) { freeCancelButton.hidden = false; freeCancelButton.disabled = true; }
     freeResearchResult?.setAttribute('aria-busy', 'true');
     freeResearchResult?.replaceChildren(element('p', 'Đang chuẩn bị phiên tra cứu…', 'muted'));
@@ -966,7 +1070,14 @@
           const parsed = JSON.parse(line);
           renderFreeResearchEvent(parsed, freeResearchResult, runId);
           if (parsed.type === 'started' && freeCancelButton) freeCancelButton.disabled = false;
-          if (parsed.type === 'terminal' && freeCancelButton) freeCancelButton.disabled = true;
+          if (parsed.type === 'source' && parsed.status === 'readable') {
+            readableCount += 1;
+            updateResearchProgress(1, `Đã đọc ${readableCount} nguồn chính thức…`);
+          }
+          if (parsed.type === 'terminal') {
+            terminalEvent = parsed;
+            if (freeCancelButton) freeCancelButton.disabled = true;
+          }
         }
         catch { freeResearchResult.append(element('p', 'Bỏ qua một sự kiện kết quả không đọc được.', 'legal-warning')); }
       };
@@ -978,14 +1089,29 @@
         if (done) break;
       }
       consume(buffer);
+      const totalSources = Number(terminalEvent?.source_count ?? readableCount);
+      if (!freeResearchCancelRecorded && terminalEvent && ['complete', 'partial'].includes(terminalEvent.status) && totalSources > 0) {
+        await runAutoDeepResearchSynthesis({question: questionText, runId});
+      } else if (!freeResearchCancelRecorded && terminalEvent) {
+        updateResearchProgress(0, '');
+        const drawer = document.querySelector('#discovered-sources-drawer');
+        if (drawer) drawer.open = true;
+      }
     } catch (error) {
       if (error.name === 'AbortError') {
+        updateResearchProgress(0, '');
         if (!freeResearchCancelRecorded) freeResearchResult?.append(element('p', 'Đã hủy kết nối. Các sự kiện đã nhận được lưu trong hồ sơ; tải lại để xem trạng thái.', 'legal-warning'));
-      } else freeResearchResult?.append(element('p', error.message || 'Không thể kết nối tới nguồn tìm kiếm.', 'legal-warning'));
+      } else {
+        updateResearchProgress(0, '');
+        const drawer = document.querySelector('#discovered-sources-drawer');
+        if (drawer) drawer.open = true;
+        freeResearchResult?.append(element('p', error.message || 'Không thể kết nối tới nguồn tìm kiếm.', 'legal-warning'));
+      }
     } finally {
       freeResearchPending = false;
       freeResearchController = null;
-      button.disabled = false;
+      setResearchBusy(false);
+      if (button) button.disabled = false;
       if (freeCancelButton) { freeCancelButton.hidden = true; freeCancelButton.disabled = false; }
       freeResearchResult?.setAttribute('aria-busy', 'false');
     }
@@ -1034,17 +1160,117 @@
     }
     finally { button.disabled = false; }
   });
+  const setInlineStatus = (element, message, kind = '') => {
+    if (!element) return;
+    element.hidden = !message;
+    element.textContent = message || '';
+    element.classList.toggle('is-error', kind === 'error');
+    element.classList.toggle('is-ok', kind === 'ok');
+  };
+
+  const formatByteSize = bytes => {
+    if (!Number.isFinite(bytes) || bytes < 1024) return `${bytes || 0} byte`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  };
+
+  const parseJsonPayload = async response => {
+    const raw = await response.text();
+    try { return raw ? JSON.parse(raw) : {}; } catch { return {}; }
+  };
+
+  const syncUploadFileState = uploadForm => {
+    if (!uploadForm) return;
+    const fileInput = uploadForm.querySelector('input[type="file"][name="document"]');
+    const ocrCheckbox = uploadForm.querySelector('input[type="checkbox"][name="ocr_enabled"]');
+    const ocrLabel = ocrCheckbox?.closest('label');
+    const hintEl = uploadForm.querySelector('[data-upload-file-hint]');
+    const statusEl = uploadForm.querySelector('[data-upload-status]');
+    const file = fileInput?.files?.[0];
+    setInlineStatus(statusEl, '', '');
+    if (!file) {
+      if (hintEl) hintEl.textContent = 'Chưa chọn tệp nào.';
+      if (ocrCheckbox) ocrCheckbox.disabled = false;
+      ocrLabel?.classList.remove('is-disabled');
+      return;
+    }
+    const name = file.name || '';
+    const dot = name.lastIndexOf('.');
+    const ext = dot >= 0 ? name.slice(dot).toLowerCase() : '';
+    const isPdf = ext === '.pdf';
+    if (!isPdf && ocrCheckbox) {
+      ocrCheckbox.checked = false;
+      ocrCheckbox.disabled = true;
+      ocrLabel?.classList.add('is-disabled');
+    } else if (ocrCheckbox) {
+      ocrCheckbox.disabled = false;
+      ocrLabel?.classList.remove('is-disabled');
+    }
+    if (hintEl) {
+      const sizeLabel = formatByteSize(file.size);
+      hintEl.textContent = isPdf
+        ? `Đã chọn: ${name} (${sizeLabel})`
+        : `Đã chọn: ${name} (${sizeLabel}) · Chỉ PDF mới hỗ trợ OCR.`;
+    }
+  };
+
+  document.addEventListener('change', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const fileInput = target.closest('[data-document-upload] input[type="file"][name="document"]');
+    if (fileInput) syncUploadFileState(fileInput.closest('[data-document-upload]'));
+  });
+
   document.addEventListener('submit', async event => {
-    const uploadForm = event.target.closest('[data-document-upload]');
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const uploadForm = target.closest('[data-document-upload]');
     if (uploadForm) {
       event.preventDefault();
       if (pending) return;
+      const statusEl = uploadForm.querySelector('[data-upload-status]');
+      const fileInput = uploadForm.querySelector('input[type="file"][name="document"]');
+      const ocrCheckbox = uploadForm.querySelector('input[type="checkbox"][name="ocr_enabled"]');
+      const file = fileInput?.files?.[0];
+      if (!file) {
+        setInlineStatus(statusEl, 'Vui lòng chọn tệp PDF, DOCX hoặc TXT trước khi tải lên.', 'error');
+        return;
+      }
+      const name = file.name || '';
+      const dot = name.lastIndexOf('.');
+      const ext = dot >= 0 ? name.slice(dot).toLowerCase() : '';
+      if (!['.pdf', '.docx', '.txt'].includes(ext)) {
+        setInlineStatus(statusEl, 'Chỉ hỗ trợ tệp PDF, DOCX hoặc TXT.', 'error');
+        return;
+      }
+      if (file.size <= 0) {
+        setInlineStatus(statusEl, 'Tệp rỗng hoặc không đọc được dung lượng.', 'error');
+        return;
+      }
+      if (ocrCheckbox?.checked && ext !== '.pdf') {
+        ocrCheckbox.checked = false;
+        setInlineStatus(statusEl, 'Chỉ chọn chế độ nhận diện chữ khi tải tệp PDF.', 'error');
+        return;
+      }
+      const maxBytes = ocrCheckbox?.checked ? Math.round(3.7 * 1024 * 1024) : 10 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        setInlineStatus(
+          statusEl,
+          ocrCheckbox?.checked
+            ? 'Chế độ nhận diện chữ bản quét chỉ hỗ trợ PDF tối đa 3,7 MB.'
+            : 'Tệp vượt quá giới hạn dung lượng 10 MB.',
+          'error'
+        );
+        return;
+      }
       pending = true; const button = uploadForm.querySelector('button'); button.disabled = true;
-      if (result) result.textContent = 'Đang trích xuất tài liệu…';
+      setInlineStatus(statusEl, 'Đang trích xuất và kiểm tra nội dung tài liệu…');
       try {
         const response = await fetch(uploadForm.action, {method: 'POST', body: new FormData(uploadForm)});
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.detail || 'upload_failed');
+        const payload = await parseJsonPayload(response);
+        if (!response.ok) throw new Error(payload.detail || `http_${response.status}`);
+        setInlineStatus(statusEl, 'Đã tách điều khoản thành công. Đang tải lại hồ sơ…', 'ok');
+        window.VietLexUI?.toast?.('Đã tải lên và tách điều khoản tài liệu.');
         location.reload();
       } catch (error) {
         const uploadErrors = {
@@ -1055,12 +1281,144 @@
           ocr_pdf_only: 'Chỉ chọn chế độ nhận diện chữ khi tải tệp PDF.',
           ocr_timeout: 'Nhận diện chữ bản quét vượt thời gian xử lý. Không tự thử lại.',
           duplicate_document: 'Tài liệu này đã có trong hồ sơ.',
+          non_legal_document: 'Tệp này không thuộc nội dung pháp lý hoặc hợp đồng (ví dụ bài tập, văn bản không liên quan luật) nên chưa được lưu.',
+          unsupported_file_type: 'Chỉ hỗ trợ tệp PDF, DOCX hoặc TXT.',
+          unsupported_document_type: 'Chỉ hỗ trợ tệp PDF, DOCX hoặc TXT.',
+          document_signature_mismatch: 'Định dạng nội dung tệp không khớp với phần mở rộng (PDF/DOCX).',
+          document_type_mismatch: 'Loại tệp khai báo không khớp với phần mở rộng.',
+          unsupported_text_encoding: 'Tệp văn bản TXT cần dùng bảng mã UTF-8.',
+          document_text_too_large: 'Nội dung chữ trích xuất từ tài liệu vượt quá giới hạn cho phép.',
+          malformed_document: 'Tệp bị hỏng hoặc không thể giải mã cấu trúc.',
+          empty_document: 'Tệp không có nội dung chữ có thể đọc.',
+          pdf_needs_ocr: 'Tệp PDF này là bản quét/ảnh không có lớp chữ. Hãy bật chế độ "Nhận diện chữ từ PDF bản quét" rồi thử lại.',
+          document_too_large: 'Tệp vượt quá dung lượng cho phép.',
+          workspace_document_limit: 'Hồ sơ đã đạt tối đa 20 tài liệu.',
+          workspace_size_limit: 'Tổng dung lượng hồ sơ vượt quá giới hạn khoảng 12 MB.',
+          invalid_csrf: 'Phiên làm việc đã hết hạn; vui lòng tải lại trang.',
           demo_daily_quota: 'Đã hết lượt AI hôm nay.',
           workspace_changed: 'Hồ sơ đã thay đổi hoặc chạm giới hạn tổng dung lượng 12 MB; chưa lưu tài liệu.'
         };
-        if (result) result.textContent = uploadErrors[error.message] || 'Không thể tải tài liệu. Kiểm tra định dạng, dung lượng hoặc thử lại sau.';
+        const msg = uploadErrors[error.message] || 'Không thể tải tài liệu. Kiểm tra định dạng, dung lượng hoặc thử lại sau.';
+        setInlineStatus(statusEl, msg, 'error');
+        window.VietLexUI?.toast?.(msg, {type: 'error'});
       }
       finally { pending = false; button.disabled = false; }
+      return;
+    }
+
+    const pasteForm = target.closest('[data-paste-source]');
+    if (pasteForm) {
+      event.preventDefault();
+      if (pending) return;
+      const statusEl = pasteForm.querySelector('[data-paste-status]');
+      const contentInput = pasteForm.querySelector('[name="content"]');
+      if (!contentInput || contentInput.value.trim().length < 20) {
+        setInlineStatus(statusEl, 'Vui lòng dán tối thiểu 20 ký tự nội dung văn bản pháp lý.', 'error');
+        return;
+      }
+      pending = true;
+      const button = pasteForm.querySelector('button');
+      if (button) button.disabled = true;
+      setInlineStatus(statusEl, 'Đang kiểm tra và ghim đoạn văn bản…');
+      try {
+        const response = await fetch(pasteForm.action, {method: 'POST', body: new FormData(pasteForm)});
+        const payload = await parseJsonPayload(response);
+        if (!response.ok) throw new Error(payload.detail || `http_${response.status}`);
+        setInlineStatus(statusEl, 'Đã ghim đoạn văn bản vào bảng bằng chứng. Đang tải lại…', 'ok');
+        window.VietLexUI?.toast?.('Đã ghim đoạn văn bản vào hồ sơ.');
+        location.reload();
+      } catch (error) {
+        const pasteErrors = {
+          text_too_short: 'Nội dung cần tối thiểu 20 ký tự.',
+          invalid_source_url: 'Liên kết nguồn phải bắt đầu bằng http:// hoặc https://.',
+          non_legal_document: 'Đoạn văn bản dán vào không có nội dung pháp lý liên quan (ví dụ bài tập, giải trí hoặc ký tự nhiễu) nên chưa được ghim.',
+          duplicate_evidence: 'Đoạn văn bản này đã được ghim trong hồ sơ.',
+          workspace_evidence_limit: 'Hồ sơ đã đạt tối đa 100 mục bằng chứng.',
+          invalid_csrf: 'Phiên làm việc đã hết hạn; vui lòng tải lại trang.'
+        };
+        const msg = pasteErrors[error.message] || 'Không thể ghim đoạn văn bản. Kiểm tra lại nội dung và thử lại.';
+        setInlineStatus(statusEl, msg, 'error');
+        window.VietLexUI?.toast?.(msg, {type: 'error'});
+      }
+      finally { pending = false; if (button) button.disabled = false; }
+      return;
+    }
+
+    const corpusForm = target.closest('[data-workspace-corpus-search]');
+    if (corpusForm) {
+      event.preventDefault();
+      const statusEl = corpusForm.querySelector('[data-corpus-search-status]');
+      const resultsBox = corpusForm.closest('.workspace-corpus-search')?.querySelector('[data-corpus-search-results]');
+      const query = (corpusForm.querySelector('[name="q"]')?.value || '').trim();
+      const scope = (corpusForm.querySelector('[name="scope"]')?.value || 'metadata').trim();
+      if (!query) {
+        setInlineStatus(statusEl, 'Vui lòng nhập số hiệu, tên văn bản hoặc cụm từ cần tìm.', 'error');
+        return;
+      }
+      const button = corpusForm.querySelector('button[type="submit"]');
+      if (button) button.disabled = true;
+      setInlineStatus(statusEl, 'Đang tìm kiếm trong kho văn bản…');
+      if (resultsBox) resultsBox.textContent = '';
+      try {
+        const params = new URLSearchParams({q: query, scope, limit: '8'});
+        const response = await fetch(`${corpusForm.action}?${params.toString()}`, {credentials: 'same-origin'});
+        const payload = await parseJsonPayload(response);
+        if (!response.ok) throw new Error(payload.detail || `http_${response.status}`);
+        const items = Array.isArray(payload.results) ? payload.results : [];
+        if (!items.length) {
+          setInlineStatus(statusEl, 'Không tìm thấy văn bản phù hợp trong kho nội bộ. Bạn có thể thử từ khóa khác hoặc dùng bước Tìm nguồn chính thức bên dưới.', '');
+          return;
+        }
+        setInlineStatus(statusEl, `Tìm thấy ${items.length} kết quả phù hợp.`, 'ok');
+        if (resultsBox) {
+          items.forEach(item => {
+            const card = document.createElement('article');
+            card.className = 'workspace-corpus-card';
+            const eyebrow = document.createElement('span');
+            eyebrow.className = 'eyebrow';
+            eyebrow.textContent = item.legal_type || 'Văn bản';
+            const heading = document.createElement('h3');
+            const link = document.createElement('a');
+            const sectionHash = item.section_id ? `#${item.section_id}` : '';
+            link.href = `/documents/${encodeURIComponent(String(item.document_id))}${sectionHash}`;
+            link.textContent = item.title || item.document_number || 'Văn bản pháp luật';
+            heading.appendChild(link);
+            const meta = document.createElement('p');
+            meta.className = 'muted';
+            meta.textContent = [item.document_number, item.issuing_authority, item.issuance_date].filter(Boolean).join(' · ');
+            card.append(eyebrow, heading, meta);
+            if (item.section_title || item.snippet) {
+              const excerpt = document.createElement('p');
+              excerpt.textContent = [item.section_title, item.snippet].filter(Boolean).join(' — ');
+              card.appendChild(excerpt);
+            }
+            const actions = document.createElement('div');
+            actions.className = 'search-result-actions';
+            const pinBtn = document.createElement('button');
+            pinBtn.type = 'button';
+            pinBtn.className = 'button button-primary';
+            pinBtn.setAttribute('data-action', 'pin-corpus-result');
+            pinBtn.setAttribute('data-document-id', String(item.document_id));
+            if (item.section_id) pinBtn.setAttribute('data-section-id', String(item.section_id));
+            pinBtn.textContent = '+ Thêm vào hồ sơ';
+            const readLink = document.createElement('a');
+            readLink.className = 'button button-quiet';
+            readLink.href = link.href;
+            readLink.textContent = 'Đọc toàn văn';
+            actions.append(pinBtn, readLink);
+            card.appendChild(actions);
+            resultsBox.appendChild(card);
+          });
+        }
+      } catch (error) {
+        const searchErrors = {
+          body_search_unavailable: 'Chỉ mục tìm toàn văn chưa sẵn sàng trong môi trường này; hãy chọn phạm vi "Số hiệu hoặc tiêu đề".',
+          legal_backend_unavailable: 'Kho văn bản hiện chưa kết nối được.'
+        };
+        setInlineStatus(statusEl, searchErrors[error.message] || 'Không thể tra cứu kho văn bản.', 'error');
+      } finally {
+        if (button) button.disabled = false;
+      }
       return;
     }
     const contractForm = event.target.closest('[data-contract-review]');
@@ -1167,6 +1525,625 @@
       document.querySelectorAll('[data-analysis] button').forEach(button => { button.disabled = false; });
     }
   });
+  function bindEvidenceGroupControls(row) {
+    if (!row || row.querySelector('.evidence-controls')) return;
+    const source = row.querySelector('[name="selected_evidence"]');
+    if (!source) return;
+    const groups = element('fieldset', undefined, 'evidence-groups');
+    groups.append(element('legend', 'Nhóm so sánh'));
+    ['a', 'b'].forEach(name => {
+      const label = element('label'), input = element('input');
+      input.type = 'checkbox'; input.dataset.evidenceGroup = name; input.value = source.value;
+      label.append(input, document.createTextNode(' ' + name.toUpperCase())); groups.append(label);
+    });
+    const controls = element('div', undefined, 'evidence-controls');
+    const originalLabel = source.closest('label');
+    if (!originalLabel) return;
+    originalLabel.replaceWith(controls);
+    controls.append(originalLabel, groups);
+  }
+
+  async function refreshEvidenceBoard(autoSelectNewIds = []) {
+    try {
+      const response = await fetch('/workspaces/' + encodeURIComponent(workspaceId), {
+        method: 'GET', credentials: 'same-origin', cache: 'no-store',
+        headers: {Accept: 'text/html'}
+      });
+      if (!response.ok) return false;
+      const html = await response.text();
+      const latest = new DOMParser().parseFromString(html, 'text/html');
+      const curSources = document.querySelector('#sources');
+      const nextSources = latest.querySelector('#sources');
+      const curOverview = document.querySelector('#overview');
+      const nextOverview = latest.querySelector('#overview');
+      if (!curSources || !nextSources) return false;
+      const prevChecked = new Set(
+        [...curSources.querySelectorAll('[name="selected_evidence"]:checked')].map(n => n.value)
+      );
+      autoSelectNewIds.forEach(id => { if (id) prevChecked.add(id); });
+      const replacement = nextSources.cloneNode(true);
+      replacement.hidden = curSources.hidden;
+      const rows = [...replacement.querySelectorAll('.evidence-row')];
+      rows.forEach((row, idx) => {
+        bindEvidenceGroupControls(row);
+        const cb = row.querySelector('[name="selected_evidence"]');
+        if (cb) {
+          if (prevChecked.size > 0) {
+            cb.checked = prevChecked.has(cb.value);
+          } else {
+            cb.checked = idx < 10;
+          }
+        }
+      });
+      curSources.replaceWith(replacement);
+      if (curOverview && nextOverview) {
+        const nextOv = nextOverview.cloneNode(true);
+        nextOv.hidden = curOverview.hidden;
+        curOverview.replaceWith(nextOv);
+      }
+      const evLink = document.querySelector('[data-studio-evidence-link]');
+      if (evLink) evLink.textContent = `Bảng căn cứ & Công cụ (${rows.length}) →`;
+      showScope();
+      document.dispatchEvent(new Event('change'));
+      const selCount = replacement.querySelectorAll('[name="selected_evidence"]:checked').length;
+      replacement.querySelectorAll('[data-selection-summary]').forEach(n => {
+        n.textContent = selCount
+          ? `${selCount} căn cứ đã chọn · sẵn sàng phân tích và lập báo cáo.`
+          : 'Chọn căn cứ bằng ô đánh dấu để phân tích hoặc lập báo cáo.';
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function pinStoredSourceAuto(button) {
+    const analysisId = (button.getAttribute('data-analysis-id') || '').trim();
+    const sourceIndex = (button.getAttribute('data-source-index') || '').trim();
+    if (!analysisId || sourceIndex === '') return null;
+    const questionVal = (freeResearchForm?.querySelector('[name="question"]')?.value || '').trim();
+    button.disabled = true;
+    const prevLabel = button.textContent;
+    button.textContent = 'Đang ghim…';
+    try {
+      const form = new FormData();
+      form.set('csrf_token', csrf);
+      form.set('analysis_id', analysisId);
+      form.set('source_index', sourceIndex);
+      form.set('question', questionVal);
+      const response = await fetch(`/workspaces/${encodeURIComponent(workspaceId)}/sources/pin-auto`, {
+        method: 'POST',
+        body: form,
+        credentials: 'same-origin'
+      });
+      const payload = await parseJsonPayload(response);
+      if (!response.ok) throw new Error(payload.detail || `http_${response.status}`);
+      button.textContent = payload.already_pinned ? '✓ Đã có trong căn cứ' : '✓ Đã chọn làm căn cứ';
+      return payload.evidence_id || null;
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = prevLabel;
+      const msg = error.message === 'evidence_already_pinned_or_workspace_changed'
+        ? 'Hồ sơ đã đạt giới hạn căn cứ hoặc dữ liệu vừa thay đổi.'
+        : 'Không thể ghim nguồn vào bảng căn cứ.';
+      window.VietLexUI?.toast?.(msg, {type: 'error'});
+      return null;
+    }
+  }
+
+  const addonTabs = [...document.querySelectorAll('[data-source-addon-tab]')];
+  const addonPanels = [...document.querySelectorAll('[data-source-addon-panel]')];
+  function openSourceAddonPanel(name, {toggle = false} = {}) {
+    if (!addonPanels.length) return;
+    const targetPanel = addonPanels.find(p => p.dataset.sourceAddonPanel === name);
+    const shouldShow = toggle ? Boolean(targetPanel?.hidden) : true;
+    addonPanels.forEach(panel => {
+      panel.hidden = shouldShow ? panel.dataset.sourceAddonPanel !== name : true;
+    });
+    addonTabs.forEach(tab => {
+      const active = shouldShow && tab.dataset.sourceAddonTab === name;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.setAttribute('aria-expanded', String(active));
+    });
+  }
+  const hashAddonMap = {
+    '#documents': 'documents',
+    '#paste-source': 'paste',
+    '#corpus-search': 'corpus',
+    '#workspace-source-library': 'library'
+  };
+  if (hashAddonMap[location.hash]) openSourceAddonPanel(hashAddonMap[location.hash]);
+  addEventListener('hashchange', () => {
+    if (hashAddonMap[location.hash]) openSourceAddonPanel(hashAddonMap[location.hash]);
+  });
+
+  function renderPlanQueryRow(listBox, queryValue) {
+    const row = element('div', undefined, 'plan-query-row');
+    const input = element('input', undefined, 'plan-query-input');
+    input.type = 'text'; input.maxLength = 160; input.value = queryValue;
+    input.setAttribute('aria-label', 'Truy vấn tìm kiếm');
+    const removeBtn = element('button', '×', 'button button-quiet plan-query-remove');
+    removeBtn.type = 'button'; removeBtn.setAttribute('aria-label', 'Xóa truy vấn này');
+    removeBtn.addEventListener('click', () => {
+      row.remove();
+      const addBtn = listBox.closest('#editable-research-plan')?.querySelector('[data-add-plan-query]');
+      if (addBtn) addBtn.disabled = listBox.querySelectorAll('.plan-query-row').length >= 5;
+    });
+    row.append(input, removeBtn);
+    listBox.append(row);
+  }
+
+  function renderEditablePlan(question, queries) {
+    const box = document.querySelector('#editable-research-plan');
+    if (!box) return;
+    box.replaceChildren();
+    const header = element('div', undefined, 'research-plan-head');
+    header.append(
+      element('strong', 'Chốt kiểm soát 1 · Kế hoạch truy vấn đề xuất'),
+      element('span', `${queries.length}/5 truy vấn · sửa hoặc thêm trước khi tìm`, 'muted')
+    );
+    const listBox = element('div', undefined, 'plan-query-list');
+    queries.forEach(q => renderPlanQueryRow(listBox, q));
+
+    const footer = element('div', undefined, 'plan-card-actions');
+    const addBtn = element('button', '+ Thêm truy vấn', 'button button-quiet');
+    addBtn.type = 'button'; addBtn.dataset.addPlanQuery = 'true';
+    addBtn.disabled = queries.length >= 5;
+    addBtn.addEventListener('click', () => {
+      if (listBox.querySelectorAll('.plan-query-row').length >= 5) return;
+      renderPlanQueryRow(listBox, '');
+      listBox.lastElementChild?.querySelector('input')?.focus();
+      addBtn.disabled = listBox.querySelectorAll('.plan-query-row').length >= 5;
+    });
+
+    const runBtn = element('button', '▶ Bắt đầu nghiên cứu & viết báo cáo', 'button button-primary');
+    runBtn.type = 'button'; runBtn.dataset.runEditablePlan = 'true';
+    runBtn.addEventListener('click', () => {
+      if (freeResearchPending) return;
+      const cleaned = [...listBox.querySelectorAll('.plan-query-input')]
+        .map(inp => inp.value.trim())
+        .filter(Boolean)
+        .slice(0, 5);
+      if (!cleaned.length) {
+        window.VietLexUI?.toast?.('Vui lòng giữ ít nhất 1 truy vấn tìm kiếm.', {type: 'error'});
+        return;
+      }
+      const customField = freeResearchForm?.querySelector('input[name="custom_queries"]');
+      if (customField) customField.value = JSON.stringify(cleaned);
+      freeResearchForm?.requestSubmit();
+    });
+
+    const closeBtn = element('button', 'Ẩn kế hoạch', 'button button-quiet');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', () => { box.hidden = true; });
+    footer.append(runBtn, addBtn, closeBtn);
+    box.append(header, listBox, footer);
+    box.hidden = false;
+  }
+
+  function setResearchBusy(busy) {
+    const planBox = document.querySelector('#editable-research-plan');
+    if (busy && planBox) planBox.hidden = true;
+    const controls = [
+      document.querySelector('[data-preview-research-plan]'),
+      document.querySelector('[data-quick-free-research]'),
+      document.querySelector('[data-run-editable-plan]'),
+      ...document.querySelectorAll('#editable-research-plan .plan-query-input'),
+    ];
+    controls.forEach(node => {
+      if (!node) return;
+      if (node.matches?.('[data-quick-free-research]')) {
+        if (busy) {
+          if (!node.dataset.origLabel) node.dataset.origLabel = node.textContent;
+          node.textContent = 'Đang nghiên cứu…';
+        } else if (node.dataset.origLabel) {
+          node.textContent = node.dataset.origLabel;
+        }
+      }
+      node.disabled = Boolean(busy);
+    });
+  }
+
+  function updateResearchProgress(phase, statusMessage) {
+    const box = document.querySelector('#deep-research-live-progress');
+    if (!box) return;
+    if (!phase) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.querySelectorAll('[data-progress-phase]').forEach(node => {
+      const n = Number(node.dataset.progressPhase || 0);
+      node.classList.toggle('is-active', n === phase);
+      node.classList.toggle('is-done', n < phase);
+    });
+    const statusEl = box.querySelector('[data-progress-status]');
+    if (statusEl && statusMessage) statusEl.textContent = statusMessage;
+  }
+
+  function _filterCorpusNoise(items, question) {
+    const qLower = String(question || '').toLowerCase();
+    const asksLocal = /\b(tỉnh|ubnd|thành phố|hà nội|hồ chí minh|tp\.?\s*hcm|đà nẵng|khánh hòa|nghệ an)\b/i.test(qLower);
+    if (asksLocal) return items;
+    const national = items.filter(item => {
+      const hay = `${item.document_number || ''} ${item.issuing_authority || ''} ${item.title || ''}`.toLowerCase();
+      return !hay.includes('qđ-ubnd') && !hay.includes('ubnd') && !hay.includes('hđnd tỉnh');
+    });
+    return national.length ? national : items;
+  }
+
+  async function runParallelCorpusSearch(questionText) {
+    const includeCorpus = document.querySelector('[data-include-corpus-search]');
+    const hitsBox = document.querySelector('#studio-corpus-hits');
+    const q = String(questionText || '').trim();
+    if (!includeCorpus?.checked || !hitsBox || !q) {
+      if (hitsBox) { hitsBox.hidden = true; hitsBox.replaceChildren(); }
+      return;
+    }
+    try {
+      const params = new URLSearchParams({q: q.slice(0, 120), scope: 'metadata', limit: '4'});
+      const resp = await fetch(`/api/legal/search?${params.toString()}`, {credentials: 'same-origin'});
+      const payload = await parseJsonPayload(resp);
+      const rawItems = resp.ok && Array.isArray(payload.results) ? payload.results : [];
+      const items = _filterCorpusNoise(rawItems, q);
+      if (!items.length) { hitsBox.hidden = true; hitsBox.replaceChildren(); return; }
+      hitsBox.replaceChildren(
+        element('strong', `Kho văn bản VietLex có ${items.length} kết quả phù hợp`),
+      );
+      const grid = element('div', undefined, 'studio-corpus-grid');
+      items.forEach(item => {
+        const card = element('article', undefined, 'workspace-corpus-card');
+        const head = element('h4');
+        const link = element('a', item.title || item.document_number || 'Văn bản pháp luật');
+        link.href = `/documents/${encodeURIComponent(String(item.document_id))}`;
+        head.append(link);
+        const meta = element('p', [item.document_number, item.issuing_authority, item.issuance_date].filter(Boolean).join(' · '), 'muted');
+        const actions = element('div', undefined, 'search-result-actions');
+        const pinBtn = element('button', '+ Chọn làm căn cứ', 'button button-quiet');
+        pinBtn.type = 'button';
+        pinBtn.setAttribute('data-action', 'pin-corpus-result');
+        pinBtn.setAttribute('data-document-id', String(item.document_id));
+        actions.append(pinBtn, element('a', 'Đọc toàn văn', 'button button-quiet'));
+        actions.lastElementChild.href = link.href;
+        card.append(head, meta, actions);
+        grid.append(card);
+      });
+      hitsBox.append(grid);
+      hitsBox.hidden = false;
+    } catch {
+      hitsBox.hidden = true;
+    }
+  }
+
+  function _adoptSanitizedPreview(previewHtml, target) {
+    const parsed = new DOMParser().parseFromString(String(previewHtml || ''), 'text/html');
+    parsed.querySelectorAll('script,style,iframe,object,embed,link').forEach(n => n.remove());
+    parsed.querySelectorAll('*').forEach(node => {
+      [...node.attributes].forEach(attr => {
+        const name = attr.name.toLowerCase();
+        if (name.startsWith('on') || name === 'style') node.removeAttribute(attr.name);
+        if (name === 'href') {
+          const val = attr.value.trim();
+          if (!val.startsWith('#report-source-')) node.removeAttribute('href');
+        }
+      });
+    });
+    const nodes = [...(parsed.body?.childNodes || [])].map(node => document.importNode(node, true));
+    target.replaceChildren(...nodes);
+  }
+
+  function renderSynthesizedReport(payload, questionText) {
+    const stage = document.querySelector('#deep-research-report-stage');
+    if (!stage) return;
+    const heading = stage.querySelector('#deep-report-heading');
+    if (heading) heading.textContent = payload.follow_up || questionText || heading.textContent;
+    const docxLink = stage.querySelector('[data-report-export-docx]');
+    if (docxLink && payload.export_docx_url) docxLink.href = payload.export_docx_url;
+    const mdLink = stage.querySelector('[data-report-export-md]');
+    if (mdLink && payload.export_md_url) mdLink.href = payload.export_md_url;
+    const editorLink = stage.querySelector('[data-report-editor-link]');
+    if (editorLink && payload.editor_url) editorLink.href = payload.editor_url;
+
+    const bodyEl = stage.querySelector('#deep-research-report-body');
+    if (bodyEl) _adoptSanitizedPreview(payload.preview_html || '', bodyEl);
+
+    const sources = Array.isArray(payload.sources) ? payload.sources : [];
+    const sourceCountEl = stage.querySelector('[data-report-source-count]');
+    if (sourceCountEl) sourceCountEl.textContent = String(sources.length);
+    const toggleBtn = stage.querySelector('[data-toggle-report-sources]');
+    if (toggleBtn) toggleBtn.textContent = `Nguồn (${sources.length})`;
+
+    const sourcesList = stage.querySelector('#deep-research-report-sources');
+    if (sourcesList) {
+      sourcesList.replaceChildren();
+      sources.forEach((src, idx) => {
+        const card = element('article', undefined, 'report-source-item');
+        card.id = 'report-source-' + src.id;
+        card.append(element('h4', `[${idx + 1}] ${src.citation || src.id}`));
+        if (src.url) {
+          const a = element('a', 'Mở nguồn gốc ↗');
+          a.href = src.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          card.append(a);
+        }
+        card.append(element('blockquote', src.excerpt || ''));
+        sourcesList.append(card);
+      });
+    }
+    const sourcesPanel = stage.querySelector('#report-sources-panel');
+    if (sourcesPanel) sourcesPanel.open = false;
+
+    const followupQ = stage.querySelector('[data-deep-research-followup] input[name="question"]');
+    if (followupQ && questionText) followupQ.value = questionText;
+
+    stage.hidden = false;
+    stage.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  async function runAutoDeepResearchSynthesis({question, runId = '', followUp = '', evidenceIds = []} = {}) {
+    updateResearchProgress(2, 'Đang tự động ghim căn cứ và sắp xếp văn bản mới nhất…');
+    try {
+      const form = new FormData();
+      form.set('csrf_token', csrf);
+      form.set('question', question || '');
+      if (runId) form.set('analysis_id', runId);
+      if (followUp) form.set('follow_up', followUp);
+      if (evidenceIds.length) form.set('evidence_ids', evidenceIds.join(','));
+      applyWorkspaceLlmTarget(form);
+
+      updateResearchProgress(3, 'Đang tổng hợp báo cáo pháp lý có trích dẫn [1][2]…');
+      const resp = await fetch(`/workspaces/${encodeURIComponent(workspaceId)}/research/synthesize`, {
+        method: 'POST',
+        body: form,
+        credentials: 'same-origin'
+      });
+      const payload = await parseJsonPayload(resp);
+      if (!resp.ok || payload.status !== 'ok') {
+        throw new Error(operationError(payload, resp.status));
+      }
+      renderSynthesizedReport(payload, question);
+      updateResearchProgress(0, '');
+      await refreshEvidenceBoard(payload.evidence_ids || []);
+      void refreshWorkspaceState({analysisId: payload.analysis_id});
+      window.VietLexUI?.toast?.('Đã hoàn thành báo cáo nghiên cứu.');
+      return true;
+    } catch (err) {
+      const box = document.querySelector('#deep-research-live-progress');
+      const statusEl = box?.querySelector('[data-progress-status]');
+      if (box && statusEl) {
+        statusEl.textContent = `${err?.message || 'Chưa tổng hợp được báo cáo từ AI.'} Các nguồn chính thức đã được giữ ở bên dưới.`;
+        box.querySelector('[data-retry-synthesis]')?.remove();
+        const retryBtn = element('button', 'Thử tổng hợp báo cáo lại', 'button button-primary');
+        retryBtn.type = 'button';
+        retryBtn.dataset.retrySynthesis = 'true';
+        retryBtn.addEventListener('click', async () => {
+          retryBtn.disabled = true;
+          await runAutoDeepResearchSynthesis({question, runId, followUp, evidenceIds});
+          retryBtn.disabled = false;
+        });
+        box.append(retryBtn);
+      }
+      const drawer = document.querySelector('#discovered-sources-drawer');
+      if (drawer) drawer.open = true;
+      return false;
+    }
+  }
+
+  document.addEventListener('submit', async event => {
+    const followupForm = event.target instanceof Element ? event.target.closest('[data-deep-research-followup]') : null;
+    if (!followupForm) return;
+    event.preventDefault();
+    const followInput = followupForm.querySelector('input[name="follow_up"]');
+    const qInput = followupForm.querySelector('input[name="question"]');
+    const submitBtn = followupForm.querySelector('button[type="submit"]');
+    const followText = (followInput?.value || '').trim();
+    const qText = (qInput?.value || freeResearchForm?.querySelector('[name="question"]')?.value || '').trim();
+    if (!followText || !qText) return;
+    const pinnedIds = [...document.querySelectorAll('#sources [name="selected_evidence"]')].map(n => n.value);
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang phân tích…';
+    }
+    try {
+      const ok = await runAutoDeepResearchSynthesis({
+        question: qText,
+        followUp: followText,
+        evidenceIds: pinnedIds.slice(0, 8)
+      });
+      if (ok && followInput) followInput.value = '';
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Phân tích tiếp →';
+      }
+    }
+  });
+
+  document.addEventListener('click', async event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const citationLink = target.closest('#deep-research-report-body a[href^="#report-source-"]');
+    if (citationLink) {
+      const panel = document.querySelector('#report-sources-panel');
+      if (panel) panel.open = true;
+      const destId = citationLink.getAttribute('href');
+      if (destId) {
+        document.querySelector(destId)?.scrollIntoView({behavior: 'smooth', block: 'center'});
+      }
+      return;
+    }
+
+    if (target.closest('[data-toggle-report-sources]')) {
+      const panel = document.querySelector('#report-sources-panel');
+      if (panel) {
+        panel.open = !panel.open;
+        if (panel.open) panel.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    const studioDrawerBtn = target.closest('[data-studio-drawer-tab]');
+    if (studioDrawerBtn && !studioDrawerBtn.hasAttribute('data-source-addon-tab')) {
+      const name = studioDrawerBtn.dataset.studioDrawerTab || 'documents';
+      openSourceAddonPanel(name, {toggle: true});
+      document.querySelector(`[data-source-addon-panel="${name}"]`)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+      return;
+    }
+
+    const previewBtn = target.closest('[data-preview-research-plan]');
+    if (previewBtn) {
+      if (freeResearchPending) return;
+      const qInput = freeResearchForm?.querySelector('[name="question"]');
+      const q = (qInput?.value || '').trim();
+      if (!q) {
+        qInput?.focus();
+        window.VietLexUI?.toast?.('Vui lòng nhập vấn đề cần nghiên cứu trước.', {type: 'error'});
+        return;
+      }
+      previewBtn.disabled = true;
+      const orig = previewBtn.textContent;
+      previewBtn.textContent = 'Đang lập kế hoạch…';
+      try {
+        const form = new FormData();
+        form.set('csrf_token', csrf);
+        form.set('question', q);
+        const resp = await fetch(`/workspaces/${encodeURIComponent(workspaceId)}/research/preview-plan`, {
+          method: 'POST', body: form, credentials: 'same-origin'
+        });
+        const payload = await parseJsonPayload(resp);
+        if (!resp.ok || !Array.isArray(payload.queries)) throw new Error(payload.detail || 'plan_failed');
+        renderEditablePlan(payload.question || q, payload.queries);
+      } catch {
+        window.VietLexUI?.toast?.('Chưa tạo được kế hoạch truy vấn; bạn có thể bấm Tra cứu nhanh ngay.', {type: 'error'});
+      } finally {
+        previewBtn.disabled = false;
+        previewBtn.textContent = orig;
+      }
+      return;
+    }
+
+    if (target.closest('[data-quick-free-research]')) {
+      const customField = freeResearchForm?.querySelector('input[name="custom_queries"]');
+      if (customField) customField.value = '';
+      return;
+    }
+
+    const addonTab = target.closest('[data-source-addon-tab]');
+    if (addonTab) {
+      openSourceAddonPanel(addonTab.dataset.sourceAddonTab || '', {toggle: true});
+      return;
+    }
+
+    const quickPill = target.closest('[data-quick-tool]');
+    if (quickPill) {
+      const toolVal = quickPill.dataset.quickTool || 'selected';
+      const picker = document.querySelector('[data-tool-picker]');
+      if (picker) {
+        picker.value = toolVal;
+        picker.dispatchEvent(new Event('change'));
+      }
+      document.querySelectorAll('[data-quick-tool]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.quickTool === toolVal);
+      });
+      return;
+    }
+
+    const autoPinBtn = target.closest('[data-action="pin-stored-source-auto"]');
+    if (autoPinBtn) {
+      const evidenceId = await pinStoredSourceAuto(autoPinBtn);
+      if (evidenceId) {
+        await refreshEvidenceBoard([evidenceId]);
+        window.VietLexUI?.toast?.('Đã thêm nguồn vào bảng căn cứ.');
+      }
+      return;
+    }
+
+    if (target.closest('[data-action="pin-all-discovered-sources"]')) {
+      const buttons = [...document.querySelectorAll('#free-web-research-result [data-action="pin-stored-source-auto"]:not(:disabled)')];
+      const pinnedIds = [];
+      for (const btn of buttons) {
+        const eid = await pinStoredSourceAuto(btn);
+        if (eid) pinnedIds.push(eid);
+      }
+      if (pinnedIds.length) {
+        await refreshEvidenceBoard(pinnedIds);
+        window.VietLexUI?.toast?.(`Đã ghim ${pinnedIds.length} nguồn vào bảng căn cứ.`);
+      }
+      return;
+    }
+
+    if (target.closest('[data-action="synthesize-from-discovered"]')) {
+      const checkedCount = document.querySelectorAll('#sources [name="selected_evidence"]:checked').length;
+      if (checkedCount === 0) {
+        const buttons = [...document.querySelectorAll('#free-web-research-result [data-action="pin-stored-source-auto"]:not(:disabled)')];
+        const pinnedIds = [];
+        for (const btn of buttons) {
+          const eid = await pinStoredSourceAuto(btn);
+          if (eid) pinnedIds.push(eid);
+        }
+        if (pinnedIds.length) await refreshEvidenceBoard(pinnedIds);
+      }
+      const qText = (freeResearchForm?.querySelector('[name="question"]')?.value || '').trim();
+      const reportForm = document.querySelector('form[data-analysis="report"]');
+      const reportQ = reportForm?.querySelector('textarea[name="question"]');
+      if (reportQ && !reportQ.value.trim() && qText) reportQ.value = qText;
+      const selectedQ = document.querySelector('form[data-analysis="selected"] textarea[name="question"]');
+      if (selectedQ && !selectedQ.value.trim() && qText) selectedQ.value = qText;
+      const picker = document.querySelector('[data-tool-picker]');
+      if (picker) {
+        picker.value = 'report';
+        picker.dispatchEvent(new Event('change'));
+        document.querySelectorAll('[data-quick-tool]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.quickTool === 'report');
+        });
+      }
+      const analysisEl = document.querySelector('#analysis');
+      analysisEl?.scrollIntoView({behavior: 'smooth', block: 'start'});
+      reportQ?.focus();
+      return;
+    }
+
+    const pinBtn = target.closest('[data-action="pin-corpus-result"]');
+    if (!pinBtn) return;
+    const docId = (pinBtn.getAttribute('data-document-id') || '').trim();
+    const sectionId = (pinBtn.getAttribute('data-section-id') || '').trim();
+    const wsId = (document.body.dataset.workspaceId || '').trim();
+    const token = (document.body.dataset.csrfToken || '').trim();
+    const statusEl = pinBtn.closest('.workspace-corpus-search')?.querySelector('[data-corpus-search-status]');
+    if (!docId || !wsId) return;
+    pinBtn.disabled = true;
+    const origLabel = pinBtn.textContent;
+    pinBtn.textContent = 'Đang thêm…';
+    try {
+      const form = new FormData();
+      form.set('csrf_token', token);
+      form.set('workspace_id', wsId);
+      form.set('section_id', sectionId);
+      const response = await fetch(`/documents/${encodeURIComponent(docId)}/pin`, {
+        method: 'POST',
+        body: form,
+        credentials: 'same-origin'
+      });
+      const payload = await parseJsonPayload(response);
+      if (!response.ok) throw new Error(payload.detail || `http_${response.status}`);
+      pinBtn.textContent = '✓ Đã thêm vào hồ sơ';
+      setInlineStatus(statusEl, 'Đã thêm văn bản vào bảng căn cứ.', 'ok');
+      await refreshEvidenceBoard(payload.evidence_id ? [payload.evidence_id] : []);
+      window.VietLexUI?.toast?.('Đã thêm văn bản vào hồ sơ.');
+    } catch (error) {
+      pinBtn.disabled = false;
+      pinBtn.textContent = origLabel;
+      const pinErrors = {
+        duplicate_or_workspace_limit: 'Văn bản này đã có trong hồ sơ hoặc hồ sơ đã đạt giới hạn 100 mục.',
+        invalid_csrf: 'Phiên làm việc đã hết hạn; vui lòng tải lại trang.'
+      };
+      const msg = pinErrors[error.message] || 'Không thể thêm văn bản vào hồ sơ.';
+      setInlineStatus(statusEl, msg, 'error');
+      window.VietLexUI?.toast?.(msg, {type: 'error'});
+    }
+  });
+
   try { const theme = localStorage.getItem('vietlex-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch { /* Selection and forms still work without browser storage. */ }
   showScope();
 })();

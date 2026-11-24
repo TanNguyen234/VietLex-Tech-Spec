@@ -15,7 +15,8 @@ from app.api.workspace_routes import _evidence_snapshot, _owned_workspace, _sele
 from app.config import get_settings
 from app.database import log_interaction, update_interaction_request_status
 from app.rate_limit import limiter
-from app.research_database import save_workspace_analysis
+from app.research_database import pin_workspace_evidence, save_workspace_analysis
+from app.services.deep_research_synthesis import synthesize_deep_research_report
 from app.services.direct_llm import llm_route_scope, resolve_llm_route
 from app.services.provider_runtime import capture_provider_usage, current_provider_calls
 from app.services.research_report import generate_research_report
@@ -182,4 +183,168 @@ async def research_report(
         status_code=502
         if analysis["status"] in {"invalid_structured_response", "provider_error"}
         else 200,
+    )
+
+
+@router.post("/workspaces/{workspace_id}/research/synthesize")
+@limiter.limit(settings.CHAT_RATE_LIMIT)
+@capture_provider_usage
+async def deep_research_synthesize(
+    request: Request,
+    workspace_id: str,
+    question: str = Form(..., min_length=1, max_length=2_000),
+    analysis_id: str = Form("", max_length=100),
+    evidence_ids: str = Form("", max_length=2_000),
+    follow_up: str = Form("", max_length=2_000),
+    llm_provider: str = Form("auto"),
+    llm_model: str | None = Form(None),
+    _csrf: str = Depends(verify_csrf),
+    current_user=Depends(optional_user),
+):
+    from app.api.trusted_source_routes import (
+        _build_official_evidence,
+        _resolve_trusted_source,
+        _select_best_source_excerpt,
+    )
+
+    workspace, client_id, user_id = await _owned_workspace(
+        request, workspace_id, current_user
+    )
+    auto_pinned_ids: list[str] = []
+    clean_run_id = analysis_id.strip()
+    if clean_run_id:
+        _validate_id(clean_run_id, "analysis")
+        run_record = next(
+            (
+                item
+                for item in workspace.get("analyses", [])
+                if item.get("analysis_id") == clean_run_id
+                and item.get("kind") == "trusted_sources"
+            ),
+            None,
+        )
+        run_sources = (run_record or {}).get("result", {}).get("sources", [])
+        for src_index, _src in enumerate(run_sources[:5]):
+            try:
+                source = _resolve_trusted_source(
+                    workspace, workspace_id, clean_run_id, src_index, client_id, user_id
+                )
+            except HTTPException:
+                continue
+            quote = _select_best_source_excerpt(str(source.get("text") or ""), question)
+            if not quote:
+                continue
+            item = _build_official_evidence(source, clean_run_id, quote)
+            await pin_workspace_evidence(workspace_id, item, client_id, user_id=user_id)
+            auto_pinned_ids.append(item["evidence_id"])
+        if auto_pinned_ids:
+            workspace, client_id, user_id = await _owned_workspace(
+                request, workspace_id, current_user
+            )
+
+    if evidence_ids.strip():
+        evidence = _selected(workspace, evidence_ids)
+    elif auto_pinned_ids:
+        by_id = {str(item.get("evidence_id")): item for item in workspace.get("evidence") or []}
+        evidence = [by_id[eid] for eid in auto_pinned_ids if eid in by_id]
+        if len(evidence) < 8:
+            seen = {str(item.get("evidence_id")) for item in evidence}
+            for item in workspace.get("evidence") or []:
+                eid = str(item.get("evidence_id"))
+                if eid not in seen:
+                    evidence.append(item)
+                    seen.add(eid)
+                if len(evidence) >= 8:
+                    break
+    else:
+        evidence = list((workspace.get("evidence") or [])[-8:])
+
+    if not evidence:
+        raise HTTPException(status_code=422, detail="insufficient_evidence")
+
+    selected_route = resolve_llm_route(
+        llm_provider, llm_model, user=current_user, settings=settings
+    )
+    clean_followup = follow_up.strip() or None
+    try:
+        with llm_route_scope(selected_route):
+            synth = await synthesize_deep_research_report(
+                question, evidence, follow_up=clean_followup
+            )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="invalid_synthesis_request") from error
+
+    ordered_ids = [
+        str(src["evidence_id"])
+        for src in (synth.get("sources") or [])
+        if src.get("evidence_id")
+    ]
+    by_id = {str(item.get("evidence_id")): item for item in evidence}
+    ordered_evidence = [by_id[eid] for eid in ordered_ids if eid in by_id] or evidence
+    report_id = str(uuid.uuid4())
+    document_ids = _workspace_document_ids(ordered_evidence)
+    analysis = {
+        "analysis_id": report_id,
+        "kind": "research_report",
+        "deep_research_synthesis": True,
+        "question": question,
+        "follow_up": clean_followup,
+        "source_run_id": clean_run_id or None,
+        "status": synth["status"],
+        "markdown": synth["markdown"],
+        "selected_evidence_ids": [str(item["evidence_id"]) for item in ordered_evidence],
+        "evidence_ids": [str(item["evidence_id"]) for item in ordered_evidence],
+        "workspace_document_ids": document_ids,
+        "evidence_snapshot": _evidence_snapshot(ordered_evidence),
+        "cited_indices": synth.get("cited_indices") or [],
+        "provider": synth.get("provider"),
+        "model": synth.get("model"),
+        "provider_status": synth.get("provider_status"),
+        "legal_certification": False,
+        "provider_calls": current_provider_calls() or [],
+    }
+    await log_interaction(
+        trace_id=report_id,
+        user_query=f"Tổng hợp báo cáo nghiên cứu pháp lý ({len(ordered_evidence)} nguồn)",
+        bot_response=str(analysis["status"]),
+        contexts=[],
+        cached=False,
+        session_id=workspace_id,
+        client_id=client_id,
+        user_id=user_id,
+        request_status=f"deep_research_synthesis_{analysis['status']}",
+        observed_provider=analysis.get("provider"),
+        observed_model=analysis.get("model"),
+        context_count=len(ordered_evidence),
+        no_evidence=False,
+        request_metadata={"method": "POST", "path": request.url.path},
+    )
+    if not await save_workspace_analysis(
+        workspace_id,
+        analysis,
+        client_id,
+        user_id=user_id,
+        required_document_ids=document_ids,
+    ):
+        await update_interaction_request_status(report_id, "workspace_changed")
+        raise HTTPException(status_code=409, detail="workspace_changed")
+
+    return JSONResponse(
+        {
+            "analysis_id": report_id,
+            "status": analysis["status"],
+            "markdown": analysis["markdown"],
+            "preview_html": report_preview(analysis) if analysis["status"] == "ok" else "",
+            "sources": report_sources(analysis),
+            "cited_indices": analysis["cited_indices"],
+            "evidence_ids": analysis["evidence_ids"],
+            "follow_up": clean_followup,
+            "provider": analysis.get("provider"),
+            "model": analysis.get("model"),
+            "export_docx_url": f"/workspaces/{workspace_id}/reports/{report_id}/export?format=docx",
+            "export_md_url": f"/workspaces/{workspace_id}/reports/{report_id}/export?format=md",
+            "editor_url": f"/workspaces/{workspace_id}/reports/{report_id}",
+        },
+        status_code=502 if analysis["status"] == "provider_error" else 200,
+        headers={"Cache-Control": "no-store"},
     )
