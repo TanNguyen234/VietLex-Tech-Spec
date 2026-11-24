@@ -35,17 +35,39 @@ def admin_query(
     cache_hit=None,
     ragas_status=None,
     feedback=None,
+    triage_status=None,
     start_date=None,
     end_date=None,
     user_id=None,
     session_id=None,
 ):
-    query = {}
+    query: dict[str, Any] = {}
+    and_clauses: list[dict[str, Any]] = []
     if search_query:
-        query["$or"] = [
-            {field: {"$regex": re.escape(search_query[:100]), "$options": "i"}}
-            for field in ("user_query", "bot_response", "trace_id")
-        ]
+        and_clauses.append(
+            {
+                "$or": [
+                    {field: {"$regex": re.escape(search_query[:100]), "$options": "i"}}
+                    for field in ("user_query", "bot_response", "trace_id")
+                ]
+            }
+        )
+    if triage_status == "open":
+        and_clauses.append(
+            {
+                "$or": [
+                    {"feedback.triage.status": "open"},
+                    {"feedback.triage.status": {"$exists": False}},
+                    {"feedback.triage": {"$exists": False}},
+                ]
+            }
+        )
+    elif triage_status in {"investigating", "resolved"}:
+        query["feedback.triage.status"] = triage_status
+    if len(and_clauses) == 1:
+        query.update(and_clauses[0])
+    elif len(and_clauses) > 1:
+        query["$and"] = and_clauses
     for field, value in [
         ("metrics.request_status", request_status),
         ("metrics.observed_provider", provider),
@@ -181,6 +203,22 @@ def present_interaction(log: dict) -> dict:
     if not isinstance(external_calls, list):
         external_calls = []
     external_calls = [call for call in external_calls if isinstance(call, dict)]
+    raw_feedback = _mapping(log.get("feedback"))
+    cleaned_feedback = _clean_metadata(raw_feedback)
+    raw_triage = _mapping(raw_feedback.get("triage"))
+    cleaned_triage = cleaned_feedback.get("triage")
+    if isinstance(cleaned_triage, dict):
+        raw_assignee = raw_triage.get("assignee")
+        if isinstance(raw_assignee, str):
+            cleaned_triage["assignee"] = sanitize_error_message(raw_assignee, max_length=100)
+        raw_hist = raw_triage.get("history")
+        clean_hist = cleaned_triage.get("history")
+        if isinstance(raw_hist, list) and isinstance(clean_hist, list):
+            for raw_ev, clean_ev in zip(raw_hist, clean_hist):
+                if isinstance(raw_ev, dict) and isinstance(clean_ev, dict):
+                    ev_assignee = raw_ev.get("assignee")
+                    if isinstance(ev_assignee, str):
+                        clean_ev["assignee"] = sanitize_error_message(ev_assignee, max_length=100)
     result = {
         "trace_id": clean_text(log.get("trace_id", log.get("_id", "")), 100),
         "session_id": clean_text(log.get("session_id", ""), 100),
@@ -194,7 +232,7 @@ def present_interaction(log: dict) -> dict:
         "cached": bool(log.get("cached")),
         "metrics": metrics,
         "safety_status": _clean_metadata(_mapping(log.get("safety_status"))),
-        "feedback": _clean_metadata(_mapping(log.get("feedback"))),
+        "feedback": cleaned_feedback,
         "retrieval_trace": _clean_metadata(_mapping(log.get("retrieval_trace"))),
         "request_metadata": _clean_metadata(_mapping(log.get("request_metadata"))),
         "calls": _clean_metadata(calls),

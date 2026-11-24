@@ -9,7 +9,7 @@
   <article class="admin-card"><small>Tìm kiếm web chính thức (Tavily)</small><strong>{{ 'Đang bật' if tavily_enabled else 'Chưa cấu hình' }}</strong></article>
 </div></section>
 
-{% set provider_names = {'google_vertex_ai':'Google Vertex AI (Chính)','omnigate':'OmniGate Gateway','gemini':'Gemini API Trực tiếp','openrouter':'OpenRouter','nvidia':'NVIDIA NIM','groq':'Groq'} %}
+{% set provider_names = {'google_vertex_ai':'Google Vertex AI (Chính)','vertex_ai':'Google Vertex AI','omnigate':'OmniGate Gateway','gemini':'Gemini API Trực tiếp','openrouter':'OpenRouter','nvidia':'NVIDIA NIM','groq':'Groq','unobserved':'Không gọi LLM','none':'Không gọi LLM'} %}
 {% set runtime_states = {'HEALTHY':'Hoạt động tốt','DEGRADED':'Đang gặp lỗi','COOLDOWN':'Đang tạm nghỉ','ACTIVE_IN_DB':'Có lưu lượt gọi trong DB','NOT CONFIGURED':'Chưa cấu hình','UNKNOWN':'Đã cấu hình (chờ lượt gọi)'} %}
 <section class="admin-section"><div class="section-heading"><h2>Nhà cung cấp AI (Cấu hình &amp; Dữ liệu thực tế)</h2><span class="admin-chip">Số liệu tổng hợp từ MongoDB</span></div>
 <div class="table-wrap"><table class="admin-table"><thead><tr><th>Nhà cung cấp</th><th>Cấu hình</th><th>Trạng thái</th><th>Số yêu cầu trong DB</th><th>Độ trễ TB</th><th>Mô hình ghi nhận gần đây</th></tr></thead><tbody>
@@ -25,7 +25,7 @@
 {% endfor %}
 </tbody></table></div>
 {% if stats is defined and stats.get('providers') %}
-<details><summary>Chi tiết lượt gọi theo từng mô hình ({{ stats.providers|length }} nhóm)</summary><div class="table-wrap"><table class="admin-table"><thead><tr><th>Nhà cung cấp</th><th>Mô hình</th><th>Số yêu cầu</th><th>Độ trễ TB</th></tr></thead><tbody>{% for row in stats.providers %}<tr><td>{{ row._id.provider or 'Chưa rõ' }}</td><td>{{ row._id.model or 'Chưa rõ' }}</td><td>{{ row.requests }}</td><td>{{ '%.3f'|format(row.avg_seconds) ~ ' s' if row.avg_seconds is not none else 'N/A' }}</td></tr>{% endfor %}</tbody></table></div></details>
+<details><summary>Chi tiết lượt gọi theo từng mô hình ({{ stats.providers|length }} nhóm)</summary><div class="table-wrap"><table class="admin-table"><thead><tr><th>Nhà cung cấp</th><th>Mô hình</th><th>Số yêu cầu</th><th>Độ trễ TB</th></tr></thead><tbody>{% for row in stats.providers %}<tr><td>{{ provider_names.get(row._id.provider, row._id.provider or 'Chưa rõ') }}</td><td>{{ 'Không dùng LLM' if row._id.model in ['unobserved', 'none', None, ''] else row._id.model }}</td><td>{{ row.requests }}</td><td>{{ '%.3f'|format(row.avg_seconds) ~ ' s' if row.avg_seconds is not none else 'N/A' }}</td></tr>{% endfor %}</tbody></table></div></details>
 {% endif %}
 </section>
 
@@ -33,7 +33,7 @@
 <div class="admin-health-row"><span>Chế độ triển khai</span><strong>{{ 'Trực tuyến (Vercel Serverless)' if settings.SERVERLESS_ONLINE_ONLY else 'Máy chủ cục bộ / Container' }}</strong></div>
 <div class="admin-health-row"><span>Kiểm duyệt an toàn bắt buộc</span><strong>Luôn bật — cưỡng chế</strong></div>
 <div class="admin-health-row"><span>Thời hạn lưu dữ liệu</span><strong>{{ settings.DATA_RETENTION_DAYS }} ngày</strong></div>
-<div class="admin-health-row"><span>Giới hạn hỏi đáp</span><strong>{{ settings.CHAT_RATE_LIMIT }}</strong></div>
+<div class="admin-health-row"><span>Giới hạn hỏi đáp</span><strong>{{ settings.CHAT_RATE_LIMIT | replace('/minute', ' lượt/phút') | replace('/hour', ' lượt/giờ') }}</strong></div>
 <div class="admin-health-row"><span>Ngân sách đầu ra tối đa</span><strong>{{ settings.LLM_MAX_OUTPUT_TOKENS }} token</strong></div>
 <div class="admin-health-row"><span>Xuất dữ liệu Logfire</span><strong>{{ 'Có cấu hình' if settings.LOGFIRE_TOKEN else 'Chưa cấu hình' }}</strong></div>
 </section>

@@ -503,3 +503,45 @@ def test_development_with_mongo_allows_local_registration_without_smtp(
     assert "Tài khoản cục bộ đã được tạo và kích hoạt" in submit.text
     create_user.assert_awaited_once()
     mark_verified.assert_awaited_once_with("local-u1")
+
+
+def test_login_rejects_expired_user_and_caps_temp_session_max_age(client, monkeypatch) -> None:
+    from datetime import datetime, timedelta, timezone
+    import app.api.account_routes as routes
+
+    expired_user = {
+        "_id": "exp-1",
+        "email": "exp@vietlex.local",
+        "email_verified": True,
+        "status": "active",
+        "password_hash": "hash",
+        "expires_at": datetime.now(timezone.utc) - timedelta(minutes=5),
+    }
+    monkeypatch.setattr(routes, "get_user_by_email", AsyncMock(return_value=expired_user))
+    monkeypatch.setattr(routes, "verify_password", lambda *_a: True)
+    create_sess = AsyncMock()
+    monkeypatch.setattr(routes, "create_auth_session", create_sess)
+
+    denied = client.post(
+        "/login",
+        data={"email": "exp@vietlex.local", "password": "valid-password", "csrf_token": "valid"},
+        follow_redirects=False,
+    )
+    assert denied.status_code == 401
+    create_sess.assert_not_awaited()
+
+    one_day_exp = datetime.now(timezone.utc) + timedelta(hours=24)
+    active_temp = {**expired_user, "_id": "tmp-1", "expires_at": one_day_exp}
+    monkeypatch.setattr(routes, "get_user_by_email", AsyncMock(return_value=active_temp))
+    monkeypatch.setattr(routes, "mark_last_login", AsyncMock())
+    monkeypatch.setattr(routes, "claim_anonymous_history", AsyncMock())
+    monkeypatch.setattr(routes, "new_token", lambda: "temp-tok")
+
+    ok = client.post(
+        "/login",
+        data={"email": "exp@vietlex.local", "password": "valid-password", "csrf_token": "valid"},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
+    assert create_sess.await_args.kwargs["expires_at"] == one_day_exp
+    assert "Max-Age=604800" not in ok.headers["set-cookie"]

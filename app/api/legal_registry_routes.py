@@ -177,13 +177,46 @@ async def registry_admin(
                 ]
             except (PyMongoError, RegistryUnavailable):
                 raise HTTPException(503, "legal_registry_unavailable") from None
+    display_rows = [dict(r) if isinstance(r, dict) else r for r in rows[:25]]
+    try:
+        import app.database as database_mod
+
+        if database_mod.db is not None and hasattr(database_mod.db, "users"):
+            actor_ids: set[str] = set()
+            for r in display_rows:
+                if not isinstance(r, dict):
+                    continue
+                for k in ("reviewer_id", "published_by"):
+                    val = str(r.get(k) or "").strip()
+                    if val and val != "management-cli":
+                        actor_ids.add(val)
+                w = r.get("withdrawal")
+                if isinstance(w, dict) and str(w.get("actor") or "").strip():
+                    actor_ids.add(str(w.get("actor")).strip())
+            if actor_ids:
+                udocs = await database_mod.db.users.find(
+                    {"_id": {"$in": sorted(actor_ids)}}, {"_id": 1, "email": 1}
+                ).to_list(length=len(actor_ids))
+                emails = {str(u["_id"]): str(u["email"]) for u in (udocs or []) if u.get("_id") and u.get("email")}
+                for r in display_rows:
+                    if not isinstance(r, dict):
+                        continue
+                    if str(r.get("reviewer_id") or "") in emails:
+                        r["reviewer_label"] = emails[str(r["reviewer_id"])]
+                    if str(r.get("published_by") or "") in emails:
+                        r["published_by_label"] = emails[str(r["published_by"])]
+                    w = r.get("withdrawal")
+                    if isinstance(w, dict) and str(w.get("actor") or "") in emails:
+                        r["withdrawal_actor_label"] = emails[str(w["actor"])]
+    except Exception:
+        pass
     return _admin_response(
         request,
         "admin_legal_registry.html",
         "registry",
         "Sổ theo dõi hiệu lực",
         {
-            "rows": rows[:25],
+            "rows": display_rows,
             "has_next": len(rows) > 25,
             "skip": skip,
             "pending": pending,

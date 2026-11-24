@@ -436,3 +436,37 @@ async def test_idempotent_user_role_does_not_revoke_sessions(monkeypatch) -> Non
 
     assert await accounts.set_user_role("user-1", "user") is True
     assert database.auth_sessions.deletes == []
+
+
+@pytest.mark.asyncio
+async def test_temporary_user_expiry_enforced_in_session_resolution(monkeypatch) -> None:
+    import app.account_database as accounts
+
+    database = _database()
+    now = datetime.now(timezone.utc)
+    user_active = await_doc = None
+    monkeypatch.setattr(accounts, "get_db", lambda: database)
+
+    user_active = await accounts.create_user(
+        "temp1d@vietlex.local",
+        "hash",
+        expires_at=now + timedelta(hours=24),
+    )
+    assert "expires_at" in user_active
+    assert accounts.is_user_expired(user_active) is False
+
+    token_raw = "temp-session-token"
+    await accounts.create_auth_session(
+        user_active["_id"],
+        token_raw,
+        expires_at=user_active["expires_at"],
+    )
+    assert database.auth_sessions.rows[0]["expires_at"] <= now + timedelta(hours=24, seconds=5)
+    resolved = await accounts.resolve_auth_session(token_raw)
+    assert resolved is not None and resolved["_id"] == user_active["_id"]
+
+    # Mark account expired
+    database.users.rows[0]["expires_at"] = now - timedelta(minutes=1)
+    assert accounts.is_user_expired(database.users.rows[0]) is True
+    assert await accounts.resolve_auth_session(token_raw) is None
+    assert await_doc is None

@@ -8,6 +8,7 @@ import csv
 import io
 from datetime import date
 from typing import Any, Dict, Literal
+from urllib.parse import parse_qs, urlencode
 import logfire
 
 from fastapi import APIRouter, Request, Depends, Form, BackgroundTasks, HTTPException, Query
@@ -2553,6 +2554,30 @@ async def admin_details_partial(
     )
 
 
+def _safe_users_redirect(next_query: str) -> str:
+    raw = str(next_query or "").lstrip("?").strip()
+    if not raw:
+        return "/admin/users"
+    parsed = parse_qs(raw, keep_blank_values=False)
+    allowed: dict[str, str] = {}
+    if parsed.get("search"):
+        allowed["search"] = parsed["search"][0][:100]
+    if parsed.get("account_status") and parsed["account_status"][0] in {"active", "disabled"}:
+        allowed["account_status"] = parsed["account_status"][0]
+    if parsed.get("role") and parsed["role"][0] in {"admin", "user"}:
+        allowed["role"] = parsed["role"][0]
+    return f"/admin/users?{urlencode(allowed)}" if allowed else "/admin/users"
+
+
+def _translate_user_admin_error(error: Exception) -> str:
+    raw = str(error)
+    if "management command" in raw:
+        return "Cần hạ tài khoản quản trị viên về người dùng thường trước khi vô hiệu hóa."
+    if "last active administrator" in raw:
+        return "Không thể hạ quyền quản trị viên đang hoạt động cuối cùng."
+    return raw
+
+
 @router.get("/admin/users", response_class=HTMLResponse)
 async def admin_users_partial(
     request: Request, search: str = Query("", max_length=100),
@@ -2563,9 +2588,14 @@ async def admin_users_partial(
 ):
     users = await list_users(search=search.strip(), status=account_status, role=role,
                              skip=skip, limit=limit)
+    active_params = {
+        k: v for k, v in (("search", search.strip()), ("account_status", account_status), ("role", role)) if v
+    }
+    filter_qs = f"?{urlencode(active_params)}" if active_params else ""
     return _admin_response(request, "admin_users_page.html", "users", "Tài khoản", {
         "users": users, "current_admin": _admin, "search": search,
         "account_status": account_status, "role": role, "skip": skip, "limit": limit,
+        "filter_qs": filter_qs,
         **admin_page_links(request, skip, limit, len(users)),
     })
 
@@ -2576,17 +2606,18 @@ async def admin_set_user_status(
     request: Request,
     user_id: str,
     account_status: str = Form(...),
+    next_query: str = Form(""),
     _csrf: str = Depends(verify_csrf),
     admin: dict = Depends(require_admin),
 ):
     if account_status == "disabled" and str(admin["_id"]) == user_id:
-        raise HTTPException(status_code=409, detail="Administrators cannot disable themselves.")
+        raise HTTPException(status_code=409, detail="Quản trị viên không thể tự vô hiệu hóa tài khoản của chính mình.")
     try:
         changed = await set_user_status(user_id[:100], account_status)
     except ValueError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from None
+        raise HTTPException(status_code=409, detail=_translate_user_admin_error(error)) from None
     if not changed:
-        raise HTTPException(status_code=404, detail="User not found.")
+        raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản.")
     await write_admin_audit(
         str(admin["_id"]),
         f"account_{account_status}",
@@ -2594,7 +2625,7 @@ async def admin_set_user_status(
         user_id,
         request_id=request.headers.get("x-request-id"),
     )
-    return RedirectResponse("/admin/users", status_code=303)
+    return RedirectResponse(_safe_users_redirect(next_query), status_code=303)
 
 
 @router.post("/admin/users/{user_id}/role")
@@ -2603,20 +2634,21 @@ async def admin_set_user_role(
     request: Request,
     user_id: str,
     account_role: str = Form(...),
+    next_query: str = Form(""),
     _csrf: str = Depends(verify_csrf),
     admin: dict = Depends(require_admin),
 ):
     if str(admin["_id"]) == user_id:
         raise HTTPException(
             status_code=409,
-            detail="Administrators cannot change their own role.",
+            detail="Quản trị viên không thể tự thay đổi vai trò của chính mình.",
         )
     try:
         changed = await set_user_role(user_id[:100], account_role)
     except ValueError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from None
+        raise HTTPException(status_code=409, detail=_translate_user_admin_error(error)) from None
     if not changed:
-        raise HTTPException(status_code=404, detail="User not found.")
+        raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản.")
     await write_admin_audit(
         str(admin["_id"]),
         f"role_{account_role}",
@@ -2624,7 +2656,7 @@ async def admin_set_user_role(
         user_id,
         request_id=request.headers.get("x-request-id"),
     )
-    return RedirectResponse("/admin/users", status_code=303)
+    return RedirectResponse(_safe_users_redirect(next_query), status_code=303)
 
 
 @router.post("/admin/users/{user_id}/revoke-sessions")
@@ -2632,11 +2664,12 @@ async def admin_set_user_role(
 async def admin_revoke_user_sessions(
     request: Request,
     user_id: str,
+    next_query: str = Form(""),
     _csrf: str = Depends(verify_csrf),
     admin: dict = Depends(require_admin),
 ):
     if await get_user_by_id(user_id[:100]) is None:
-        raise HTTPException(status_code=404, detail="User not found.")
+        raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản.")
     await revoke_all_auth_sessions(user_id[:100])
     await write_admin_audit(
         str(admin["_id"]),
@@ -2645,7 +2678,7 @@ async def admin_revoke_user_sessions(
         user_id,
         request_id=request.headers.get("x-request-id"),
     )
-    return RedirectResponse("/admin/users", status_code=303)
+    return RedirectResponse(_safe_users_redirect(next_query), status_code=303)
 
 
 _AUDIT_ACTION_LABELS = {
@@ -2656,6 +2689,7 @@ _AUDIT_ACTION_LABELS = {
     "account_active": "Kích hoạt tài khoản",
     "account_provisioned": "Tạo tài khoản hệ thống",
     "request_export": "Xuất CSV lịch sử hỏi đáp",
+    "feedback_triaged": "Cập nhật xử lý phản hồi",
 }
 
 
@@ -2700,10 +2734,13 @@ def _format_admin_audit_rows(audit_logs: list[dict]) -> list[dict]:
         if target_type == "user":
             target_label = f"Tài khoản: {target_email or _short_id(target_id)}"
         elif target_type == "evaluation_logs":
-            rows_cnt = meta.get("rows")
-            target_label = (
-                f"Lịch sử hỏi đáp ({rows_cnt} dòng)" if rows_cnt is not None else "Lịch sử hỏi đáp"
-            )
+            if target_id == "bounded-export":
+                rows_cnt = meta.get("rows")
+                target_label = (
+                    f"Lịch sử hỏi đáp ({rows_cnt} dòng)" if rows_cnt is not None else "Lịch sử hỏi đáp"
+                )
+            else:
+                target_label = f"Lượt hỏi đáp: {_short_id(target_id)}"
         elif target_type and target_id:
             target_label = f"{target_type}: {target_id}"
         else:
@@ -2721,16 +2758,23 @@ def _format_admin_audit_rows(audit_logs: list[dict]) -> list[dict]:
 async def admin_audit_partial(
     request: Request, limit: int = Query(50, ge=1, le=100),
     skip: int = Query(0, ge=0, le=100000),
+    action: str = Query("", max_length=64),
     _admin: dict = Depends(require_admin),
 ):
+    clean_action = action.strip()
     try:
-        audit_logs = await get_admin_audit_logs(limit=limit, skip=skip, strict=True)
+        audit_logs = (
+            await get_admin_audit_logs(limit=limit, skip=skip, strict=True, action=clean_action)
+            if clean_action
+            else await get_admin_audit_logs(limit=limit, skip=skip, strict=True)
+        )
     except AdminDataUnavailable:
         return _admin_response(request, "admin_error_page.html", "audit", "Nhật ký quản trị", {
             "message": "Không đọc được nhật ký quản trị. Vui lòng thử lại sau.",
         }, status_code=503)
     formatted_logs = _format_admin_audit_rows(audit_logs)
     return _admin_response(request, "admin_audit_page.html", "audit", "Nhật ký quản trị", {
-        "audit_logs": formatted_logs, "limit": limit, "skip": skip,
+        "audit_logs": formatted_logs, "limit": limit, "skip": skip, "selected_action": clean_action,
+        "action_choices": list(_AUDIT_ACTION_LABELS.items()),
         **admin_page_links(request, skip, limit, len(audit_logs)),
     })

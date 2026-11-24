@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 
 import logfire
@@ -20,6 +21,7 @@ from app.account_database import (
     effective_role,
     export_account,
     get_user_by_email,
+    is_user_expired,
     list_auth_sessions,
     mark_last_login,
     mark_user_verified,
@@ -208,6 +210,7 @@ async def login(
         not user
         or not user.get("email_verified")
         or user.get("status", "active") != "active"
+        or is_user_expired(user)
         or not verify_password(password, str(user.get("password_hash", "")))
     ):
         return _form_response(
@@ -218,7 +221,22 @@ async def login(
         )
     token = new_token()
     user_id = str(user["_id"])
-    await create_auth_session(user_id, token)
+    user_exp = user.get("expires_at")
+    session_expires_at: datetime | None = None
+    max_age = 60 * 60 * 24 * settings.AUTH_SESSION_DAYS
+    if isinstance(user_exp, datetime):
+        user_exp_utc = (
+            user_exp.replace(tzinfo=timezone.utc)
+            if user_exp.tzinfo is None
+            else user_exp.astimezone(timezone.utc)
+        )
+        remaining = max(1, int((user_exp_utc - datetime.now(timezone.utc)).total_seconds()))
+        session_expires_at = user_exp_utc
+        max_age = min(max_age, remaining)
+    if session_expires_at is not None:
+        await create_auth_session(user_id, token, expires_at=session_expires_at)
+    else:
+        await create_auth_session(user_id, token)
     await mark_last_login(user_id)
     await claim_anonymous_history(
         user_id, getattr(request.state, "client_id", "legacy")
@@ -230,7 +248,7 @@ async def login(
         httponly=True,
         secure=settings.APP_ENV == "production" or request.url.scheme == "https",
         samesite="lax",
-        max_age=60 * 60 * 24 * settings.AUTH_SESSION_DAYS,
+        max_age=max_age,
     )
     return response
 

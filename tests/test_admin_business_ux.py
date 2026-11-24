@@ -396,3 +396,260 @@ def test_get_admin_audit_logs_batches_email_lookup_and_degrades_gracefully(monke
     fallback = asyncio.run(database.get_admin_audit_logs(limit=10, skip=0, strict=True))
     assert len(fallback) == 2
     assert "administrator_email" not in fallback[0]
+
+
+def test_feedback_preserves_assignee_email_and_return_status_and_inventory_query(monkeypatch) -> None:
+    import asyncio
+    import app.api.product_quality_routes as quality_routes
+    import app.database as database
+    from app.api.dependencies import verify_csrf
+    from app.services.admin_observability import admin_query, present_interaction
+
+    raw = {
+        "_id": "fb-1",
+        "trace_id": "fb-1",
+        "user_query": "Liên hệ tôi@example.com để hỏi luật?",
+        "bot_response": "Trả lời test.",
+        "feedback": {
+            "rating": "down",
+            "triage": {
+                "status": "investigating",
+                "category": "wrong_citation",
+                "assignee": "qa.admin@vietlex.local",
+                "note": "Ghi chú admin@vietlex.local",
+                "version": 1,
+                "history": [
+                    {
+                        "status": "investigating",
+                        "assignee": "qa.admin@vietlex.local",
+                        "note": "Note admin@vietlex.local",
+                        "reviewed_at": "2026-11-24T14:45:33.672758+00:00",
+                    }
+                ],
+            },
+        },
+    }
+    presented = present_interaction(raw)
+    assert presented["feedback"]["triage"]["assignee"] == "qa.admin@vietlex.local"
+    assert "[EMAIL_ĐÃ_ẨN]" in presented["feedback"]["triage"]["note"]
+    assert presented["feedback"]["triage"]["history"][0]["assignee"] == "qa.admin@vietlex.local"
+
+    q_open = admin_query(feedback="down", triage_status="open", search_query="test")
+    assert "$and" in q_open
+
+    client = _admin_client(monkeypatch)
+    client.app.dependency_overrides[verify_csrf] = lambda: "valid"
+    monkeypatch.setattr(quality_routes, "get_admin_logs", AsyncMock(return_value=[raw]))
+    page = client.get("/admin/feedback?triage_status=investigating")
+    assert page.status_code == 200
+    assert 'name="return_status" value="investigating"' in page.text
+    assert "— Chọn loại vấn đề —" in page.text
+    assert "2026-11-24 14:45 UTC · Đang điều tra · qa.admin@vietlex.local" in page.text
+    _assert_csp_clean(page.text)
+
+    monkeypatch.setattr(quality_routes, "get_interaction", AsyncMock(return_value=raw))
+    monkeypatch.setattr(quality_routes, "save_feedback_triage", AsyncMock(return_value=True))
+    post_resp = client.post(
+        "/admin/feedback/fb-1",
+        data={
+            "csrf_token": "valid",
+            "category": "wrong_citation",
+            "status": "resolved",
+            "revision": "1",
+            "assignee": "qa.admin@vietlex.local",
+            "note": "Fixed",
+            "return_status": "investigating",
+        },
+        follow_redirects=False,
+    )
+    assert post_resp.status_code == 303
+    assert post_resp.headers["location"] == "/admin/feedback?triage_status=investigating"
+
+    # Inventory count strictly counts 'open' or unset triage status, matching ?triage_status=open
+    eval_queries = []
+
+    class _CountingColl:
+        def __init__(self, name):
+            self.name = name
+
+        async def count_documents(self, q):
+            if self.name == "evaluation_logs":
+                eval_queries.append(q)
+            return 1
+
+    monkeypatch.setattr(
+        database,
+        "get_db",
+        lambda: SimpleNamespace(
+            users=_CountingColl("users"),
+            auth_sessions=_CountingColl("auth_sessions"),
+            chat_sessions=_CountingColl("chat_sessions"),
+            research_workspaces=_CountingColl("research_workspaces"),
+            evaluation_logs=_CountingColl("evaluation_logs"),
+            legal_effect_registry=_CountingColl("legal_effect_registry"),
+        ),
+    )
+    inv = asyncio.run(database.get_admin_inventory())
+    assert inv["status"] == "available"
+    assert len(eval_queries) == 1
+    assert "$or" in eval_queries[0]
+    assert {"feedback.triage.status": "open"} in eval_queries[0]["$or"]
+
+
+def test_admin_users_hides_disable_on_active_admin_and_localizes_409_and_expiry(monkeypatch) -> None:
+    import app.api.routes as routes
+    from app.api.dependencies import verify_csrf
+    from datetime import datetime, timedelta, timezone
+
+    client = _admin_client(monkeypatch)
+    client.app.dependency_overrides[verify_csrf] = lambda: "valid"
+    exp = datetime(2026, 11, 25, 14, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(
+        routes,
+        "list_users",
+        AsyncMock(
+            return_value=[
+                {
+                    "_id": "admin-2",
+                    "email": "temp.admin@vietlex.local",
+                    "status": "active",
+                    "role": "admin",
+                    "email_verified": True,
+                    "created_at": exp - timedelta(hours=24),
+                    "last_login": None,
+                    "active_session_count": 1,
+                    "expires_at": exp,
+                },
+                {
+                    "_id": "user-2",
+                    "email": "qa.user@vietlex.local",
+                    "status": "active",
+                    "role": "user",
+                    "email_verified": True,
+                    "created_at": exp - timedelta(hours=24),
+                    "last_login": exp - timedelta(hours=2),
+                    "active_session_count": 0,
+                },
+            ]
+        ),
+    )
+
+    resp = client.get("/admin/users?search=vietlex.local")
+    assert resp.status_code == 200
+    html = resp.text
+    assert '/admin/users/admin-2/status' not in html
+    assert "Hạ quyền trước khi khóa" in html
+    assert '/admin/users/user-2/status' in html
+    assert "Hạn: 25/11/2026 14:00 UTC" in html
+    assert "Quản trị viên" in html and "Người dùng" in html
+    assert "Chưa đăng nhập" in html
+    assert "thu hồi toàn bộ phiên đăng nhập" in html
+    assert 'name="next_query" value="?search=vietlex.local"' in html
+    _assert_csp_clean(html)
+
+    monkeypatch.setattr(
+        routes,
+        "set_user_status",
+        AsyncMock(side_effect=ValueError("administrator accounts must be demoted with the management command before disabling")),
+    )
+    monkeypatch.setattr(routes, "write_admin_audit", AsyncMock())
+    blocked = client.post(
+        "/admin/users/admin-2/status",
+        data={"csrf_token": "valid", "account_status": "disabled"},
+    )
+    assert blocked.status_code == 409
+    assert "Cần hạ tài khoản quản trị viên về người dùng thường trước khi vô hiệu hóa." in blocked.json()["detail"]
+
+    monkeypatch.setattr(routes, "set_user_status", AsyncMock(return_value=True))
+    kept_filter = client.post(
+        "/admin/users/user-2/status",
+        data={"csrf_token": "valid", "account_status": "disabled", "next_query": "?search=qa.user"},
+        follow_redirects=False,
+    )
+    assert kept_filter.status_code == 303
+    assert kept_filter.headers["location"] == "/admin/users?search=qa.user"
+
+
+def test_admin_details_evaluations_and_audit_fixes(monkeypatch) -> None:
+    import app.api.evaluation_lab_routes as eval_routes
+    import app.api.routes as routes
+
+    client = _admin_client(monkeypatch)
+    monkeypatch.setattr(
+        routes,
+        "get_interaction",
+        AsyncMock(
+            return_value={
+                "trace_id": "trace-none-ms",
+                "user_query": "Câu hỏi test?",
+                "bot_response": "Trả lời",
+                "contexts": [],
+                "metrics": {
+                    "llm_calls": [{"provider": "gemini", "model": "gemini-2.5-flash", "latency_ms": None}],
+                    "external_calls": [{"provider": "tavily", "model": "search", "latency_ms": None}],
+                    "request_status": "ok",
+                },
+            }
+        ),
+    )
+    detail_resp = client.get("/admin/details/trace-none-ms")
+    assert detail_resp.status_code == 200
+    assert "None ms" not in detail_resp.text
+    _assert_csp_clean(detail_resp.text)
+
+    # /admin/evaluations keeps archive <details open> when ?case= or ?run= present and links trace_id
+    eval_client = TestClient(FastAPI())
+    eval_client.app.include_router(eval_routes.router)
+    eval_client.app.dependency_overrides[require_admin] = lambda: {"_id": "a1", "role": "admin"}
+    monkeypatch.setattr(
+        eval_routes,
+        "_load_recent_live_logs",
+        AsyncMock(
+            return_value=[
+                {
+                    "trace_id": "trace-live-99",
+                    "timestamp_text": "24/11/2026 15:00 UTC",
+                    "user_query": "Hỏi đáp?",
+                    "observed_provider": "vertex_ai",
+                    "observed_model": "gemini-3.5-flash",
+                    "context_count": 3,
+                    "faithfulness": None,
+                    "answer_relevance": None,
+                    "ragas_status": "disabled",
+                }
+            ]
+        ),
+    )
+    monkeypatch.setattr(eval_routes, "_available_runs", lambda: ["answer-golden50-v4-remediated-20261118"])
+    monkeypatch.setattr(
+        eval_routes,
+        "load_evaluation_lab",
+        lambda *_a, **_kw: {
+            "status": "available",
+            "run_kind": "answer",
+            "displayed_count": 1,
+            "record_count": 1,
+            "truncated": False,
+            "status_counts": {"ok": 1},
+            "quality_gate": {"passed": True},
+            "provenance": {"run_id": "r1"},
+            "boundary": "b",
+            "deterministic_metrics": {},
+            "ragas_metrics": {},
+            "cases": [{"case_id": "case_001", "status": "ok", "question": "Q1"}],
+            "case": None,
+        },
+    )
+    eval_page = eval_client.get("/admin/evaluations?case=case_001")
+    assert eval_page.status_code == 200
+    assert '<details class="admin-section" open>' in eval_page.text
+    assert 'href="/admin/details/trace-live-99"' in eval_page.text
+    _assert_csp_clean(eval_page.text)
+
+    # /admin/audit forwards action filter when specified
+    audit_mock = AsyncMock(return_value=[])
+    monkeypatch.setattr(routes, "get_admin_audit_logs", audit_mock)
+    audit_resp = client.get("/admin/audit?action=feedback_triaged")
+    assert audit_resp.status_code == 200
+    assert audit_mock.await_args.kwargs["action"] == "feedback_triaged"
+    _assert_csp_clean(audit_resp.text)

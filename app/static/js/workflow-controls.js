@@ -1,11 +1,12 @@
 (() => {
-  const rows = [...document.querySelectorAll('.evidence-board .evidence-row')];
+  const getRows = () => [...document.querySelectorAll('.evidence-board .evidence-row')];
   const search = document.querySelector('[data-evidence-search]');
   const filter = document.querySelector('[data-evidence-filter]');
-  const checked = () => rows.filter(row => row.querySelector('[name="selected_evidence"]')?.checked);
+  const checked = () => getRows().filter(row => row.querySelector('[name="selected_evidence"]')?.checked);
   const storageKey = 'vietlex-selection-' + (document.body.dataset.workspaceId || '');
   const normalize = value => value.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   function update() {
+    const rows = getRows();
     const needle = normalize(search?.value || ''), status = filter?.value || 'all';
     rows.forEach(row => {
       row.hidden = !normalize(row.querySelector('.evidence-content')?.textContent || '').includes(needle) || (status !== 'all' && row.dataset.reviewStatus !== status);
@@ -34,11 +35,11 @@
     if (rawSaved !== null) {
       hasSavedSelection = true;
       const saved = JSON.parse(rawSaved);
-      if (Array.isArray(saved)) rows.forEach(row => { const input = row.querySelector('[name="selected_evidence"]'); if (input && saved.includes(input.value)) input.checked = true; });
+      if (Array.isArray(saved)) getRows().forEach(row => { const input = row.querySelector('[name="selected_evidence"]'); if (input && saved.includes(input.value)) input.checked = true; });
     }
   } catch { /* Private browsing may block storage. */ }
-  if (!hasSavedSelection && rows.length) {
-    rows.slice(0, 10).forEach(row => {
+  if (!hasSavedSelection && getRows().length) {
+    getRows().slice(0, 10).forEach(row => {
       const input = row.querySelector('[name="selected_evidence"]');
       if (input) input.checked = true;
     });
@@ -46,16 +47,16 @@
   search?.addEventListener('input', update); filter?.addEventListener('change', update);
   document.addEventListener('change', update);
   document.querySelector('[data-select-all-evidence]')?.addEventListener('click', () => {
-    rows.forEach((row, index) => {
+    getRows().forEach((row, index) => {
       row.querySelectorAll('[name="selected_evidence"]').forEach(input => { input.checked = index < 10; });
     });
     document.dispatchEvent(new Event('change'));
   });
   document.querySelector('[data-clear-selection]')?.addEventListener('click', () => {
-    rows.forEach(row => row.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; }));
+    getRows().forEach(row => row.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; }));
     document.dispatchEvent(new Event('change'));
   });
-  if (rows.length) document.dispatchEvent(new Event('change'));
+  if (getRows().length) document.dispatchEvent(new Event('change'));
   update();
   const toolPicker = document.querySelector('[data-tool-picker]');
   const toolPanels = [...document.querySelectorAll('[data-tool-panel]')];

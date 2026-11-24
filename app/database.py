@@ -413,6 +413,7 @@ async def get_admin_logs(
     model: Optional[str] = None,
     ragas_status: Optional[str] = None,
     feedback: Optional[str] = None,
+    triage_status: Optional[str] = None,
     start_date=None,
     end_date=None,
     user_id=None,
@@ -421,6 +422,7 @@ async def get_admin_logs(
     from app.services.admin_observability import admin_query
     query = admin_query(search_query=search_query, request_status=request_status, provider=provider,
                         model=model, cache_hit=cache_hit, ragas_status=ragas_status, feedback=feedback,
+                        triage_status=triage_status,
                         start_date=start_date, end_date=end_date, user_id=user_id, session_id=session_id)
         
     try:
@@ -436,12 +438,13 @@ async def get_admin_logs(
 
 
 async def get_admin_audit_logs(
-    limit: int = 50, *, skip: int = 0, strict: bool = False
+    limit: int = 50, *, skip: int = 0, strict: bool = False, action: Optional[str] = None
 ) -> List[Dict[str, Any]]:
     bounded_limit = min(max(1, limit), 100)
+    query: Dict[str, Any] = {"action": str(action)[:64]} if action else {}
     try:
         database = get_db()
-        cursor = database.admin_audit_logs.find({}).sort("timestamp", -1)
+        cursor = database.admin_audit_logs.find(query).sort("timestamp", -1)
         if skip:
             cursor = cursor.skip(min(max(0, skip), 100000))
         cursor = cursor.limit(bounded_limit)
@@ -647,7 +650,14 @@ async def get_admin_inventory() -> dict:
         if hasattr(database, 'evaluation_logs'):
             queries['open_negative_feedback'] = (
                 database.evaluation_logs,
-                {'feedback.rating': 'down', 'feedback.triage.status': {'$ne': 'resolved'}},
+                {
+                    'feedback.rating': 'down',
+                    '$or': [
+                        {'feedback.triage.status': 'open'},
+                        {'feedback.triage.status': {'$exists': False}},
+                        {'feedback.triage': {'$exists': False}},
+                    ],
+                },
             )
         if hasattr(database, 'legal_effect_registry'):
             queries['published_legal_events'] = (

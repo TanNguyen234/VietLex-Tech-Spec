@@ -701,8 +701,14 @@
       if (method === 'GET') url.search = new URLSearchParams(data).toString();
       const response = await fetch(url, {method, body: method === 'GET' ? undefined : data, credentials: 'same-origin'});
       if (!response.ok) {
-        const errMsg = response.status === 403 ? 'Phiên làm việc đã thay đổi. Tải lại trang rồi thử lại.' : response.status === 409 ? 'Dữ liệu đã thay đổi hoặc chạm giới hạn lưu trữ. Sao chép nội dung đang sửa, tải lại trang rồi thử lại.' : response.status === 429 ? 'Bạn thao tác quá nhanh. Vui lòng đợi một lát.' : 'Không thể hoàn tất. Vui lòng thử lại sau.';
-        message.textContent = errMsg;
+        const payload = typeof response.json === 'function' ? await response.json().catch(() => null) : null;
+        const serverDetail = typeof payload?.detail === 'string' && payload.detail.trim().length > 0 && payload.detail.trim().length <= 240 && !/^[a-z0-9_]+$/.test(payload.detail.trim())
+          ? payload.detail.trim()
+          : '';
+        const errMsg = serverDetail
+          || (response.status === 403 ? 'Phiên làm việc đã thay đổi. Tải lại trang rồi thử lại.' : response.status === 409 ? 'Dữ liệu đã thay đổi hoặc chạm giới hạn lưu trữ. Sao chép nội dung đang sửa, tải lại trang rồi thử lại.' : response.status === 429 ? 'Bạn thao tác quá nhanh. Vui lòng đợi một lát.' : 'Không thể hoàn tất. Vui lòng thử lại sau.');
+        const inTable = typeof form.closest === 'function' && Boolean(form.closest('.admin-table'));
+        message.textContent = inTable ? 'Không thể thao tác.' : errMsg;
         showToast(errMsg, { type: response.status === 403 || response.status === 429 ? 'warning' : 'error' });
         return;
       }

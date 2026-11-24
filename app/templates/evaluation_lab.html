@@ -32,7 +32,7 @@
         <tbody>{% for item in live_logs %}
           <tr data-eval-row="{{ item.trace_id }}">
             <td>{{ item.timestamp_text or 'Chưa rõ' }}</td>
-            <td><strong>{{ item.user_query|truncate(110) }}</strong>{% if admin_view and item.trace_id %}<small class="muted eval-trace-id">{{ item.trace_id }}</small>{% endif %}</td>
+            <td><strong>{{ item.user_query|truncate(110) }}</strong>{% if admin_view and item.trace_id %}<a class="muted eval-trace-id" href="/admin/details/{{ item.trace_id }}">{{ item.trace_id }}</a>{% endif %}</td>
             <td>{{ item.observed_provider }} · {{ item.observed_model }}{% if item.context_count is defined %}<small class="muted eval-trace-id">{{ item.context_count }} đoạn luật</small>{% endif %}</td>
             <td data-cell-faithfulness>{{ '%.4f'|format(item.faithfulness) if item.faithfulness is not none else 'Chưa chấm' }}</td>
             <td data-cell-relevance>{{ '%.4f'|format(item.answer_relevance) if item.answer_relevance is not none else 'Chưa chấm' }}</td>
@@ -45,7 +45,7 @@
     {% else %}<p class="muted">Chưa có nhật ký hỏi đáp thực tế nào được lưu hoặc hệ thống đang chạy ở chế độ ngoại tuyến.</p>{% endif %}
   </section>
   {% include 'metric_guide.html' %}
-  {% if admin_view %}<details class="admin-section"><summary>Kho kết quả kiểm chuẩn định kỳ đã lưu (nhấn để mở đối chiếu kỹ thuật)</summary>{% endif %}
+  {% if admin_view %}<details class="admin-section"{% if archive_open %} open{% endif %}><summary>Kho kết quả kiểm chuẩn định kỳ đã lưu (nhấn để mở đối chiếu kỹ thuật)</summary>{% endif %}
   {% if admin_view or (runs is defined and runs) %}<form class="run-selector" method="get"><label for="evaluation-run">Lần đánh giá đã lưu</label><select id="evaluation-run" name="run">{% for run in runs %}<option value="{{ run }}" {% if run == selected_run %}selected{% endif %}>{{ run }}</option>{% endfor %}</select><button class="button button-primary" type="submit">Xem đánh giá</button></form>{% endif %}
   {% if lab.status == 'available' %}
   {% if lab.record_count is defined %}
@@ -84,7 +84,7 @@
         <h4>Trạng thái / lỗi kỹ thuật</h4>{% for key, value in lab.case.technical_errors.items() %}<p>{{ key }}: {{ value }}</p>{% else %}<p>Không có lỗi kỹ thuật trong bản ghi.</p>{% endfor %}
         <details><summary>Chi tiết điểm từng câu hỏi và lý do không áp dụng</summary><pre>{{ lab.case.metrics|tojson(indent=2) }}</pre><pre>{{ lab.case.ragas_metrics|tojson(indent=2) }}</pre></details>
       </section><section><h4>Bằng chứng truy xuất · thứ tự cuối</h4>
-        {% for evidence in lab.case.evidence %}<article class="evidence-row"><strong>#{{ evidence.rank }} · {{ evidence.citation }}</strong>{% if evidence.document_id %}<a href="/documents/{{ evidence.document_id }}">Mở văn bản</a>{% endif %}<p>{{ evidence.text }}</p></article>{% else %}<p>Không có bằng chứng truy xuất.</p>{% endfor %}
+        {% for evidence in lab.case.evidence %}<article class="evidence-row"><strong>#{{ evidence.rank }} · {{ evidence.citation }}</strong>{% if evidence.document_id %} · <a href="/documents/{{ evidence.document_id }}">Mở văn bản</a>{% endif %}<p>{{ evidence.text }}</p></article>{% else %}<p>Không có bằng chứng truy xuất.</p>{% endfor %}
       </section></div>
       <details><summary>Chi tiết quá trình tìm kiếm nguồn văn bản</summary><pre>{{ lab.case.retrieval_metrics|tojson(indent=2) }}</pre></details>
       <p class="muted">Bản ghi câu trả lời không chứa nguyên văn dẫn chiếu chuẩn; không suy đoán nội dung chuẩn tham chiếu.</p>

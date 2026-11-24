@@ -48,9 +48,23 @@ async def init_account_db() -> None:
     )
 
 
-async def create_user(email: str, password_hash: str) -> dict[str, Any]:
+def is_user_expired(user: dict[str, Any] | None) -> bool:
+    if not isinstance(user, dict):
+        return False
+    expires_at = user.get("expires_at")
+    if not isinstance(expires_at, datetime):
+        return False
+    return _as_utc(expires_at) <= _now()
+
+
+async def create_user(
+    email: str,
+    password_hash: str,
+    *,
+    expires_at: datetime | None = None,
+) -> dict[str, Any]:
     now = _now()
-    document = {
+    document: dict[str, Any] = {
         "_id": str(uuid.uuid4()),
         "email": email,
         "password_hash": password_hash,
@@ -62,6 +76,8 @@ async def create_user(email: str, password_hash: str) -> dict[str, Any]:
         "status": DEFAULT_STATUS,
         "schema_version": SCHEMA_VERSION,
     }
+    if expires_at is not None:
+        document["expires_at"] = _as_utc(expires_at)
     await get_db().users.insert_one(document)
     return document
 
@@ -110,11 +126,21 @@ async def mark_last_login(user_id: str) -> None:
 
 
 async def create_auth_session(
-    user_id: str, token: str, *, user_agent: str | None = None
+    user_id: str,
+    token: str,
+    *,
+    user_agent: str | None = None,
+    expires_at: datetime | None = None,
 ) -> str:
     settings = get_settings()
     session_id = str(uuid.uuid4())
     now = _now()
+    default_expiry = now + timedelta(days=settings.AUTH_SESSION_DAYS)
+    session_expiry = (
+        min(default_expiry, _as_utc(expires_at))
+        if isinstance(expires_at, datetime)
+        else default_expiry
+    )
     await get_db().auth_sessions.insert_one(
         {
             "_id": session_id,
@@ -122,7 +148,7 @@ async def create_auth_session(
             "token_hash": token_sha256(token),
             "created_at": now,
             "last_used_at": now,
-            "expires_at": now + timedelta(days=settings.AUTH_SESSION_DAYS),
+            "expires_at": session_expiry,
             "user_agent": str(user_agent or "")[:200],
             "schema_version": SCHEMA_VERSION,
         }
@@ -140,7 +166,7 @@ async def resolve_auth_session(token: str | None) -> dict[str, Any] | None:
     if not session or _as_utc(session.get("expires_at", _now())) <= _now():
         return None
     user = await database.users.find_one({"_id": session["user_id"]})
-    if not user or effective_status(user) != DEFAULT_STATUS:
+    if not user or effective_status(user) != DEFAULT_STATUS or is_user_expired(user):
         return None
     await database.auth_sessions.update_one(
         {"token_hash": session["token_hash"]},

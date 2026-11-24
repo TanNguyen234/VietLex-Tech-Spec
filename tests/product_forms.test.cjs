@@ -71,3 +71,16 @@ test('successful redirects navigate to the server-selected page', async () => {
   const f = fixture({fetch:async () => ({ok:true,redirected:true,url:'http://localhost/login'})});
   await f.submit(); assert.deepEqual(f.navigated, ['http://localhost/login']);
 });
+
+test('data-product-form surfaces server JSON detail on 409 error', async () => {
+  const f = fixture({
+    fetch:async () => ({
+      ok:false,
+      status:409,
+      json:async () => ({detail:'Cần hạ tài khoản quản trị viên về người dùng thường trước khi vô hiệu hóa.'}),
+    }),
+  });
+  await f.submit();
+  assert.match(f.message.textContent, /Cần hạ tài khoản quản trị viên/);
+  assert.equal(f.buttons[0].disabled, false);
+});

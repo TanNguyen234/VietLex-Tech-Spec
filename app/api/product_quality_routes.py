@@ -82,7 +82,11 @@ async def feedback_queue(
     _admin=Depends(require_admin),
 ):
     try:
-        rows = await get_admin_logs(limit=25, skip=skip, feedback="down")
+        rows = (
+            await get_admin_logs(limit=25, skip=skip, feedback="down", triage_status=triage_status)
+            if triage_status
+            else await get_admin_logs(limit=25, skip=skip, feedback="down")
+        )
     except AdminDataUnavailable:
         raise HTTPException(503, "feedback_unavailable") from None
     presented = [present_interaction(row) for row in rows]
@@ -112,7 +116,9 @@ async def feedback_queue(
 async def feedback_triage(request: Request, trace_id: str, category: Category = Form(...),
                           status: Literal["open", "investigating", "resolved"] = Form(...),
                           revision: int = Form(..., ge=0), note: str = Form("", max_length=2_000),
-                          assignee: str = Form("", max_length=100), _csrf=Depends(verify_csrf), admin=Depends(require_admin)):
+                          assignee: str = Form("", max_length=100),
+                          return_status: Literal["", "open", "investigating", "resolved"] = Form(""),
+                          _csrf=Depends(verify_csrf), admin=Depends(require_admin)):
     record = await _interaction(trace_id)
     previous = (record.get("feedback") or {}).get("triage") or {}
     if previous.get("version", 0) != revision:
@@ -127,7 +133,23 @@ async def feedback_triage(request: Request, trace_id: str, category: Category = 
         raise HTTPException(503, "feedback_unavailable") from None
     if not changed:
         raise HTTPException(409, "feedback_changed_reload")
-    return RedirectResponse("/admin/feedback", status_code=303, headers={"Cache-Control": "no-store"})
+    import app.database as database_mod
+    if database_mod.db is not None:
+        try:
+            from app.account_database import write_admin_audit
+
+            await write_admin_audit(
+                str(admin.get("_id") or "legacy-admin"),
+                "feedback_triaged",
+                "evaluation_logs",
+                trace_id,
+                request_id=request.headers.get("x-request-id"),
+                metadata={"status": status, "category": category},
+            )
+        except Exception:
+            pass
+    redirect_to = f"/admin/feedback?triage_status={return_status}" if return_status else "/admin/feedback"
+    return RedirectResponse(redirect_to, status_code=303, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/admin/feedback/{trace_id}/regression-draft")

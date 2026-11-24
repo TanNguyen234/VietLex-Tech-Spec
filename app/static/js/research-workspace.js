@@ -50,6 +50,7 @@
       evidence_scope_too_large: 'Phạm vi quá lớn. Vui lòng chọn ít bằng chứng hơn.',
     workspace_changed: 'Hồ sơ đã thay đổi; kết quả chưa được lưu.',
     invalid_evidence_id: 'Mã bằng chứng không hợp lệ.',
+    invalid_legal_effect_event: 'Sự kiện hiệu lực chưa hợp lệ: cần chọn nguồn chính thức và trích đúng nguyên văn đoạn có chứa ngày hiệu lực cùng cả hai số hiệu văn bản (gốc và bị tác động).',
     evidence_linked: 'Đã liên kết căn cứ · cần kiểm chứng nội dung'
   };
   const sourceErrors = {
@@ -1581,6 +1582,15 @@
         nextOv.hidden = curOverview.hidden;
         curOverview.replaceWith(nextOv);
       }
+      ['select[name="event_evidence_id"]', 'select[name="document_a_id"]', 'select[name="document_b_id"]'].forEach(sel => {
+        const curSel = document.querySelector(sel);
+        const nextSel = latest.querySelector(sel);
+        if (curSel && nextSel) {
+          const prevVal = curSel.value;
+          curSel.replaceChildren(...[...nextSel.options].map(opt => opt.cloneNode(true)));
+          if (prevVal && [...curSel.options].some(o => o.value === prevVal)) curSel.value = prevVal;
+        }
+      });
       const evLink = document.querySelector('[data-studio-evidence-link]');
       if (evLink) evLink.textContent = `Bảng căn cứ & Công cụ (${rows.length}) →`;
       showScope();
