@@ -31,8 +31,8 @@ async def corpus_queue(request: Request, issue: Literal["missing_date", "missing
             request,
             "admin_error_page.html",
             "corpus",
-            "Chất lượng corpus",
-            {"message": "Không thể truy cập chỉ mục metadata corpus lúc này. Vui lòng thử lại sau."},
+            "Chất lượng kho văn bản",
+            {"message": "Không thể truy cập chỉ mục metadata kho văn bản lúc này. Vui lòng thử lại sau."},
             status_code=503,
         )
     health_summary = None
@@ -42,7 +42,7 @@ async def corpus_queue(request: Request, issue: Literal["missing_date", "missing
             health_summary = await asyncio.to_thread(summary_fn)
         except LegalBrowserBackendError:
             health_summary = None
-    return _admin_response(request, "admin_corpus_queue.html", "corpus", "Chất lượng corpus", {
+    return _admin_response(request, "admin_corpus_queue.html", "corpus", "Chất lượng kho văn bản", {
         "rows": rows, "issue": issue, "skip": skip, "has_next": len(rows) == 50,
         "health_summary": health_summary,
         "backend": "Supabase online" if settings.SERVERLESS_ONLINE_ONLY else "SQLite local"})
@@ -80,7 +80,7 @@ async def feedback_queue(request: Request, skip: int = Query(0, ge=0, le=100_000
         rows = await get_admin_logs(limit=25, skip=skip, feedback="down")
     except AdminDataUnavailable:
         raise HTTPException(503, "feedback_unavailable") from None
-    return _admin_response(request, "admin_feedback_queue.html", "feedback", "Xử lý feedback", {
+    return _admin_response(request, "admin_feedback_queue.html", "feedback", "Xử lý phản hồi", {
         "rows": [present_interaction(row) for row in rows], "skip": skip, "has_next": len(rows) == 25})
 
 

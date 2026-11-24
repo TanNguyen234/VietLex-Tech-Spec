@@ -2419,7 +2419,7 @@ async def admin_requests_page(
     _admin: dict = Depends(require_admin),
 ):
     logs = await _load_admin_logs(limit=limit, skip=skip, **filters)
-    return _admin_response(request, "admin_requests_page.html", "requests", "Nhật ký requests", {
+    return _admin_response(request, "admin_requests_page.html", "requests", "Nhật ký yêu cầu", {
         "logs": [_sanitize_admin_interaction(log) for log in logs],
         "filters": filters, "filter_action": "/admin/requests", "skip": skip, "limit": limit,
         **admin_page_links(request, skip, limit, len(logs)),
@@ -2430,7 +2430,7 @@ async def admin_requests_page(
 async def admin_usage_page(request: Request, filters: dict = Depends(admin_filters),
                            _admin: dict = Depends(require_admin)):
     stats = await get_admin_stats(filters=filters)
-    return _admin_response(request, "admin_usage_page.html", "usage", "Usage và chất lượng", {
+    return _admin_response(request, "admin_usage_page.html", "usage", "Lưu lượng và chất lượng", {
         "stats": stats, "filters": filters, "filter_action": "/admin/usage", "limit": 25,
         "export_url": "/admin/export.csv?" + str(request.url.query),
     }, status_code=503 if stats.get("status") == "unavailable" else 200)
@@ -2534,7 +2534,7 @@ async def admin_details_partial(
     if log:
         log = _sanitize_admin_interaction(log)
     return _admin_response(
-        request, "admin_details.html", "requests", "Chi tiết request",
+        request, "admin_details.html", "requests", "Chi tiết yêu cầu",
         {"log": log}, status_code=200 if log else 404,
     )
 

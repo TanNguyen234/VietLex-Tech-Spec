@@ -181,7 +181,7 @@ async def registry_admin(
         request,
         "admin_legal_registry.html",
         "registry",
-        "Registry hiệu lực",
+        "Sổ theo dõi hiệu lực",
         {
             "rows": rows[:25],
             "has_next": len(rows) > 25,
