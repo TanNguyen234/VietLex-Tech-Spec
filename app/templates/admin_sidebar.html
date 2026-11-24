@@ -2,9 +2,16 @@
 <aside class="admin-sidebar">
 <div class="admin-brand-row"><a class="admin-brand" href="/admin"><span class="admin-brand-mark">V<span>L</span></span><span>VietLex<small>QUẢN TRỊ HỆ THỐNG</small></span></a><button type="button" class="icon-button vl-sidebar-toggle vl-admin-sidebar-toggle" data-sidebar-toggle="admin" aria-label="Thu gọn thanh điều hướng" aria-expanded="true" title="Thu gọn thanh điều hướng">‹</button></div>
 <details class="admin-mobile-nav" open><summary>Điều hướng quản trị</summary>
-<nav aria-label="Điều hướng quản trị"><span class="admin-nav-label">KHÔNG GIAN QUẢN TRỊ</span>
-{% for key, path, label, glyph in [('overview','/admin','Tổng quan','◫'),('corpus','/admin/corpus','Kho văn bản','▤'),('registry','/admin/legal-registry','Sổ hiệu lực','▧'),('feedback','/admin/feedback','Phản hồi','◇'),('requests','/admin/requests','Lịch sử hỏi đáp','≡'),('usage','/admin/usage','Lưu lượng & Chất lượng','▥'),('users','/admin/users','Tài khoản','◎'),('providers','/admin/providers','Nhà cung cấp','◇'),('evaluations','/admin/evaluations','Đánh giá','✓'),('system','/admin/system','Hệ thống','⚙'),('audit','/admin/audit','Nhật ký quản trị','↺')] %}
+<nav aria-label="Điều hướng quản trị">
+{% for group_label, items in [
+  ('VẬN HÀNH & PHÁP LÝ', [('overview','/admin','Tổng quan','◫'),('feedback','/admin/feedback','Phản hồi cần xử lý','◇'),('registry','/admin/legal-registry','Sổ hiệu lực văn bản','▧')]),
+  ('GIÁM SÁT & KIỂM THỬ', [('requests','/admin/requests','Lịch sử hỏi đáp','≡'),('evaluations','/admin/evaluations','Kiểm thử chất lượng','✓')]),
+  ('TÀI KHOẢN & HỆ THỐNG', [('users','/admin/users','Tài khoản & Quyền','◎'),('system','/admin/system','Hệ thống & Nhà cung cấp AI','⚙'),('audit','/admin/audit','Nhật ký quản trị','↺')])
+] %}
+<span class="admin-nav-label">{{ group_label }}</span>
+{% for key, path, label, glyph in items %}
 <a href="{{ path }}"{% if active == key %} aria-current="page"{% endif %}><span class="admin-nav-icon" aria-hidden="true">{{ glyph }}</span><span>{{ label }}</span>{% if active == key %}<span class="admin-nav-dot" aria-hidden="true"></span>{% endif %}</a>
+{% endfor %}
 {% endfor %}</nav></details>
 <div class="admin-sidebar-bottom"><div class="admin-workspace-label"><span class="admin-workspace-monogram">VL</span><div>VietLex Legal RAG<small>Quản trị có phân quyền</small></div></div><a href="/">↗ Trở về ứng dụng</a><p>Kiểm chứng trước khi kết luận.</p></div>
 </aside>

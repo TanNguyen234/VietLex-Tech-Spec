@@ -99,8 +99,60 @@ def record_generation_result(result: Any, use_case: str) -> None:
     )
 
 
+_PROVIDER_DB_ALIASES: dict[str, tuple[str, ...]] = {
+    "google_vertex_ai": ("google_vertex_ai", "vertex", "vertex_ai"),
+    "openrouter": ("openrouter",),
+    "gemini": ("gemini",),
+    "nvidia": ("nvidia", "nvidia_nim"),
+    "groq": ("groq",),
+    "omnigate": ("omnigate", "litellm"),
+}
+
+
+def _aggregate_db_provider_metrics(
+    db_providers: list[dict[str, Any]] | None,
+) -> dict[str, dict[str, Any]]:
+    """Collapse per-(provider, model) DB stats rows into canonical provider buckets."""
+    buckets: dict[str, dict[str, Any]] = {}
+    if not db_providers:
+        return buckets
+    alias_lookup = {
+        alias: canonical
+        for canonical, aliases in _PROVIDER_DB_ALIASES.items()
+        for alias in aliases
+    }
+    for row in db_providers:
+        if not isinstance(row, dict):
+            continue
+        ident = row.get("_id") if isinstance(row.get("_id"), dict) else {}
+        raw_provider = str(ident.get("provider") or "").strip().lower()
+        canonical = alias_lookup.get(raw_provider)
+        if not canonical:
+            continue
+        reqs = int(row.get("requests") or 0)
+        if reqs <= 0:
+            continue
+        avg_s = row.get("avg_seconds")
+        entry = buckets.setdefault(canonical, {"requests": 0, "_weighted_s": 0.0, "_weighted_reqs": 0, "models": []})
+        entry["requests"] += reqs
+        if isinstance(avg_s, (int, float)):
+            entry["_weighted_s"] += float(avg_s) * reqs
+            entry["_weighted_reqs"] += reqs
+        model_name = str(ident.get("model") or "").strip()
+        if model_name and model_name not in entry["models"]:
+            entry["models"].append(model_name)
+    for entry in buckets.values():
+        w_reqs = entry.pop("_weighted_reqs")
+        w_sum = entry.pop("_weighted_s")
+        entry["avg_seconds"] = round(w_sum / w_reqs, 3) if w_reqs > 0 else None
+    return buckets
+
+
 def provider_status_snapshot(
-    settings: Any, cooldowns: dict[str, float] | None = None
+    settings: Any,
+    cooldowns: dict[str, float] | None = None,
+    *,
+    db_providers: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     from app.evaluation.provider_catalog import RUNTIME_PROVIDER_MODELS
 
@@ -110,10 +162,14 @@ def provider_status_snapshot(
         "gemini": bool(settings.GEMINI_API_KEY),
         "nvidia": bool(settings.NVIDIA_API_KEY),
         "groq": bool(settings.GROQ_API_KEY),
-        "omnigate": bool(settings.LITELLM_MASTER_KEY),
+        "omnigate": bool(
+            getattr(settings, "OMNIGATE_API_KEY", None)
+            or getattr(settings, "LITELLM_MASTER_KEY", None)
+        ),
     }
     now = time.time()
     cooldown_map = cooldowns or {}
+    db_metrics = _aggregate_db_provider_metrics(db_providers)
     with _lock:
         latest = {event.provider: event for event in _events}
     rows = []
@@ -125,20 +181,27 @@ def provider_status_snapshot(
             for model_id in models
         )
         in_cooldown = bool(cooldown_map.get(provider, 0) > now or all_models_cooling)
+        db_stat = db_metrics.get(provider) or {}
+        db_requests = int(db_stat.get("requests") or 0)
         if not is_configured:
             state = "NOT CONFIGURED"
         elif in_cooldown:
             state = "COOLDOWN"
-        elif event is None:
-            state = "UNKNOWN"
-        else:
+        elif event is not None:
             state = "HEALTHY" if event.success else "DEGRADED"
-        rows.append(
-            {
-                "provider": provider,
-                "configured": is_configured,
-                "state": state,
-                "recent": asdict(event) if event else None,
-            }
-        )
+        elif db_providers is not None and db_requests > 0:
+            state = "ACTIVE_IN_DB"
+        else:
+            state = "UNKNOWN"
+        row_data: dict[str, Any] = {
+            "provider": provider,
+            "configured": is_configured,
+            "state": state,
+            "recent": asdict(event) if event else None,
+        }
+        if db_providers is not None:
+            row_data["db_requests"] = db_requests
+            row_data["db_avg_seconds"] = db_stat.get("avg_seconds")
+            row_data["db_models"] = db_stat.get("models") or []
+        rows.append(row_data)
     return rows

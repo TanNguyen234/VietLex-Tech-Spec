@@ -598,6 +598,16 @@ async def get_admin_inventory() -> dict:
             'conversations': (database.chat_sessions, {}),
             'workspaces': (database.research_workspaces, {}),
         }
+        if hasattr(database, 'evaluation_logs'):
+            queries['open_negative_feedback'] = (
+                database.evaluation_logs,
+                {'feedback.rating': 'down', 'feedback.triage.status': {'$ne': 'resolved'}},
+            )
+        if hasattr(database, 'legal_effect_registry'):
+            queries['published_legal_events'] = (
+                database.legal_effect_registry,
+                {'state': 'published'},
+            )
         values = await asyncio.gather(*(collection.count_documents(query) for collection, query in queries.values()))
         return {'status': 'available', **dict(zip(queries, values))}
     except Exception as error:

@@ -32,12 +32,12 @@ def admin_pages(monkeypatch):
     return TestClient(app), readers
 
 
-@pytest.mark.parametrize("path, reader", [
-    ("/admin/requests", "get_admin_logs"), ("/admin/usage", "get_admin_stats"),
-    ("/admin/users", "list_users"), ("/admin/audit", "get_admin_audit_logs"),
-    ("/admin/providers", None), ("/admin/system", "build_readiness"),
+@pytest.mark.parametrize("path, expected_readers", [
+    ("/admin/requests", {"get_admin_logs"}),
+    ("/admin/users", {"list_users"}), ("/admin/audit", {"get_admin_audit_logs"}),
+    ("/admin/system", {"build_readiness", "get_admin_stats"}),
 ])
-def test_admin_pages_are_separate_and_read_only_their_data(admin_pages, path, reader):
+def test_admin_pages_are_separate_and_read_only_their_data(admin_pages, path, expected_readers):
     client, readers = admin_pages
     response = client.get(path)
     assert response.status_code == 200
@@ -45,7 +45,7 @@ def test_admin_pages_are_separate_and_read_only_their_data(admin_pages, path, re
     assert 'aria-label="Điều hướng quản trị"' in response.text
     assert f'href="{path}" aria-current="page"' in response.text
     for name, mock in readers.items():
-        if name == reader:
+        if name in expected_readers:
             mock.assert_awaited_once()
         else:
             mock.assert_not_awaited()

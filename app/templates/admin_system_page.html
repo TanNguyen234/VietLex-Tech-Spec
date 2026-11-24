@@ -1,6 +1,42 @@
 {% extends 'admin_base.html' %}{% block content %}
-<header class="admin-page-heading"><div><span class="admin-overline">VẬN HÀNH / HỆ THỐNG</span><h1>Hệ thống & giới hạn</h1><p>Trạng thái sẵn sàng, giới hạn vận hành và các yêu cầu bị chặn trước xử lý.</p></div><a class="button" href="/readyz">Xem trạng thái sẵn sàng ↗</a></header>
-<section class="admin-section"><div class="section-heading"><h2>Kiểm tra dịch vụ</h2><span class="admin-chip">{{ system_status.get('status','Chưa ghi nhận') }}</span></div><p class="muted">Hệ thống truy xuất: {{ system_status.runtime.retrieval_backend }}</p><div class="admin-provider-grid">{% for name,state in system_status.checks.items() %}<article class="admin-card"><small>{{ name }}</small><strong>{{ state }}</strong></article>{% endfor %}</div></section>
-<section class="admin-section"><h2>Khả năng của môi trường</h2><div class="admin-health-row"><span>Chế độ triển khai</span><strong>{{ 'Trực tuyến (Vercel / Serverless)' if settings.SERVERLESS_ONLINE_ONLY else 'Máy chủ cục bộ / Container' }}</strong></div><div class="admin-health-row"><span>Xuất dữ liệu Logfire</span><strong>{{ 'Có cấu hình — chưa xác minh kết nối' if settings.LOGFIRE_TOKEN else 'Chưa cấu hình' }}</strong></div><div class="admin-health-row"><span>Kiểm duyệt an toàn bắt buộc</span><strong>Luôn bật — cưỡng chế</strong></div><p class="admin-note">Môi trường trực tuyến tự kiểm tra qua mô hình Vertex chính, không tự thử lại hoặc dự phòng; máy chủ container dùng bộ kiểm duyệt chuyên sâu. Cả hai luôn kiểm tra đầu vào và câu trả lời; cấu hình cũ hoặc tùy chọn của trình duyệt không thể tắt. Lỗi kỹ thuật dừng xử lý, không được coi là phát hiện ảo giác.</p><div class="admin-health-row"><span>Thời hạn lưu dữ liệu</span><strong>{{ settings.DATA_RETENTION_DAYS }} ngày</strong></div><div class="admin-health-row"><span>Giới hạn hỏi đáp</span><strong>{{ settings.CHAT_RATE_LIMIT }}</strong></div></section>
-{% include 'admin_admission.html' %}
+<header class="admin-page-heading"><div><span class="admin-overline">VẬN HÀNH / HỆ THỐNG &amp; AI</span><h1>Hệ thống &amp; Nhà cung cấp AI</h1><p>Tình trạng kết nối thực tế giữa các thành phần hạ tầng, hoạt động nhà cung cấp AI từ cơ sở dữ liệu và giới hạn vận hành.</p></div><a class="button" href="/readyz">Kiểm tra sẵn sàng (JSON) ↗</a></header>
+
+{% set check_labels = {'mongodb':'Cơ sở dữ liệu (MongoDB)','online_retrieval':'Tìm kiếm vector (Qdrant)','supabase_documents':'Kho văn bản trực tuyến (Supabase)','body_search_index':'Chỉ mục toàn văn bản','content_store':'Kho nội dung cục bộ','legal_fts':'Chỉ mục tìm kiếm cục bộ'} %}
+{% set state_labels = {'ready':'Sẵn sàng','not_required':'Không cần dùng','unavailable':'Chưa sẵn sàng','not_probed':'Chưa kiểm tra'} %}
+<section class="admin-section"><div class="section-heading"><h2>Trạng thái kết nối dịch vụ</h2><span class="admin-status {{ 'is-success' if system_status.get('status') == 'ready' else 'is-warning' }}">{{ state_labels.get(system_status.get('status'), system_status.get('status','Chưa ghi nhận')) }}</span></div><p class="muted">Hệ thống truy xuất: {{ system_status.runtime.retrieval_backend }} · Nguồn văn bản: {{ 'Supabase trực tuyến' if settings.SERVERLESS_ONLINE_ONLY else 'Kho cục bộ / trực tuyến' }}</p>
+<div class="admin-grid">
+  {% for name,state in system_status.checks.items() %}<article class="admin-card"><small>{{ check_labels.get(name, name) }}</small><strong>{{ state_labels.get(state, state) }}</strong></article>{% endfor %}
+  <article class="admin-card"><small>Tìm kiếm web chính thức (Tavily)</small><strong>{{ 'Đang bật' if tavily_enabled else 'Chưa cấu hình' }}</strong></article>
+</div></section>
+
+{% set provider_names = {'google_vertex_ai':'Google Vertex AI (Chính)','omnigate':'OmniGate Gateway','gemini':'Gemini API Trực tiếp','openrouter':'OpenRouter','nvidia':'NVIDIA NIM','groq':'Groq'} %}
+{% set runtime_states = {'HEALTHY':'Hoạt động tốt','DEGRADED':'Đang gặp lỗi','COOLDOWN':'Đang tạm nghỉ','ACTIVE_IN_DB':'Có lưu lượt gọi trong DB','NOT CONFIGURED':'Chưa cấu hình','UNKNOWN':'Đã cấu hình (chờ lượt gọi)'} %}
+<section class="admin-section"><div class="section-heading"><h2>Nhà cung cấp AI (Cấu hình &amp; Dữ liệu thực tế)</h2><span class="admin-chip">Số liệu tổng hợp từ MongoDB</span></div>
+<div class="table-wrap"><table class="admin-table"><thead><tr><th>Nhà cung cấp</th><th>Cấu hình</th><th>Trạng thái</th><th>Số yêu cầu trong DB</th><th>Độ trễ TB</th><th>Mô hình ghi nhận gần đây</th></tr></thead><tbody>
+{% for p in provider_status %}
+<tr>
+  <td><strong>{{ provider_names.get(p.provider, p.provider) }}</strong></td>
+  <td>{{ 'Đã cấu hình' if p.configured else 'Chưa cấu hình' }}</td>
+  <td><span class="admin-status {{ 'is-success' if p.state in ['HEALTHY','ACTIVE_IN_DB'] else 'is-warning' if p.state in ['DEGRADED','COOLDOWN'] else '' }}">{{ runtime_states.get(p.state, p.state) }}</span></td>
+  <td>{{ p.get('db_requests', 0) }}</td>
+  <td>{{ ('%.2f'|format(p.db_avg_seconds) ~ ' s') if p.get('db_avg_seconds') is not none else '—' }}</td>
+  <td>{% if p.recent %}{{ p.recent.model }} ({{ p.recent.use_case }}){% elif p.get('db_models') %}{{ p.db_models|join(', ') }}{% else %}—{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% if stats is defined and stats.get('providers') %}
+<details><summary>Chi tiết lượt gọi theo từng mô hình ({{ stats.providers|length }} nhóm)</summary><div class="table-wrap"><table class="admin-table"><thead><tr><th>Nhà cung cấp</th><th>Mô hình</th><th>Số yêu cầu</th><th>Độ trễ TB</th></tr></thead><tbody>{% for row in stats.providers %}<tr><td>{{ row._id.provider or 'Chưa rõ' }}</td><td>{{ row._id.model or 'Chưa rõ' }}</td><td>{{ row.requests }}</td><td>{{ '%.3f'|format(row.avg_seconds) ~ ' s' if row.avg_seconds is not none else 'N/A' }}</td></tr>{% endfor %}</tbody></table></div></details>
+{% endif %}
+</section>
+
+<section class="admin-section"><h2>Cấu hình vận hành &amp; Hạn mức</h2>
+<div class="admin-health-row"><span>Chế độ triển khai</span><strong>{{ 'Trực tuyến (Vercel Serverless)' if settings.SERVERLESS_ONLINE_ONLY else 'Máy chủ cục bộ / Container' }}</strong></div>
+<div class="admin-health-row"><span>Kiểm duyệt an toàn bắt buộc</span><strong>Luôn bật — cưỡng chế</strong></div>
+<div class="admin-health-row"><span>Thời hạn lưu dữ liệu</span><strong>{{ settings.DATA_RETENTION_DAYS }} ngày</strong></div>
+<div class="admin-health-row"><span>Giới hạn hỏi đáp</span><strong>{{ settings.CHAT_RATE_LIMIT }}</strong></div>
+<div class="admin-health-row"><span>Ngân sách đầu ra tối đa</span><strong>{{ settings.LLM_MAX_OUTPUT_TOKENS }} token</strong></div>
+<div class="admin-health-row"><span>Xuất dữ liệu Logfire</span><strong>{{ 'Có cấu hình' if settings.LOGFIRE_TOKEN else 'Chưa cấu hình' }}</strong></div>
+</section>
+
+{% if not settings.SERVERLESS_ONLINE_ONLY %}{% include 'admin_admission.html' %}{% endif %}
 {% endblock %}

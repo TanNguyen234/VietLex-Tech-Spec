@@ -2438,20 +2438,34 @@ async def admin_usage_page(request: Request, filters: dict = Depends(admin_filte
 
 @router.get("/admin/providers", response_class=HTMLResponse)
 async def admin_providers_page(request: Request, _admin: dict = Depends(require_admin)):
-    return _admin_response(request, "admin_providers_page.html", "providers", "Nhà cung cấp AI", {
+    return _admin_response(request, "admin_providers_page.html", "system", "Nhà cung cấp AI", {
         "provider_status": provider_status_snapshot(settings, provider_cooldown_snapshot()),
     })
 
 
 @router.get("/admin/system", response_class=HTMLResponse)
 async def admin_system_page(request: Request, _admin: dict = Depends(require_admin)):
+    from app.services.tavily_search import is_tavily_search_enabled
+
     async def mongo_ping():
         from app.database import get_db
         return (await get_db().command("ping")).get("ok") == 1.0
 
-    system_status = await build_readiness(settings, mongo_ping)
-    return _admin_response(request, "admin_system_page.html", "system", "Hệ thống và giới hạn", {
-        "system_status": system_status, "demo_admission": demo_admission_snapshot(),
+    system_status, stats = await asyncio.gather(
+        build_readiness(settings, mongo_ping),
+        get_admin_stats(),
+    )
+    provider_status = provider_status_snapshot(
+        settings,
+        provider_cooldown_snapshot(),
+        db_providers=stats.get("providers", []) if isinstance(stats, dict) else [],
+    )
+    return _admin_response(request, "admin_system_page.html", "system", "Hệ thống và Nhà cung cấp AI", {
+        "system_status": system_status,
+        "demo_admission": demo_admission_snapshot(),
+        "provider_status": provider_status,
+        "stats": stats,
+        "tavily_enabled": is_tavily_search_enabled(settings),
     })
 
 

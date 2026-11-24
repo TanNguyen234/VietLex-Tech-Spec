@@ -677,6 +677,17 @@ class LegalBrowser:
         return [metadata[value] for value in ids if value in metadata]
 
     def corpus_health_summary(self) -> dict[str, Any]:
+        if isinstance(self._store, SupabaseLegalStore):
+            try:
+                total: int | None = self._store.count_documents()
+            except LegalBrowserBackendError:
+                total = None
+            return {
+                "total_documents": total,
+                "missing_date_count": None,
+                "missing_source_count": None,
+                "backend": "Supabase online",
+            }
         if not hasattr(self._store, "path"):
             return {
                 "total_documents": None,

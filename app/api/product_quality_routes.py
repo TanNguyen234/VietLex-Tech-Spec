@@ -75,13 +75,36 @@ async def _interaction(trace_id):
 
 @router.get("/admin/feedback")
 @limiter.limit(settings.SESSION_RATE_LIMIT)
-async def feedback_queue(request: Request, skip: int = Query(0, ge=0, le=100_000), _admin=Depends(require_admin)):
+async def feedback_queue(
+    request: Request,
+    triage_status: Literal["", "open", "investigating", "resolved"] = "",
+    skip: int = Query(0, ge=0, le=100_000),
+    _admin=Depends(require_admin),
+):
     try:
         rows = await get_admin_logs(limit=25, skip=skip, feedback="down")
     except AdminDataUnavailable:
         raise HTTPException(503, "feedback_unavailable") from None
-    return _admin_response(request, "admin_feedback_queue.html", "feedback", "Xử lý phản hồi", {
-        "rows": [present_interaction(row) for row in rows], "skip": skip, "has_next": len(rows) == 25})
+    presented = [present_interaction(row) for row in rows]
+    if triage_status:
+        presented = [
+            item
+            for item in presented
+            if str(((item.get("feedback") or {}).get("triage") or {}).get("status") or "open")
+            == triage_status
+        ]
+    return _admin_response(
+        request,
+        "admin_feedback_queue.html",
+        "feedback",
+        "Xử lý phản hồi",
+        {
+            "rows": presented,
+            "skip": skip,
+            "has_next": len(rows) == 25,
+            "triage_status": triage_status,
+        },
+    )
 
 
 @router.post("/admin/feedback/{trace_id}")

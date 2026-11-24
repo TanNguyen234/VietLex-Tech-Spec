@@ -4,11 +4,11 @@
   <div><span class="admin-overline">Kiểm tra kho văn bản pháp luật</span><h1>Chất lượng &amp; Sức khỏe Kho Luật</h1><p>Nguồn dữ liệu: {{ backend }} · tối đa 50 văn bản/trang. Theo dõi các văn bản pháp luật trong kho đang thiếu thông tin quan trọng.</p></div>
 </header>
 <section class="corpus-health-banner" aria-label="Mục đích trang kiểm tra kho luật">
-  <h2>Mục đích trang này</h2>
-  <p>Trang Chất lượng Kho Luật giúp quản trị viên rà soát thông tin đầu vào còn thiếu (thiếu ngày ban hành hoặc thiếu đường dẫn nguồn gốc từ Cổng văn bản Chính phủ/VBPL) để bổ sung trước khi cập nhật hệ thống tìm kiếm. Đây là trang chỉ xem trên kho {{ settings.DATASET_REPOSITORY }}.</p>
+  <h2>Mục đích trang này (đường dẫn chẩn đoán trực tiếp)</h2>
+  <p>Trang Chất lượng Kho Luật giúp rà soát văn bản thiếu ngày ban hành hoặc thiếu đường dẫn nguồn gốc từ Cổng văn bản Chính phủ/VBPL (chỉ xem trên kho {{ settings.DATASET_REPOSITORY }}, đã gỡ khỏi thanh điều hướng chính).</p>
 </section>
 <section class="admin-kpis" aria-label="Tổng quan sức khỏe kho luật">
-  <article class="admin-kpi"><span>Tổng văn bản trong kho tra cứu</span><strong>{{ '{:,}'.format(summary.total_documents) if summary.total_documents is number else '{:,} (mục tiêu)'.format(settings.EXPECTED_DOCUMENT_COUNT) }}</strong><small>Phiên bản dữ liệu {{ settings.DATASET_REVISION[:12] }}</small></article>
+  <article class="admin-kpi"><span>Tổng văn bản trong kho tra cứu</span><strong>{{ '{:,}'.format(summary.total_documents) if summary.total_documents is number else 'Chưa thống kê' }}</strong><small>Phiên bản dữ liệu {{ settings.DATASET_REVISION[:12] }}</small></article>
   <article class="admin-kpi"><span>Thiếu ngày ban hành</span><strong>{{ '{:,}'.format(summary.missing_date_count) if summary.missing_date_count is number else 'Chưa thống kê' }}</strong><small>Cần bổ sung mốc ngày trước khi đối chiếu hiệu lực</small></article>
   <article class="admin-kpi"><span>Thiếu đường dẫn nguồn gốc</span><strong>{{ '{:,}'.format(summary.missing_source_count) if summary.missing_source_count is number else 'Chưa thống kê' }}</strong><small>Cần liên kết nguồn chính thức để trích dẫn</small></article>
   <article class="admin-kpi"><span>Nguồn dữ liệu đang đọc</span><strong>{{ 'Kho trực tuyến' if summary.backend|default(backend) == 'supabase' else 'Kho dữ liệu nội bộ' if summary.backend|default(backend) == 'sqlite' else summary.backend|default(backend) }}</strong><small>{{ issue == 'missing_date' and 'Đang lọc: Thiếu ngày ban hành' or 'Đang lọc: Thiếu đường dẫn nguồn' }}</small></article>

@@ -45,6 +45,7 @@
     {% else %}<p class="muted">Chưa có nhật ký hỏi đáp thực tế nào được lưu hoặc hệ thống đang chạy ở chế độ ngoại tuyến.</p>{% endif %}
   </section>
   {% include 'metric_guide.html' %}
+  {% if admin_view %}<details class="admin-section"><summary>Kho kết quả kiểm chuẩn định kỳ đã lưu (nhấn để mở đối chiếu kỹ thuật)</summary>{% endif %}
   {% if admin_view or (runs is defined and runs) %}<form class="run-selector" method="get"><label for="evaluation-run">Lần đánh giá đã lưu</label><select id="evaluation-run" name="run">{% for run in runs %}<option value="{{ run }}" {% if run == selected_run %}selected{% endif %}>{{ run }}</option>{% endfor %}</select><button class="button button-primary" type="submit">Xem đánh giá</button></form>{% endif %}
   {% if lab.status == 'available' %}
   {% if lab.record_count is defined %}
@@ -91,5 +92,6 @@
     {% elif selected_case_id %}<p role="status">Không tìm thấy câu hỏi trong lần đánh giá này.</p>{% endif %}
   </section>
   {% else %}<div class="empty-state"><h2>Chất lượng và kiểm chứng chưa khả dụng</h2><p>Trạng thái dữ liệu: {{ lab.status }}. Không có số liệu nào được suy đoán.</p>{% if lab.error_kind %}<p>Mã lỗi: {{ lab.error_kind }}. {% if lab.error_kind == "artifact_size_limit" %}Một tệp vượt giới hạn đọc 32 MiB của bảng theo dõi.{% else %}Không đọc được tệp hoặc cấu trúc dữ liệu không hợp lệ.{% endif %}</p>{% endif %}</div>{% endif %}
+  {% if admin_view %}</details>{% endif %}
 
 </div>{% endblock %}
