@@ -23,3 +23,17 @@ requirements.txt
 Dockerfile
 **/__pycache__/
 **/*.pyc
+.venv
+.venv/
+.tmp-*
+.ruff_cache
+.agents
+.code-review-graph
+.codex
+artifacts
+benchmark_fixtures
+run_fairplay_qwen_vs_gemini.py
+run_zalo_mini_benchmark.py
+*.sqlite3
+service-account*.json
+service_account*.json
