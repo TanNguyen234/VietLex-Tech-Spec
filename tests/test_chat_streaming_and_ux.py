@@ -528,3 +528,54 @@ def test_history_replay_hides_claim_support_and_recovery_for_non_retrieval_statu
     assert "Tìm nguồn chính thức trong hồ sơ" not in resp.text
 
 
+def test_desktop_chat_panel_and_tablet_navigation_css_prevent_clipping_and_overlap() -> None:
+    css = (ROOT / "app/static/css/vietlex-redesign.css").read_text(encoding="utf-8")
+    compact = " ".join(css.split())
+
+    base_chat_panel = compact.split(".chat-panel{", 1)[1].split("}", 1)[0]
+    assert "grid-template-rows:" not in base_chat_panel
+    assert "display:flex;flex-direction:column" in base_chat_panel
+    assert "@media (min-width:761px)" in compact
+
+    desktop_block = compact.split("@media (min-width:761px){", 1)[1].split("} }", 1)[0]
+    assert "grid-template-rows:auto minmax(" not in desktop_block
+    assert "body:has(> main.workspace)>.topbar{flex:0 0 auto}" in desktop_block
+    assert "body:has(> main.workspace)>main.workspace{flex:1 1 0%;min-height:0;height:auto;max-height:none}" in desktop_block
+    assert "grid-template-rows:minmax(0,1fr)" in desktop_block
+    assert ".chat-panel{display:flex;flex-direction:column" in desktop_block
+    assert ".chat-panel>.chat-panel-toolbar,.chat-panel>.loading-row,.chat-panel>.composer{flex:0 0 auto}" in desktop_block
+    assert ".chat-history{flex:1 1 0%;overflow-y:auto;min-height:0" in desktop_block
+
+    assert "@media (max-width:1024px){" in compact
+    assert ".topbar .brand small,.product-nav .brand small{display:none}" in compact
+
+
+def test_project_wide_responsive_dropdown_sidebar_document_and_modal_css() -> None:
+    css = (ROOT / "app/static/css/vietlex-redesign.css").read_text(encoding="utf-8")
+    compact = " ".join(css.split())
+
+    assert ".product-nav details>.nav-dropdown{position:absolute;" in compact
+    assert ".product-nav details[open]>a{position:relative" not in compact
+    assert ".drawer{width:min(520px,100%);grid-template-rows:auto minmax(0,1fr)}" in compact
+    assert ".drawer-content{min-height:0;" in compact
+    assert ".legal-page:not(.legal-search-page) form{display:grid;" in compact
+    assert ".legal-page:not(.legal-search-page) form label{display:grid;" in compact
+    assert ".admin-topbar{height:84px}" not in compact
+    assert ".admin-topbar{flex:0 0 auto;height:auto;min-height:76px;" in compact
+    assert ".document-sidecar{grid-column:2;grid-row:1;position:static}" in compact
+    assert ".document-sidecar{grid-column:auto;grid-row:auto;order:2}" in compact
+    assert ".document-main{grid-column:auto;grid-row:auto;order:3;" in compact
+
+    modal_block = compact.split(".vl-reader-modal{", 1)[1].split("}", 1)[0]
+    assert "display:flex; flex-direction:column;" in modal_block or "display:flex;flex-direction:column;" in modal_block
+    assert "grid-template-rows:" not in modal_block
+
+    collapse_section = compact.split("/* Resizable & Collapsible Sidebars */", 1)[1].split("/* Live Evaluation Lab & Runner */", 1)[0]
+    assert "@media (min-width:761px){" in collapse_section
+    desktop_collapse = collapse_section.split("@media (min-width:761px){", 1)[1]
+    assert ".workspace.is-sidebar-collapsed>.chat-panel>.chat-panel-toolbar{display:flex}" in desktop_collapse
+    assert ".workspace.is-sidebar-collapsed>.session-panel,.workspace.is-sidebar-collapsed>.vl-sidebar-resizer{display:none}" in desktop_collapse
+    assert ".admin-app.is-sidebar-collapsed .admin-sidebar,.admin-app.is-sidebar-collapsed .vl-admin-resizer{display:none}" in desktop_collapse
+
+
+

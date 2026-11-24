@@ -20,3 +20,10 @@ def test_every_full_page_loads_shared_redesign_after_existing_styles():
             continue
         assert '/static/css/vietlex-redesign.css' in html, path.name
         assert html.index('/static/css/vietlex-redesign.css') > html.index('/static/css/vietlex-enhancements.css'), path.name
+
+
+def test_product_nav_wraps_dropdown_links_for_floating_popover():
+    nav = Path('app/templates/product_nav.html').read_text(encoding='utf-8')
+    assert '<details><summary>Tìm hiểu thêm</summary><div class="nav-dropdown">' in nav
+    assert 'style=' not in nav and 'onclick=' not in nav
+
