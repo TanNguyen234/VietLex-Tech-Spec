@@ -2648,6 +2648,75 @@ async def admin_revoke_user_sessions(
     return RedirectResponse("/admin/users", status_code=303)
 
 
+_AUDIT_ACTION_LABELS = {
+    "role_admin": "Cấp quyền quản trị",
+    "role_user": "Chuyển về người dùng thường",
+    "sessions_revoked": "Thu hồi phiên đăng nhập",
+    "account_disabled": "Vô hiệu hóa tài khoản",
+    "account_active": "Kích hoạt tài khoản",
+    "account_provisioned": "Tạo tài khoản hệ thống",
+    "request_export": "Xuất CSV lịch sử hỏi đáp",
+}
+
+
+def _short_id(value: str) -> str:
+    clean = str(value or "").strip()
+    if len(clean) > 12:
+        return f"{clean[:8]}…"
+    return clean
+
+
+def _format_audit_timestamp(ts: object) -> str:
+    if hasattr(ts, "strftime"):
+        return ts.strftime("%d/%m/%Y %H:%M UTC")
+    text = str(ts or "").strip()
+    if "." in text and len(text) >= 19:
+        return text.split(".", 1)[0]
+    return text
+
+
+def _format_admin_audit_rows(audit_logs: list[dict]) -> list[dict]:
+    formatted: list[dict] = []
+    for raw in audit_logs or []:
+        if not isinstance(raw, dict):
+            continue
+        item = dict(raw)
+        admin_id = str(item.get("administrator_user_id") or "").strip()
+        admin_email = str(item.get("administrator_email") or "").strip()
+        if admin_id == "management-cli":
+            admin_label = "Hệ thống (CLI)"
+        elif admin_email:
+            admin_label = admin_email
+        else:
+            admin_label = _short_id(admin_id) or "Không rõ"
+
+        action = str(item.get("action") or "").strip()
+        action_label = _AUDIT_ACTION_LABELS.get(action, action or "Không rõ")
+
+        target_type = str(item.get("target_type") or "").strip()
+        target_id = str(item.get("target_id") or "").strip()
+        target_email = str(item.get("target_email") or "").strip()
+        meta = item.get("metadata") if isinstance(item.get("metadata"), dict) else {}
+        if target_type == "user":
+            target_label = f"Tài khoản: {target_email or _short_id(target_id)}"
+        elif target_type == "evaluation_logs":
+            rows_cnt = meta.get("rows")
+            target_label = (
+                f"Lịch sử hỏi đáp ({rows_cnt} dòng)" if rows_cnt is not None else "Lịch sử hỏi đáp"
+            )
+        elif target_type and target_id:
+            target_label = f"{target_type}: {target_id}"
+        else:
+            target_label = target_id or target_type or "Không rõ"
+
+        item["timestamp_text"] = _format_audit_timestamp(item.get("timestamp"))
+        item["administrator_label"] = admin_label
+        item["action_label"] = action_label
+        item["target_label"] = target_label
+        formatted.append(item)
+    return formatted
+
+
 @router.get("/admin/audit", response_class=HTMLResponse)
 async def admin_audit_partial(
     request: Request, limit: int = Query(50, ge=1, le=100),
@@ -2660,7 +2729,8 @@ async def admin_audit_partial(
         return _admin_response(request, "admin_error_page.html", "audit", "Nhật ký quản trị", {
             "message": "Không đọc được nhật ký quản trị. Vui lòng thử lại sau.",
         }, status_code=503)
+    formatted_logs = _format_admin_audit_rows(audit_logs)
     return _admin_response(request, "admin_audit_page.html", "audit", "Nhật ký quản trị", {
-        "audit_logs": audit_logs, "limit": limit, "skip": skip,
+        "audit_logs": formatted_logs, "limit": limit, "skip": skip,
         **admin_page_links(request, skip, limit, len(audit_logs)),
     })

@@ -383,3 +383,125 @@ def test_build_ragas_candidates_prioritizes_vertex_ai_before_gateway(monkeypatch
     for c in candidates:
         if callable(c.get("close")):
             asyncio.run(c["close"]())
+
+
+def test_load_recent_live_logs_filters_empty_contexts_and_sets_count(monkeypatch) -> None:
+    captured_queries: list[dict] = []
+
+    class _FakeCursor:
+        def __init__(self, rows):
+            self._rows = rows
+
+        def sort(self, *_args, **_kwargs):
+            return self
+
+        def limit(self, *_args, **_kwargs):
+            return self
+
+        async def to_list(self, length=None):
+            return self._rows[:length]
+
+    class _FakeEvalLogs:
+        def find(self, query, _projection=None):
+            captured_queries.append(query)
+            return _FakeCursor(
+                [
+                    {
+                        "_id": "blank-only",
+                        "trace_id": "blank-only",
+                        "timestamp": datetime(2026, 11, 24, 12, 0, tzinfo=timezone.utc),
+                        "user_query": "Câu hỏi trắng",
+                        "bot_response": "Trả lời",
+                        "contexts": ["   ", ""],
+                        "metrics": {"observed_provider": "vertex_ai", "observed_model": "gemini"},
+                    },
+                    {
+                        "_id": "valid-qa",
+                        "trace_id": "valid-qa",
+                        "timestamp": datetime(2026, 11, 24, 12, 5, tzinfo=timezone.utc),
+                        "user_query": "Điều kiện đăng ký kết hôn?",
+                        "bot_response": "Theo Điều 8 Luật HNGĐ 2014...",
+                        "contexts": ["Điều 8 Luật HNGĐ 2014...", "  ", "Điều 9 Luật HNGĐ 2014..."],
+                        "metrics": {
+                            "observed_provider": "vertex_ai",
+                            "observed_model": "gemini-3.5-flash",
+                            "ragas_status": "disabled",
+                        },
+                    },
+                ]
+            )
+
+    monkeypatch.setattr(eval_routes, "is_stateless_development", lambda _s: False)
+    monkeypatch.setattr(eval_routes, "get_db", lambda: SimpleNamespace(evaluation_logs=_FakeEvalLogs()))
+
+    rows = asyncio.run(eval_routes._load_recent_live_logs(limit=10))
+    assert captured_queries == [{"contexts.0": {"$exists": True}}]
+    assert len(rows) == 1
+    assert rows[0]["trace_id"] == "valid-qa"
+    assert rows[0]["context_count"] == 2
+    assert rows[0]["timestamp_text"] == "24/11/2026 12:05 UTC"
+
+
+def test_admin_evaluations_hides_score_btn_for_zero_context_and_rejects_early(monkeypatch) -> None:
+    client = _build_eval_client(monkeypatch)
+
+    monkeypatch.setattr(
+        eval_routes,
+        "_load_recent_live_logs",
+        AsyncMock(
+            return_value=[
+                {
+                    "trace_id": "trace-no-ctx",
+                    "timestamp_text": "24/11/2026 12:00 UTC",
+                    "user_query": "Tổng hợp báo cáo nghiên cứu",
+                    "observed_provider": "vertex_ai",
+                    "observed_model": "gemini-3.5-flash",
+                    "context_count": 0,
+                    "faithfulness": None,
+                    "answer_relevance": None,
+                    "ragas_status": "disabled",
+                },
+                {
+                    "trace_id": "trace-with-ctx",
+                    "timestamp_text": "24/11/2026 12:05 UTC",
+                    "user_query": "Quy định về hợp đồng thử việc?",
+                    "observed_provider": "vertex_ai",
+                    "observed_model": "gemini-3.5-flash",
+                    "context_count": 4,
+                    "faithfulness": None,
+                    "answer_relevance": None,
+                    "ragas_status": "disabled",
+                },
+            ]
+        ),
+    )
+
+    page = client.get("/admin/evaluations")
+    assert page.status_code == 200
+    assert 'data-eval-score-trace="trace-no-ctx"' not in page.text
+    assert "Không có nguồn luật" in page.text
+    assert 'data-eval-score-trace="trace-with-ctx"' in page.text
+    assert "4 đoạn luật" in page.text
+    _assert_csp_clean(page.text)
+
+    score_mock = AsyncMock()
+    monkeypatch.setattr(eval_routes, "_score_ragas_live", score_mock)
+    monkeypatch.setattr(
+        eval_routes,
+        "get_interaction",
+        AsyncMock(
+            return_value={
+                "_id": "trace-no-ctx",
+                "trace_id": "trace-no-ctx",
+                "user_query": "Tổng hợp báo cáo nghiên cứu",
+                "bot_response": "ok",
+                "contexts": [],
+                "metrics": {},
+            }
+        ),
+    )
+    token = page.cookies["csrf_token"]
+    resp = client.post("/admin/evaluations/score/trace-no-ctx", data={"csrf_token": token})
+    assert resp.status_code == 422
+    assert "không có đoạn văn bản luật trích xuất" in resp.json()["detail"]
+    score_mock.assert_not_awaited()

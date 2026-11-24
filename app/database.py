@@ -440,11 +440,12 @@ async def get_admin_audit_logs(
 ) -> List[Dict[str, Any]]:
     bounded_limit = min(max(1, limit), 100)
     try:
-        cursor = get_db().admin_audit_logs.find({}).sort("timestamp", -1)
+        database = get_db()
+        cursor = database.admin_audit_logs.find({}).sort("timestamp", -1)
         if skip:
             cursor = cursor.skip(min(max(0, skip), 100000))
         cursor = cursor.limit(bounded_limit)
-        return await cursor.to_list(length=bounded_limit)
+        rows = await cursor.to_list(length=bounded_limit)
     except Exception as error:
         logfire.error(
             "Failed to fetch administrative audit logs: {error_kind}",
@@ -455,6 +456,51 @@ async def get_admin_audit_logs(
 
             raise AdminDataUnavailable("audit_unavailable") from None
         return []
+
+    user_ids: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        admin_id = str(row.get("administrator_user_id") or "").strip()
+        if admin_id and admin_id != "management-cli":
+            user_ids.add(admin_id)
+        if str(row.get("target_type") or "").strip() == "user":
+            target_id = str(row.get("target_id") or "").strip()
+            if target_id:
+                user_ids.add(target_id)
+
+    email_by_id: dict[str, str] = {}
+    if user_ids:
+        try:
+            users_coll = getattr(database, "users", None)
+            if users_coll is not None:
+                user_docs = await users_coll.find(
+                    {"_id": {"$in": sorted(user_ids)}},
+                    {"_id": 1, "email": 1},
+                ).to_list(length=len(user_ids))
+                for udoc in user_docs or []:
+                    if isinstance(udoc, dict) and udoc.get("_id") and udoc.get("email"):
+                        email_by_id[str(udoc["_id"])] = str(udoc["email"])
+        except Exception:
+            email_by_id = {}
+
+    enriched: List[Dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        item = dict(row)
+        admin_id = str(item.get("administrator_user_id") or "").strip()
+        target_id = str(item.get("target_id") or "").strip()
+        if admin_id in email_by_id and not item.get("administrator_email"):
+            item["administrator_email"] = email_by_id[admin_id]
+        if (
+            str(item.get("target_type") or "").strip() == "user"
+            and target_id in email_by_id
+            and not item.get("target_email")
+        ):
+            item["target_email"] = email_by_id[target_id]
+        enriched.append(item)
+    return enriched
 
 async def get_admin_stats(*, filters=None) -> Dict[str, Any]:
     

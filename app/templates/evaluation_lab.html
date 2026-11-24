@@ -33,11 +33,11 @@
           <tr data-eval-row="{{ item.trace_id }}">
             <td>{{ item.timestamp_text or 'Chưa rõ' }}</td>
             <td><strong>{{ item.user_query|truncate(110) }}</strong>{% if admin_view and item.trace_id %}<small class="muted eval-trace-id">{{ item.trace_id }}</small>{% endif %}</td>
-            <td>{{ item.observed_provider }} · {{ item.observed_model }}</td>
+            <td>{{ item.observed_provider }} · {{ item.observed_model }}{% if item.context_count is defined %}<small class="muted eval-trace-id">{{ item.context_count }} đoạn luật</small>{% endif %}</td>
             <td data-cell-faithfulness>{{ '%.4f'|format(item.faithfulness) if item.faithfulness is not none else 'Chưa chấm' }}</td>
             <td data-cell-relevance>{{ '%.4f'|format(item.answer_relevance) if item.answer_relevance is not none else 'Chưa chấm' }}</td>
             <td data-cell-status>{{ {'disabled': 'Chưa bật chấm tự động', 'pending': 'Chờ chấm', 'ok': 'Đã chấm', 'error': 'Lỗi chấm điểm', 'skipped_no_context': 'Thiếu nguồn đối chiếu', 'quota_exceeded': 'Hết lượt chấm hôm nay', 'not_requested': 'Chưa chạy'}.get(item.ragas_status, item.ragas_status) }}</td>
-            {% if admin_view %}<td><button class="button button-quiet" type="button" data-eval-score-trace="{{ item.trace_id }}" data-csrf-token="{{ csrf_token|default('') }}">Chấm điểm AI</button></td>{% endif %}
+            {% if admin_view %}<td>{% if item.context_count is not defined or item.context_count > 0 %}<button class="button button-quiet" type="button" data-eval-score-trace="{{ item.trace_id }}" data-csrf-token="{{ csrf_token|default('') }}">Chấm điểm AI</button>{% else %}<span class="muted">Không có nguồn luật</span>{% endif %}</td>{% endif %}
           </tr>
         {% endfor %}</tbody>
       </table>

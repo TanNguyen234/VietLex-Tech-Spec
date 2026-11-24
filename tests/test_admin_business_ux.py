@@ -254,3 +254,145 @@ def test_corpus_health_summary_reads_real_supabase_count_without_fake_target(mon
     assert resp.status_code == 200
     assert "(mục tiêu)" not in resp.text
     _assert_csp_clean(resp.text)
+
+
+def test_admin_audit_removes_na_request_column_and_humanizes_rows(monkeypatch) -> None:
+    import app.api.routes as routes
+    from datetime import datetime, timezone
+
+    client = _admin_client(monkeypatch)
+    monkeypatch.setattr(
+        routes,
+        "get_admin_audit_logs",
+        AsyncMock(
+            return_value=[
+                {
+                    "_id": "a1",
+                    "timestamp": datetime(2026, 11, 24, 5, 29, 31, tzinfo=timezone.utc),
+                    "administrator_user_id": "management-cli",
+                    "action": "role_admin",
+                    "target_type": "user",
+                    "target_id": "621b2da6-1e56-4243-96ec-8c3edcbb4bdb",
+                    "target_email": "admin.local@vietlex.local",
+                    "request_id": "",
+                },
+                {
+                    "_id": "a2",
+                    "timestamp": datetime(2026, 11, 22, 6, 55, 44, tzinfo=timezone.utc),
+                    "administrator_user_id": "4ae00827-2005-4b8e-b36b-8c9ee6f6ce1e",
+                    "administrator_email": "admin@vietlex.vn",
+                    "action": "sessions_revoked",
+                    "target_type": "user",
+                    "target_id": "5fd94bb3-e668-4f6f-804b-e56549966830",
+                    "target_email": "user@example.com",
+                    "request_id": "",
+                },
+                {
+                    "_id": "a3",
+                    "timestamp": "2026-11-22 06:55:26.285000",
+                    "administrator_user_id": "4ae00827-2005-4b8e-b36b-8c9ee6f6ce1e",
+                    "action": "account_disabled",
+                    "target_type": "user",
+                    "target_id": "5a4ef65d-5b8c-428e-a7d0-a5d0e76a6bee",
+                    "request_id": "",
+                },
+            ]
+        ),
+    )
+
+    resp = client.get("/admin/audit")
+    assert resp.status_code == 200
+    html = resp.text
+    assert "Mã yêu cầu" not in html
+    assert ">N/A<" not in html
+    assert "Hệ thống (CLI)" in html
+    assert "admin@vietlex.vn" in html
+    assert "Tài khoản: admin.local@vietlex.local" in html
+    assert "Tài khoản: user@example.com" in html
+    assert "Cấp quyền quản trị" in html
+    assert "Thu hồi phiên đăng nhập" in html
+    assert "Vô hiệu hóa tài khoản" in html
+    assert "4ae00827…" in html
+    _assert_csp_clean(html)
+
+
+def test_get_admin_audit_logs_batches_email_lookup_and_degrades_gracefully(monkeypatch) -> None:
+    import asyncio
+    import app.database as database
+
+    class _FakeCursor:
+        def __init__(self, rows):
+            self._rows = rows
+
+        def sort(self, *_args, **_kwargs):
+            return self
+
+        def skip(self, *_args, **_kwargs):
+            return self
+
+        def limit(self, *_args, **_kwargs):
+            return self
+
+        async def to_list(self, length=None):
+            return self._rows[:length]
+
+    sample_logs = [
+        {
+            "_id": "log-1",
+            "administrator_user_id": "admin-uuid-1",
+            "action": "role_admin",
+            "target_type": "user",
+            "target_id": "user-uuid-1",
+        },
+        {
+            "_id": "log-2",
+            "administrator_user_id": "management-cli",
+            "action": "role_admin",
+            "target_type": "user",
+            "target_id": "user-uuid-2",
+        },
+    ]
+
+    user_queries: list[dict] = []
+
+    class _FakeUsers:
+        def find(self, query, _proj=None):
+            user_queries.append(query)
+            return _FakeCursor(
+                [
+                    {"_id": "admin-uuid-1", "email": "admin@vietlex.vn"},
+                    {"_id": "user-uuid-1", "email": "one@vietlex.vn"},
+                ]
+            )
+
+    monkeypatch.setattr(
+        database,
+        "get_db",
+        lambda: SimpleNamespace(
+            admin_audit_logs=SimpleNamespace(find=lambda *_a, **_kw: _FakeCursor(sample_logs)),
+            users=_FakeUsers(),
+        ),
+    )
+
+    enriched = asyncio.run(database.get_admin_audit_logs(limit=10, skip=0, strict=True))
+    assert len(user_queries) == 1
+    assert set(user_queries[0]["_id"]["$in"]) == {"admin-uuid-1", "user-uuid-1", "user-uuid-2"}
+    assert enriched[0]["administrator_email"] == "admin@vietlex.vn"
+    assert enriched[0]["target_email"] == "one@vietlex.vn"
+    assert "administrator_email" not in enriched[1]
+
+    class _BrokenUsers:
+        def find(self, *_args, **_kwargs):
+            raise RuntimeError("users collection unavailable")
+
+    monkeypatch.setattr(
+        database,
+        "get_db",
+        lambda: SimpleNamespace(
+            admin_audit_logs=SimpleNamespace(find=lambda *_a, **_kw: _FakeCursor(sample_logs)),
+            users=_BrokenUsers(),
+        ),
+    )
+    fallback = asyncio.run(database.get_admin_audit_logs(limit=10, skip=0, strict=True))
+    assert len(fallback) == 2
+    assert "administrator_email" not in fallback[0]

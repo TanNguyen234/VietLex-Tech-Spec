@@ -78,7 +78,7 @@ async def _load_recent_live_logs(limit: int = 15) -> list[dict[str, Any]]:
         collection = get_db().evaluation_logs
         cursor = (
             collection.find(
-                {},
+                {"contexts.0": {"$exists": True}},
                 {
                     "_id": 1,
                     "trace_id": 1,
@@ -100,18 +100,21 @@ async def _load_recent_live_logs(limit: int = 15) -> list[dict[str, Any]]:
     for item in docs or []:
         if not isinstance(item, dict):
             continue
+        clean_ctx_count = sum(1 for c in (item.get("contexts") or []) if str(c).strip())
+        if clean_ctx_count == 0:
+            continue
         metrics = item.get("metrics") if isinstance(item.get("metrics"), dict) else {}
         faith = metrics.get("ragas_proxy_faithfulness")
         rel = metrics.get("ragas_proxy_answer_relevance")
         ts = item.get("timestamp")
-        ts_text = ts.strftime("%Y-%m-%d %H:%M UTC") if hasattr(ts, "strftime") else str(ts or "")
+        ts_text = ts.strftime("%d/%m/%Y %H:%M UTC") if hasattr(ts, "strftime") else str(ts or "")
         logs.append(
             {
                 "trace_id": str(item.get("trace_id") or item.get("_id") or ""),
                 "timestamp_text": ts_text,
                 "user_query": str(item.get("user_query") or ""),
                 "answer_preview": str(item.get("bot_response") or "")[:180],
-                "context_count": len(item.get("contexts") or []),
+                "context_count": clean_ctx_count,
                 "observed_provider": str(metrics.get("observed_provider") or "unobserved"),
                 "observed_model": str(metrics.get("observed_model") or "unobserved"),
                 "faithfulness": round(float(faith), 4) if isinstance(faith, (int, float)) else None,
@@ -279,10 +282,16 @@ async def admin_score_trace(
         if isinstance(raw_contexts, list) and interaction.get("context_provenance")
         else [str(item) for item in raw_contexts]
     )
+    clean_contexts = [c for c in contexts if str(c).strip()]
+    if not clean_contexts:
+        raise HTTPException(
+            status_code=422,
+            detail="Lượt này không có đoạn văn bản luật trích xuất (ví dụ: câu hỏi ngoài phạm vi hoặc tác vụ tổng hợp hồ sơ) nên không thể chấm điểm bám sát nguồn luật.",
+        )
     try:
         outcome = await _score_ragas_live(
             str(interaction.get("user_query") or ""),
-            contexts,
+            clean_contexts,
             str(interaction.get("bot_response") or ""),
             force=True,
         )
