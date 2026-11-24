@@ -9,10 +9,10 @@
   "profile_variant": "report",
   "profile_note": "Áp dụng profile chính thức theo Hướng dẫn trình bày Báo cáo ĐACN 2026–2027 do người dùng cung cấp; VietLex giữ nội dung và evidence riêng, StrongWine chỉ tham khảo độ sâu.",
   "assignment_file": "",
-  "assignment_summary": "Xây dựng, đặc tả tái lập và đánh giá hệ thống VietLex V4 tra cứu và nghiên cứu pháp luật Việt Nam ứng dụng RAG đa chiến lược và kiểm chứng bằng chứng.",
+  "assignment_summary": "Xây dựng, đặc tả tái lập và đánh giá hệ thống tra cứu và nghiên cứu pháp luật Việt Nam ứng dụng RAG đa chiến lược và kiểm chứng bằng chứng.",
   "rubric_file": "D:\\Download\\WordAssistant\\use_cases\\hcmunre_dacn_2026_2027\\assets\\huong_dan_trinh_bay_dacn_2026_2027.docx",
   "source_project_root": "D:/Download/ProfessionalLegalRAG",
-  "source_revision": "431003ace17e15c7b7bf3443b1d78c261840dc2b",
+  "source_revision": "bde32a73c21bf64e6fd209b2376604cd346e30fd",
   "reference_files_read_only": [
     "D:\\Download\\ProfessionalLegalRAG\\README.md",
     "D:\\Download\\ProfessionalLegalRAG\\docs\\CURRENT_ARCHITECTURE.md",
@@ -20,30 +20,30 @@
     "D:\\Projects\\strongwine_2\\Wine-website\\docs\\Tieu-luan-Phat-trien-phan-mem-huong-doi-tuong-StrongWine-ban-hoan-chinh-final.docx (full-report depth and visual reference only; project facts, instructor comments, headings/counts and assets are not copied as fixed requirements)",
     "C:\\Users\\VI TINH THANH AN\\Documents\\Huong dan trinh bay Báo cáo ĐACN_2026-2027.docx"
   ],
-  "output_docx": "output/VietLex_20261121_v18_final.docx",
+  "output_docx": "output/VietLex_20261122_v20_final.docx",
   "structure_parity_matrix_file": "structure-parity.csv",
   "asset_parity_matrix_file": "asset-parity.csv",
   "visual_inventory_review": {
     "status": "PASS",
     "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
-    "date": "2026-11-21",
-    "document_sha256": "af69dbfcc87035bbe0efbc6065c51c69efee920f5038b57f9aece2c19ec9afed",
-    "evidence_file": "qa/v18-20261121/visual-review.json"
+    "date": "2026-11-22",
+    "document_sha256": "1be72d68b4d43c25afc25d52054919e53bad60ce312ae43d5a4c2e0fc4538fd7",
+    "evidence_file": "qa/v17-20261122/visual-review.json"
   },
   "requirements_matrix_file": "requirements-matrix.csv",
   "claim_evidence_file": "claim-evidence.csv",
   "evidence_registry_file": "evidence.json",
   "integrity_warning_dispositions_file": "integrity-warning-dispositions.csv",
   "qa_reports": {
-    "profile_validation": "qa/v18-20261121/validate-final.json",
-    "word_verify": "qa/v18-20261121/verify-final.json",
-    "integrity_audit": "qa/v18-20261121/integrity-audit-final.json",
-    "integrity_provenance": "qa/v18-20261121/provenance-final.json",
-    "document_inventory": "qa/v18-20261121/inspect-final.json",
-    "visual_diff": "qa/v18-20261121/visual-review.json",
-    "native_word_fields": "qa/v18-20261121/verify-final.json",
-    "word_render": "qa/v18-20261121/verify-final.json",
-    "readiness": "qa/v18-20261121/readiness.json"
+    "profile_validation": "qa/v17-20261122/validate-final.json",
+    "word_verify": "qa/v17-20261122/verify-final.json",
+    "integrity_audit": "qa/v17-20261122/integrity-audit-final.json",
+    "integrity_provenance": "qa/v17-20261122/provenance-final.json",
+    "document_inventory": "qa/v17-20261122/inspect-final.json",
+    "visual_diff": "qa/v17-20261122/visual-review.json",
+    "native_word_fields": "qa/v17-20261122/verify-final.json",
+    "word_render": "qa/v17-20261122/verify-final.json",
+    "readiness": "qa/v17-20261122/readiness.json"
   },
   "required_acceptance_checks": [
     "assignment_and_rubric_checked",
@@ -86,7 +86,7 @@
   "readiness_checker_status": "PASS",
   "acceptance_crosswalk_file": "acceptance-crosswalk.csv",
   "screen_inventory_file": "screen-inventory-v14.json",
-  "runtime_capture_manifest_file": "qa/live-20261119/manifest.json",
+  "runtime_capture_manifest_file": "qa/live-20261122/manifest.json",
   "readiness_checker_exit_code": 0,
   "include_official_rubric_in_docx": false,
   "rubric_source_authority": "HCMUNRE official ĐACN 2026–2027 presentation guide; user-supplied copy is byte-identical to the selected profile source asset.",
@@ -115,6 +115,6 @@
   },
   "diagram_plan_file": "diagram-plan-v16.csv",
   "source_snapshot_file": "qa/source-snapshot-v14.json",
-  "output_docx_sha256": "af69dbfcc87035bbe0efbc6065c51c69efee920f5038b57f9aece2c19ec9afed",
+  "output_docx_sha256": "1be72d68b4d43c25afc25d52054919e53bad60ce312ae43d5a4c2e0fc4538fd7",
   "content_review_plan_file": "content-review-plan.json"
 }
