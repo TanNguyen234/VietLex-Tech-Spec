@@ -885,3 +885,51 @@ def test_disconnected_checkpoint_is_shielded_but_has_a_hard_timeout(monkeypatch)
     asyncio.run(run())
     assert started.is_set()
     assert cancelled.is_set()
+
+
+
+def test_preview_research_plan_and_custom_queries_forward_to_stream(harness):
+    empty_res = harness.client.post(
+        "/workspaces/w-1/research/preview-plan",
+        data={"csrf_token": CSRF, "question": "   "},
+    )
+    assert empty_res.status_code == 422
+
+    plan_res = harness.client.post(
+        "/workspaces/w-1/research/preview-plan",
+        data={"csrf_token": CSRF, "question": "Các hành vi vi phạm đường bộ phổ biến"},
+    )
+    assert plan_res.status_code == 200
+    assert plan_res.headers["cache-control"] == "no-store"
+    plan_payload = plan_res.json()
+    assert 1 <= len(plan_payload["queries"]) <= 5
+    assert any("hành vi vi phạm" in q.casefold() for q in plan_payload["queries"])
+
+    captured_kwargs = []
+
+    async def custom_stream(question, **kwargs):
+        captured_kwargs.append((question, kwargs))
+        yield {"type": "started", "status": "running", "query_count": 2}
+        yield {"type": "terminal", "status": "failed", "source_count": 0}
+
+    harness.routes.stream_free_web_research = custom_stream
+    run_res = harness.client.post(
+        "/workspaces/w-1/research/read",
+        data={
+            "csrf_token": CSRF,
+            "question": "Các hành vi vi phạm đường bộ phổ biến",
+            "run_id": RUN_ID,
+            "refresh": "false",
+            "custom_queries": json.dumps(["Nghị định 168/2024/NĐ-CP", "xử phạt giao thông đường bộ"]),
+        },
+    )
+    assert run_res.status_code == 200
+    assert captured_kwargs[0][1]["custom_queries"] == [
+        "Nghị định 168/2024/NĐ-CP",
+        "xử phạt giao thông đường bộ",
+    ]
+    saved = harness.store.runs[harness.store.key_for()]
+    assert saved["result"]["query_plan"] == [
+        "Nghị định 168/2024/NĐ-CP",
+        "xử phạt giao thông đường bộ",
+    ]

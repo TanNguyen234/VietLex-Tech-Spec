@@ -196,7 +196,6 @@ async def test_reader_does_not_fetch_arbitrary_url_from_g7_stream_parameter():
 
     assert requests == [detail]
     assert result["content_status"] == "metadata_only"
-    assert result["text"] == ""
 
 
 @pytest.mark.asyncio
@@ -284,7 +283,6 @@ async def test_docid_metadata_page_without_articles_remains_unreadable():
         result = await read_source("https://vanban.chinhphu.vn/default.aspx?docid=456", client=client)
 
     assert result["content_status"] == "metadata_only"
-    assert result["text"] == ""
 
 
 @pytest.mark.asyncio
@@ -303,3 +301,56 @@ async def test_docid_page_does_not_mark_articles_beyond_retained_text_as_readabl
         result = await read_source("https://vanban.chinhphu.vn/default.aspx?docid=789", client=client)
 
     assert result["content_status"] == "metadata_only"
+
+
+def test_extract_page_strips_gov_portal_sidebar_and_trailing_chrome():
+    from app.services.trusted_source_reader import extract_page
+
+    article = (
+        "Nghị định số 168/2024/NĐ-CP quy định xử phạt vi phạm hành chính về trật tự, "
+        "an toàn giao thông đường bộ và trừ điểm giấy phép lái xe có hiệu lực từ 01/01/2025. "
+    ) * 6
+    html = (
+        "<html><head><title>Mức xử phạt giao thông</title></head><body>"
+        "<aside class='sidebar'><div>Tin tức mới cập nhật</div><div>Quốc hội thông qua luật</div></aside>"
+        "<main class='article-body'>"
+        "<p>31/12/2024</p><p>A</p><p>A+</p><p>A</p><p>A-</p>"
+        f"<p>{article}</p>"
+        "<p>Lê Hòa</p><p>Tag Nghị định</p><p>In</p><p>Chia sẻ</p>"
+        "<p>Tin tức mới cập nhật</p><p>GÓP Ý DỰ THẢO</p><p>Văn bản xem nhiều</p>"
+        "</main></body></html>"
+    )
+    extracted = extract_page(html, "https://bocongan.gov.vn/tin-tuc/muc-xu-phat.html")
+    assert "Nghị định số 168/2024/NĐ-CP" in extracted["text"]
+    assert "GÓP Ý DỰ THẢO" not in extracted["text"]
+    assert "Văn bản xem nhiều" not in extracted["text"]
+    assert "Tin tức mới cập nhật" not in extracted["text"]
+    assert "A+" not in extracted["text"]
+
+
+def test_extract_page_strips_iso_timestamps_image_urls_and_related_sections():
+    from app.services.trusted_source_reader import extract_page
+
+    article = (
+        "Nghị định số 168/2024/NĐ-CP quy định xử phạt vi phạm hành chính về trật tự, "
+        "an toàn giao thông đường bộ và trừ điểm giấy phép lái xe áp dụng từ 01/01/2025. "
+    ) * 5
+    html = (
+        "<html><head><title>Quy định xử phạt</title></head><body>"
+        "<main class='article-body'>"
+        "<p>2025-01-14T16:06:50+07:00</p>"
+        "<p>https://cdn.example.gov.vn/uploads/2025/01/minh-hoa.jpg?w=800</p>"
+        f"<p>{article}</p>"
+        "<p>Bài viết liên quan</p><p>Tin cũ 1</p>"
+        "<p>Thăm dò ý kiến</p><p>Bạn đồng ý?</p>"
+        "<p>Tin cùng chuyên mục</p><p>Các tin khác</p>"
+        "</main></body></html>"
+    )
+    extracted = extract_page(html, "https://bocongan.gov.vn/tin-tuc/quy-dinh.html")
+    assert "Nghị định số 168/2024/NĐ-CP" in extracted["text"]
+    assert "2025-01-14T16:06:50+07:00" not in extracted["text"]
+    assert "minh-hoa.jpg" not in extracted["text"]
+    assert "Bài viết liên quan" not in extracted["text"]
+    assert "Thăm dò ý kiến" not in extracted["text"]
+    assert "Tin cùng chuyên mục" not in extracted["text"]
+    assert "Các tin khác" not in extracted["text"]

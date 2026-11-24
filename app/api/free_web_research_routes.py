@@ -25,6 +25,7 @@ from app.research_database import (
 )
 from app.services.free_web_research import (
     build_free_web_queries,
+    sanitize_custom_queries,
     stream_free_web_research,
 )
 
@@ -44,9 +45,33 @@ def _research_enabled(settings) -> bool:
     )
 
 
-def _request_hash(question: str, refresh: bool, web_mode: str = "auto") -> str:
+def _parse_custom_queries(raw: str) -> list[str]:
+    clean = str(raw or "").strip()
+    if not clean:
+        return []
+    parsed_list: list[str] | None = None
+    if clean.startswith("["):
+        try:
+            loaded = json.loads(clean)
+            if isinstance(loaded, list):
+                parsed_list = [str(item or "") for item in loaded]
+        except ValueError:
+            parsed_list = None
+    if parsed_list is None:
+        parsed_list = clean.splitlines()
+    return sanitize_custom_queries(parsed_list)
+
+
+def _request_hash(
+    question: str,
+    refresh: bool,
+    web_mode: str = "auto",
+    custom_queries: list[str] | None = None,
+) -> str:
     normalized = " ".join(question.split())
-    items = [normalized, bool(refresh)] if web_mode == "auto" else [normalized, bool(refresh), web_mode]
+    items: list[Any] = [normalized, bool(refresh)] if web_mode == "auto" else [normalized, bool(refresh), web_mode]
+    if custom_queries:
+        items.append(list(custom_queries))
     payload = json.dumps(items, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -220,20 +245,23 @@ async def _new_run_stream(
     owner_scope: str,
     cached_sources: list[dict[str, Any]],
     refresh: bool,
+    custom_queries: list[str] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     state = initial_state
     try:
         # The atomic run claim already contains this event.
         yield started_event
         async with asyncio.timeout(max(0.0, remaining_total)):
-            stream = stream_free_web_research(
-                question,
-                settings=settings,
-                workspace_id=workspace_id,
-                owner_scope=owner_scope,
-                cached_sources=cached_sources,
-                refresh=refresh,
-            )
+            stream_kwargs: dict[str, Any] = {
+                "settings": settings,
+                "workspace_id": workspace_id,
+                "owner_scope": owner_scope,
+                "cached_sources": cached_sources,
+                "refresh": refresh,
+            }
+            if custom_queries:
+                stream_kwargs["custom_queries"] = custom_queries
+            stream = stream_free_web_research(question, **stream_kwargs)
             async with aclosing(stream):
                 async for event in stream:
                     if event.get("type") == "started":
@@ -338,6 +366,29 @@ async def _persist_disconnected_run(workspace_id, run_id, state, client_id, user
         return
 
 
+@router.post("/workspaces/{workspace_id}/research/preview-plan")
+@limiter.limit(get_settings().SESSION_RATE_LIMIT)
+async def free_web_research_preview_plan(
+    request: Request,
+    workspace_id: str,
+    question: str = Form(..., min_length=1, max_length=2_000),
+    _csrf: str = Depends(verify_csrf),
+    current_user=Depends(optional_user),
+):
+    settings = get_settings()
+    if not _research_enabled(settings):
+        raise HTTPException(status_code=503, detail="free_web_research_unavailable")
+    await _owned_workspace(request, workspace_id, current_user)
+    clean_question = " ".join(question.split())
+    queries = build_free_web_queries(clean_question) if clean_question else []
+    if not clean_question or not queries:
+        raise HTTPException(status_code=422, detail="invalid_research_question")
+    return JSONResponse(
+        {"question": clean_question, "queries": queries},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @router.post("/workspaces/{workspace_id}/research/read")
 @limiter.limit(get_settings().FREE_WEB_RESEARCH_RATE_LIMIT)
 async def free_web_research_read(
@@ -347,6 +398,7 @@ async def free_web_research_read(
     run_id: str = Form(..., min_length=36, max_length=36),
     refresh: bool = Form(False),
     web_mode: str = Form("auto"),
+    custom_queries: str = Form("", max_length=2_000),
     _csrf: str = Depends(verify_csrf),
     current_user=Depends(optional_user),
 ):
@@ -360,6 +412,7 @@ async def free_web_research_read(
     clean_question = " ".join(question.split())
     if not clean_question:
         raise HTTPException(status_code=422, detail="invalid_research_question")
+    parsed_custom = _parse_custom_queries(custom_queries)
     normalized_mode = (web_mode or "auto").strip().lower()
     effective_web_mode = (
         normalized_mode
@@ -388,8 +441,8 @@ async def free_web_research_read(
         )
     except HTTPException:
         raise
-    request_sha256 = _request_hash(clean_question, refresh, effective_web_mode)
-    queries = build_free_web_queries(clean_question)
+    request_sha256 = _request_hash(clean_question, refresh, effective_web_mode, parsed_custom)
+    queries = parsed_custom or build_free_web_queries(clean_question)
     if not queries:
         raise HTTPException(status_code=422, detail="invalid_research_question")
     started_event = {
@@ -483,6 +536,7 @@ async def free_web_research_read(
             owner_scope=owner_scope,
             cached_sources=cached_sources,
             refresh=refresh,
+            custom_queries=parsed_custom,
         )
     )
 

@@ -135,20 +135,77 @@ async def source_read(
     )
 
 
-@router.post("/workspaces/{workspace_id}/sources/pin")
-@limiter.limit(get_settings().SESSION_RATE_LIMIT)
-async def pin_source(
-    request: Request,
+def _select_best_source_excerpt(
+    text: str, question: str = "", max_chars: int = 2800
+) -> str:
+    """Select the highest-relevance exact substring (<= max_chars) of text."""
+    if not text or not text.strip():
+        return ""
+    spans: list[tuple[int, int]] = [
+        (m.start(), m.end())
+        for m in re.finditer(r"[^\r\n]+(?:\r?\n[^\r\n]+)*", text)
+        if text[m.start() : m.end()].strip()
+    ]
+    if not spans:
+        return ""
+    if len(spans) == 1 and spans[0][1] - spans[0][0] > max_chars:
+        s0, e0 = spans[0]
+        spans = []
+        pos = s0
+        while pos < e0:
+            end = min(e0, pos + max_chars)
+            if end < e0:
+                ws = text.rfind(" ", pos + max_chars // 2, end)
+                if ws > pos:
+                    end = ws
+            spans.append((pos, end))
+            pos = end + 1 if end < e0 and text[end : end + 1] == " " else end
+            if pos <= s0:
+                break
+
+    from app.services.legal_topic_terms import fold_topic_text, local_rescue_terms
+
+    terms = set(local_rescue_terms(question, limit=30))
+    for word in fold_topic_text(question).split():
+        if len(word) >= 2:
+            terms.add(word)
+
+    best_idx = 0
+    best_score = (-1, -1, 0)
+    for idx, (s, e) in enumerate(spans):
+        snippet = text[s:e]
+        folded = fold_topic_text(snippet)
+        hits = sum(1 for t in terms if t in folded) if terms else 0
+        non_trivial = 1 if len(snippet.strip()) >= 60 else 0
+        score = (hits, non_trivial, -idx)
+        if score > best_score:
+            best_score = score
+            best_idx = idx
+
+    start, end = spans[best_idx]
+    while best_idx + 1 < len(spans):
+        next_end = spans[best_idx + 1][1]
+        if next_end - start <= max_chars and (end - start) < 1200:
+            best_idx += 1
+            end = next_end
+        else:
+            break
+
+    if end - start > max_chars:
+        cut = text.rfind(" ", start + max_chars // 2, start + max_chars)
+        end = cut if cut > start else start + max_chars
+    selected = text[start:end].strip()
+    return selected
+
+
+def _resolve_trusted_source(
+    workspace: dict,
     workspace_id: str,
-    analysis_id: str = Form(..., max_length=100),
-    source_index: int = Form(..., ge=0, le=2),
-    quote: str = Form(..., min_length=1, max_length=3000),
-    _csrf: str = Depends(verify_csrf),
-    current_user=Depends(optional_user),
-):
-    workspace, client_id, user_id = await _owned_workspace(
-        request, workspace_id, current_user
-    )
+    analysis_id: str,
+    source_index: int,
+    client_id: str,
+    user_id: str | None,
+) -> dict:
     analysis = next(
         (
             a
@@ -175,6 +232,52 @@ async def pin_source(
             for key in ("snapshot_key", "snapshot_scope_sha256")
         ):
             raise HTTPException(422, detail="source_snapshot_invalid")
+    return source
+
+
+def _build_official_evidence(source: dict, analysis_id: str, quote: str) -> dict:
+    return {
+        "evidence_id": official_evidence_id(source, quote),
+        "trace_id": analysis_id,
+        "session_id": None,
+        "source_kind": "official_web",
+        "source_url": source["url"],
+        "title": source["title"],
+        "citation": source.get("document_number") or source["title"],
+        "document_number": source.get("document_number"),
+        "issued_date": source.get("issued_date"),
+        "reported_effective_from": source.get("reported_effective_from"),
+        "excerpt": quote,
+        "original": quote,
+        "source_sha256": source["sha256"],
+        "retrieved_at": source["retrieved_at"],
+        "introduced_by_claim": "",
+        "legal_effect_status": "unverified",
+        "attachment_url": source.get("attachment_url"),
+        "document_sha256": source.get("document_sha256"),
+        "extraction_method": source.get("method"),
+        "page_numbers": [page["page"] for page in source.get("pages", []) if quote in page["text"]],
+        "page_window": [source.get("page_start"), source.get("page_end")],
+    }
+
+
+@router.post("/workspaces/{workspace_id}/sources/pin")
+@limiter.limit(get_settings().SESSION_RATE_LIMIT)
+async def pin_source(
+    request: Request,
+    workspace_id: str,
+    analysis_id: str = Form(..., max_length=100),
+    source_index: int = Form(..., ge=0, le=2),
+    quote: str = Form(..., min_length=1, max_length=3000),
+    _csrf: str = Depends(verify_csrf),
+    current_user=Depends(optional_user),
+):
+    workspace, client_id, user_id = await _owned_workspace(
+        request, workspace_id, current_user
+    )
+    source = _resolve_trusted_source(
+        workspace, workspace_id, analysis_id, source_index, client_id, user_id
+    )
     if quote not in source["text"]:
         # HTML form submission normalizes newlines. Recover the exact saved
         # substring; do not normalize spaces, punctuation, or evidence identity.
@@ -186,34 +289,49 @@ async def pin_source(
         quote = match.group(0)
     if not quote.strip() or len(quote) > 3000:
         raise HTTPException(422, detail="quote_not_in_source")
-    evidence = {
-        "evidence_id": official_evidence_id(source, quote),
-        "trace_id": analysis_id,
-        "session_id": None,
-        "source_kind": "official_web",
-        "source_url": source["url"],
-        "title": source["title"],
-        "citation": source.get('document_number') or source["title"],
-        "document_number": source.get('document_number'),
-        "issued_date": source.get("issued_date"),
-        "reported_effective_from": source.get('reported_effective_from'),
-        "excerpt": quote,
-        "original": quote,
-        "source_sha256": source["sha256"],
-        "retrieved_at": source["retrieved_at"],
-        "introduced_by_claim": "",
-        "legal_effect_status": "unverified",
-        "attachment_url": source.get('attachment_url'),
-        "document_sha256": source.get('document_sha256'),
-        "extraction_method": source.get('method'),
-        "page_numbers": [page['page'] for page in source.get('pages',[]) if quote in page['text']],
-        "page_window": [source.get('page_start'), source.get('page_end')],
-    }
+    evidence = _build_official_evidence(source, analysis_id, quote)
     if not await pin_workspace_evidence(
         workspace_id, evidence, client_id, user_id=user_id
     ):
         raise HTTPException(409, detail="evidence_already_pinned_or_workspace_changed")
     return JSONResponse(
         {"status": "ok", "evidence_id": evidence["evidence_id"]},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.post("/workspaces/{workspace_id}/sources/pin-auto")
+@limiter.limit(get_settings().SESSION_RATE_LIMIT)
+async def pin_source_auto(
+    request: Request,
+    workspace_id: str,
+    analysis_id: str = Form(..., max_length=100),
+    source_index: int = Form(..., ge=0, le=2),
+    question: str = Form("", max_length=2000),
+    _csrf: str = Depends(verify_csrf),
+    current_user=Depends(optional_user),
+):
+    workspace, client_id, user_id = await _owned_workspace(
+        request, workspace_id, current_user
+    )
+    source = _resolve_trusted_source(
+        workspace, workspace_id, analysis_id, source_index, client_id, user_id
+    )
+    if len(workspace.get("evidence") or []) >= 100:
+        raise HTTPException(409, detail="evidence_already_pinned_or_workspace_changed")
+    quote = _select_best_source_excerpt(str(source.get("text") or ""), question)
+    if not quote:
+        raise HTTPException(422, detail="quote_not_in_source")
+    evidence = _build_official_evidence(source, analysis_id, quote)
+    inserted = await pin_workspace_evidence(
+        workspace_id, evidence, client_id, user_id=user_id
+    )
+    return JSONResponse(
+        {
+            "status": "pinned",
+            "evidence_id": evidence["evidence_id"],
+            "citation": evidence["citation"],
+            "already_pinned": not inserted,
+        },
         headers={"Cache-Control": "no-store"},
     )

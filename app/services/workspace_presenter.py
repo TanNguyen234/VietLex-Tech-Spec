@@ -1,6 +1,7 @@
 """Provider-free views of retained workspace state; never infer legal validity."""
 
 import re
+from urllib.parse import urldefrag
 
 
 def source_library(workspace: dict) -> list[dict]:
@@ -11,18 +12,19 @@ def source_library(workspace: dict) -> list[dict]:
         for index, source in enumerate(
             (analysis.get("result") or {}).get("sources", [])[:3]
         ):
+            raw_url = str(source.get("url") or "")
+            clean_url = urldefrag(raw_url)[0]
             digest = source.get("document_sha256") or source.get("sha256")
-            key = (source.get("url"), digest)
+            count = source.get("page_count")
+            is_pdf = isinstance(count, int) and 1 <= count <= 200
+            key = (clean_url, digest) if is_pdf else (clean_url, "html")
             if key not in groups:
-                count = source.get("page_count")
                 groups[key] = {
-                    "title": source.get("title") or source.get("url"),
-                    "url": source.get("url"),
+                    "title": source.get("title") or raw_url,
+                    "url": clean_url or raw_url,
                     "document_sha256": source.get("document_sha256"),
                     "source_sha256": digest,
-                    "page_count": count
-                    if isinstance(count, int) and 1 <= count <= 200
-                    else None,
+                    "page_count": count if is_pdf else None,
                     "read_pages": set(),
                     "attempted_pages": set(),
                     "reads": [],

@@ -130,10 +130,54 @@ def is_official_document_url(url: str) -> bool:
     return False
 
 
+_VOID_HTML_TAGS = frozenset({
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+})
+_CHROME_CONTAINER_RE = re.compile(
+    r"(?:^|[-_\s])(?:sidebar|side-bar|col-right|right-col|related|most-read|most-view|"
+    r"xem-nhieu|tin-moi|tin-doc-nhieu|gop-y|share|social|breadcrumb|nav-menu|"
+    r"banner|advert|comment|search-box|tag-list)(?:$|[-_\s])",
+    re.IGNORECASE,
+)
+_TRAILING_CHROME_RE = re.compile(
+    r"(?:^|\n)(?:Lê\s+Hòa|Tag\b[^\n]*|In\nChia\s*sẻ|Tin\s+tức\s+mới\s+cập\s+nhật|"
+    r"Tin\s+đọc\s+nhiều\s+trong\s+tuần|GÓP\s+Ý\s+DỰ\s+THẢO|Văn\s+bản\s+xem\s+nhiều|"
+    r"Tìm\s+kiếm\s+theo\s+Tiêu\s+đề|Bài\s+viết\s+liên\s+quan|Thăm\s+dò\s+ý\s+kiến|"
+    r"Tin\s+cùng\s+chuyên\s+mục|Các\s+tin\s+khác)(?:\n|$)",
+    re.IGNORECASE,
+)
+
+
+def _strip_gov_portal_chrome(text: str) -> str:
+    lines = [
+        line for line in text.splitlines()
+        if not re.fullmatch(r"\s*(?:A|A\+|A-|In|Chia sẻ)\s*", line)
+        and not re.fullmatch(
+            r"\s*\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})\s*",
+            line,
+        )
+        and not re.fullmatch(
+            r"\s*https?://\S+\.(?:jpg|jpeg|png|gif|webp)(?:\?\S*)?\s*",
+            line,
+            re.IGNORECASE,
+        )
+    ]
+    cleaned = "\n".join(lines)
+    cleaned = re.sub(r"(?m)(?:^|\s)(?:A\s+A\+\s+A\s+A-)(?:\s|$)", " ", cleaned)
+    if len(cleaned) >= 400:
+        for match in _TRAILING_CHROME_RE.finditer(cleaned):
+            if match.start() >= 400:
+                cleaned = cleaned[: match.start()].rstrip()
+                break
+    return cleaned.strip()
+
+
 class _TextParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.hidden = 0
+        self._tag_stack = []
         self.in_title = False
         self.title = []
         self.parts = []
@@ -149,8 +193,15 @@ class _TextParser(HTMLParser):
                 self.anchor = [link, ""]
             if _is_pdf_attachment_url(link):
                 self.attachments.append(link)
-        if tag in {"script", "style", "nav", "header", "footer", "noscript"}:
-            self.hidden += 1
+        is_hidden = tag in {"script", "style", "nav", "header", "footer", "noscript", "aside"}
+        if not is_hidden:
+            marker_text = f"{values.get('class', '')} {values.get('id', '')}".strip()
+            if marker_text and _CHROME_CONTAINER_RE.search(marker_text):
+                is_hidden = True
+        if tag not in _VOID_HTML_TAGS:
+            self._tag_stack.append((tag, is_hidden))
+            if is_hidden:
+                self.hidden += 1
         if tag == "title":
             self.in_title = True
 
@@ -158,8 +209,14 @@ class _TextParser(HTMLParser):
         if tag == "a" and self.anchor is not None:
             self.links.append(self.anchor)
             self.anchor = None
-        if tag in {"script", "style", "nav", "header", "footer", "noscript"}:
-            self.hidden = max(0, self.hidden - 1)
+        if tag not in _VOID_HTML_TAGS:
+            for idx in range(len(self._tag_stack) - 1, -1, -1):
+                if self._tag_stack[idx][0] == tag:
+                    while len(self._tag_stack) > idx:
+                        _, skipped = self._tag_stack.pop()
+                        if skipped:
+                            self.hidden = max(0, self.hidden - 1)
+                    break
         if tag == "title":
             self.in_title = False
 
@@ -187,7 +244,7 @@ def extract_page(html: str, url: str) -> dict:
         raise SourceReadError("source_body_too_large")
     parser = _TextParser()
     parser.feed(html)
-    full_text = "\n".join(parser.parts)
+    full_text = _strip_gov_portal_chrome("\n".join(parser.parts))
     if not full_text.strip():
         raise SourceReadError("source_text_unavailable")
     retained_text = full_text[:_MAX_TEXT]

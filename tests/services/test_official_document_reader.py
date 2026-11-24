@@ -716,3 +716,38 @@ async def test_smart_pdf_worker_frames_full_official_pdf_cap_without_base64(monk
     assert worker.metadata["payload_length"] == reader.PDF_MAX_BYTES
     assert "payload_base64" not in worker.metadata
     assert result["page_count"] == 1
+
+
+def test_repair_vietnamese_pdf_spacing_fixes_split_cong_bao_syllables():
+    from app.services.official_document_reader import _repair_vietnamese_pdf_spacing
+
+    broken = (
+        "b) Làm h ư h ỏng ho ặc làm m ất tác d ụng c ủa h ệ th ống thoát n ước "
+        "khi th ực hi ện hành vi vi ph ạm điều khi ển ph ương ti ện vượt kh ổ gi ới h ạn.\n"
+        "a) Khoan, đào đường bộ; đ) Rải, đổ hóa chất."
+    )
+    repaired = _repair_vietnamese_pdf_spacing(broken)
+    assert "Làm hư hỏng hoặc làm mất tác dụng của hệ thống thoát nước" in repaired
+    assert "thực hiện hành vi vi phạm điều khiển phương tiện" in repaired
+    assert "khổ giới hạn" in repaired
+    assert "a) Khoan, đào đường bộ; đ) Rải, đổ hóa chất." in repaired
+
+    clean = "a) Người điều khiển xe ô tô không thắt dây an toàn."
+    assert _repair_vietnamese_pdf_spacing(clean) == clean
+
+
+def test_repair_vietnamese_pdf_spacing_fixes_titlecase_cong_bao_splits():
+    from app.services.official_document_reader import _repair_vietnamese_pdf_spacing
+
+    broken = (
+        "5. Ph ạt tiền từ 5.000.000 đồng đến 7.000.000 đồng đối với cá nhân.\n"
+        "Th ực hiện đúng quy định; Tr ường hợp Ng ười điều khiển Chuy ển hướng "
+        "ho ặc Kh ông chấp hành hiệu lệnh."
+    )
+    repaired = _repair_vietnamese_pdf_spacing(broken)
+    assert "Phạt tiền từ 5.000.000 đồng" in repaired
+    assert "Thực hiện đúng quy định" in repaired
+    assert "Trường hợp" in repaired
+    assert "Người điều khiển" in repaired
+    assert "Chuyển hướng" in repaired
+    assert "Không chấp hành" in repaired

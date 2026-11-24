@@ -76,21 +76,67 @@ def _fragment_ratio(text: str) -> float:
     return sum(1 for line in lines if len(line) <= 2) / len(lines)
 
 
+_SPLIT_ONSET_RE = re.compile(
+    r"(?<![\wÀ-ỹ])"
+    r"([Nn]gh|[Nn]g|[Nn]h|[Cc]h|[Gg]h|[Gg]i|[Kk]h|[Pp]h|[Qq]u|[Tt]h|[Tt]r|[bcdfghklmnpqrstvwxđBCDFGHKLMNPQRSTVWXĐ])"
+    r" ([aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ][a-zà-ỹ]*)\b"
+)
+_SPLIT_RIME_RE = re.compile(
+    r"(?<![\wÀ-ỹ])("
+    r"[Hh]o\s+(?:ặc)|"
+    r"[Ll]o\s+(?:ại|ạt|ạn)|"
+    r"[Kk]ho\s+(?:ản|ảng|án)|"
+    r"[Tt]ho\s+(?:át|ảng)|"
+    r"[Cc]huy\s+(?:ển|ên)|"
+    r"[Nn]g\s+(?:ười|ược)|"
+    r"[Tt]r\s+(?:ường|ước)|"
+    r"[Pp]h\s+(?:ương)|"
+    r"[Tt]h\s+(?:ường|ước)|"
+    r"[Hh]\s+(?:ưởng|ương)|"
+    r"[Ll]\s+(?:ượng|ương)|"
+    r"[Tt]\s+(?:ương|ược)|"
+    r"[Gg]\s+(?:ương)|"
+    r"[Nn]\s+(?:ước|ướng)|"
+    r"[Tt]h\s+(?:ống)|"
+    r"[Cc]\s+(?:ủa|ấu)|"
+    r"[Mm]\s+(?:ôi)|"
+    r"[Gg]i\s+(?:ới|ấy|ữa)|"
+    r"[Tt]hu\s+(?:ật|ận)|"
+    r"[Qq]u\s+(?:an|yền)|"
+    r"[bcdfghklmnpqrstvwxđBCDFGHKLMNPQRSTVWXĐ]{1,3}i\s+(?:ện|ền|ểm|ển|ệc|ết|ểu|ên|ến)|"
+    r"[bcdfghklmnpqrstvwxđBCDFGHKLMNPQRSTVWXĐ]{1,3}[uo]\s+"
+    r"(?:[ặắằẳẵấầẩẫậếềểễệốồổỗộớờởỡợứừửữự][a-zà-ỹ]*|ổi|ới|ấy|ủa|ước|ược|ướt|ượt)"
+    r")\b",
+    re.UNICODE,
+)
+
+
+def _repair_vietnamese_pdf_spacing(text: str) -> str:
+    """Rejoin single-glyph consonant/vowel breaks inserted by pypdf in Công báo PDFs."""
+    if not text or (len(_SPLIT_ONSET_RE.findall(text)) < 3 and len(_SPLIT_RIME_RE.findall(text)) < 2):
+        return text
+    repaired = text
+    for _ in range(2):
+        repaired = _SPLIT_ONSET_RE.sub(r"\1\2", repaired)
+        repaired = _SPLIT_RIME_RE.sub(lambda m: re.sub(r"\s+", "", m.group(1)), repaired)
+    return repaired
+
+
 def _page_text_from(page) -> str:
     """Plain pypdf mode splits some Công báo words into one-glyph lines ("Quy đ/ịnh"), which hides
     article headings from the packer. Layout mode keeps words whole; use it only when plain output is
     visibly fragmented and layout output is less fragmented."""
     plain = page.extract_text() or ""
     if _fragment_ratio(plain) < 0.2:
-        return plain
+        return _repair_vietnamese_pdf_spacing(plain)
     try:
         layout = page.extract_text(extraction_mode="layout") or ""
     except Exception:
-        return plain
+        return _repair_vietnamese_pdf_spacing(plain)
     if not layout or _fragment_ratio(layout) >= _fragment_ratio(plain):
-        return plain
+        return _repair_vietnamese_pdf_spacing(plain)
     lines = (re.sub(r"[ \t]{2,}", " ", line).strip() for line in layout.splitlines())
-    return "\n".join(line for line in lines if line)
+    return _repair_vietnamese_pdf_spacing("\n".join(line for line in lines if line))
 
 
 def _page_text(reader, page_number: int) -> str:

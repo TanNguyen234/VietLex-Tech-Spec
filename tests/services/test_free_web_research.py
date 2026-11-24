@@ -538,3 +538,209 @@ def test_queries_keep_explicit_law_year_in_narrow_title_search():
     assert any('Bộ luật Lao động 2019' in query for query in queries)
 
 
+def test_short_vietnamese_topic_preserves_initial_cap_and_two_letter_content_words():
+    from app.services.deep_research import build_research_plan
+    from app.services.free_web_research import _fallback_seed_topics, build_free_web_queries
+
+    plan_drug = build_research_plan("Phòng chống ma túy")
+    seed_drug = " ".join(_fallback_seed_topics("Phòng chống ma túy", plan_drug)).casefold()
+    assert "phòng chống ma túy" in seed_drug
+
+    queries_wildlife = build_free_web_queries("Bảo vệ động vật hoang dã")
+    assert queries_wildlife
+    assert queries_wildlife[0].casefold() == "bảo vệ động vật hoang dã"
+    assert all(2 <= len(q.split()) <= 8 for q in queries_wildlife)
+    assert any("điều kiện" in q for q in queries_wildlife)
+
+    queries_health = build_free_web_queries("Y tế dự phòng và khám chữa bệnh")
+    assert queries_health
+    assert "y tế" in queries_health[0].casefold()
+    assert all("chống túy" not in q.casefold() for q in build_free_web_queries("Phòng chống ma túy"))
+
+
+@pytest.mark.asyncio
+async def test_out_of_lexicon_topic_ranks_and_reads_matching_official_candidates():
+    from app.services.free_web_research import stream_free_web_research
+
+    question = "Quy định bảo vệ động vật hoang dã quý hiếm"
+    matching_url = "https://vanban.chinhphu.vn/?docid=88881"
+    unrelated_url = "https://vanban.chinhphu.vn/?docid=99999"
+    read_urls = []
+
+    class Provider:
+        async def search(self, query, *, limit=3):
+            return SimpleNamespace(
+                results=(
+                    _captured_candidate(
+                        unrelated_url,
+                        "Quyết định phê duyệt đề án phát triển công nghiệp đóng tàu.",
+                        "Hỗ trợ đóng tàu vận tải biển và cơ khí chế tạo.",
+                    ),
+                    _captured_candidate(
+                        matching_url,
+                        "Nghị định quy định quản lý bảo vệ động vật hoang dã nguy cấp quý hiếm.",
+                        "Nghiêm cấm săn bắt và buôn bán trái phép động vật hoang dã.",
+                    ),
+                ),
+                provider="test",
+                method="test",
+                errors=(),
+            )
+
+    async def reader(url, **_kwargs):
+        read_urls.append(url)
+        text = "Quy định bảo vệ động vật hoang dã."
+        return {
+            "url": url,
+            "text": text,
+            "sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "retrieved_at": "2026-10-17T00:00:00+00:00",
+            "method": "visible_html_text",
+        }
+
+    events = [
+        event
+        async for event in stream_free_web_research(
+            question, provider=Provider(), reader=reader
+        )
+    ]
+    assert read_urls == [matching_url]
+    readable = [
+        event["source"]["url"]
+        for event in events
+        if event["type"] == "source" and event.get("status") == "readable"
+    ]
+    assert readable == [matching_url]
+
+
+@pytest.mark.asyncio
+async def test_slow_portal_does_not_starve_or_abort_fast_tavily_results(monkeypatch):
+    from app.services.federated_official_search import FederatedOfficialClient
+    from app.services.free_web_research import _configured_provider, stream_free_web_research
+
+    settings = SimpleNamespace(
+        FREE_WEB_RESEARCH_PROVIDER_TIMEOUT_SECONDS=1.0,
+        FREE_WEB_RESEARCH_DISCOVERY_BUDGET_SECONDS=2.0,
+        FREE_WEB_RESEARCH_READ_BUDGET_SECONDS=1.0,
+        FREE_WEB_RESEARCH_TOTAL_BUDGET_SECONDS=3.0,
+        FREE_WEB_RESEARCH_NETWORK_CONCURRENCY=2,
+        TAVILY_SEARCH_ENABLED=True,
+        TAVILY_API_KEY="tvly-test",
+        USE_LEGACY_FREE_PIPELINE=False,
+    )
+
+    class SlowPortal:
+        async def search(self, query, *, limit=3):
+            await asyncio.sleep(5.0)
+            return SimpleNamespace(results=(), provider="slow", method="slow", errors=())
+
+    class FastTavily:
+        async def search(self, query, *, limit=3, **_kwargs):
+            await asyncio.sleep(0.01)
+            return SimpleNamespace(
+                results=(
+                    SimpleNamespace(
+                        url="https://vanban.chinhphu.vn/?docid=55555",
+                        title="Quy định bảo vệ động vật hoang dã quý hiếm.",
+                        domain="vanban.chinhphu.vn",
+                        snippet="Bảo vệ động vật hoang dã.",
+                        document_number="",
+                        issued_date="",
+                    ),
+                ),
+                provider="tavily",
+                method="tavily-two-tier-v1",
+                errors=(),
+            )
+
+    import app.services.official_web_search as ows
+    import app.services.congbao_search as cb
+    import app.services.tavily_search as tv
+
+    monkeypatch.setattr(ows, "OfficialPortalClient", lambda settings: SlowPortal())
+    monkeypatch.setattr(cb, "CongBaoClient", lambda settings: SlowPortal())
+    monkeypatch.setattr(tv, "TavilyOfficialClient", lambda settings: FastTavily())
+
+    federated = _configured_provider(settings)
+    assert isinstance(federated, FederatedOfficialClient)
+    assert federated.max_wait_seconds < settings.FREE_WEB_RESEARCH_PROVIDER_TIMEOUT_SECONDS
+    assert all(
+        t < settings.FREE_WEB_RESEARCH_PROVIDER_TIMEOUT_SECONDS
+        for t in federated.provider_timeouts.values()
+    )
+
+    async def reader(url, **_kwargs):
+        text = "Nội dung bảo vệ động vật hoang dã."
+        return {
+            "url": url,
+            "text": text,
+            "sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "retrieved_at": "2026-10-17T00:00:00+00:00",
+            "method": "visible_html_text",
+        }
+
+    events = [
+        event
+        async for event in stream_free_web_research(
+            "Bảo vệ động vật hoang dã",
+            provider=federated,
+            reader=reader,
+            settings=settings,
+        )
+    ]
+    readable = [e for e in events if e["type"] == "source" and e.get("status") == "readable"]
+    assert len(readable) == 1
+
+
+def test_build_free_web_queries_preserves_traffic_violation_compounds():
+    from app.services.free_web_research import build_free_web_queries
+
+    queries = build_free_web_queries("Các hành vi vi phạm đường bộ phổ biến")
+    assert queries
+    assert all(len(q.split()) <= 8 for q in queries)
+    assert any("hành vi vi phạm" in q.casefold() for q in queries)
+    assert not any("hành vi phạm" in q.casefold() for q in queries)
+    assert not any(q.casefold().endswith((" phổ", " đường")) for q in queries)
+
+
+@pytest.mark.asyncio
+async def test_stream_free_web_research_executes_sanitized_custom_queries():
+    from types import SimpleNamespace
+    from app.services.free_web_research import stream_free_web_research
+
+    executed = []
+
+    class Provider:
+        async def search(self, query, limit=10):
+            executed.append(query)
+            return SimpleNamespace(results=[], errors=())
+
+    settings = SimpleNamespace(
+        OFFICIAL_WEB_RESEARCH_ENABLED=True,
+        FREE_WEB_RESEARCH_ENABLED=True,
+        FREE_WEB_RESEARCH_TOTAL_BUDGET_SECONDS=5.0,
+        FREE_WEB_RESEARCH_DISCOVERY_BUDGET_SECONDS=3.0,
+        FREE_WEB_RESEARCH_READ_BUDGET_SECONDS=2.0,
+        FREE_WEB_RESEARCH_PROVIDER_TIMEOUT_SECONDS=2.0,
+        FREE_WEB_RESEARCH_NETWORK_CONCURRENCY=2,
+    )
+
+    events = [
+        e
+        async for e in stream_free_web_research(
+            "Câu hỏi ban đầu",
+            provider=Provider(),
+            settings=settings,
+            custom_queries=[
+                "  Nghị định   168/2024/NĐ-CP  ",
+                "xử phạt giao thông đường bộ",
+                "xử phạt giao thông đường bộ",
+                "   ",
+            ],
+        )
+    ]
+    assert executed == ["Nghị định 168/2024/NĐ-CP", "xử phạt giao thông đường bộ"]
+    assert any(e["type"] == "terminal" for e in events)
+
+
+

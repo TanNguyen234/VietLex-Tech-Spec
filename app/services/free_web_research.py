@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import unicodedata
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -152,6 +153,84 @@ def _official_title_families(question: str) -> list[str]:
     return selected
 
 
+_FALLBACK_STOPWORDS_ACCENTED = frozenset(
+    "à ai anh ấy bà bạn bằng bị bởi các cái cho chưa chỉ chủ có cùng của đã đang đây để đến đều đó đồng được em gì giữa hai hay hơn họ hỏi khi không là lại làm lên liệu mà mọi một mức này nếu ngày nhận nhiều như nữa ở phải phần qua quy ra rất rồi sau sẽ số sự tại theo thì tháng thế thôi tôi trăm trong triệu từ từng tý việc với vừa và vẫn vì vấn đề văn bản pháp luật xuống định".split()
+)
+_FALLBACK_STOPWORDS_FOLDED = frozenset(
+    "ai anh ba ban bang bi boi cac cai cho chua chi co cung cua da dang day de den deu do dong duoc em gi giua hai hay hon ho hoi khi khong la lai lam len lieu moi mot muc nay neu ngay nhan nhieu nhu nua o phai phan qua quy ra rat roi sau se so su tai theo thi thang the thoi toi tram trong trieu tu tung viec voi vua va van vi xuong dinh".split()
+)
+_PROPER_SURNAMES = frozenset(
+    {"nguyen", "tran", "le", "pham", "hoang", "huynh", "phan", "vu", "vo", "dang", "bui", "do", "ho", "ngo", "duong", "ly", "dinh", "truong"}
+)
+
+
+def _is_fallback_stopword(original: str, term: str, *, has_diacritics: bool) -> bool:
+    word_nfc = unicodedata.normalize("NFC", original).casefold()
+    if has_diacritics:
+        return word_nfc in _FALLBACK_STOPWORDS_ACCENTED
+    return term in _FALLBACK_STOPWORDS_FOLDED
+
+
+_COMPOUND_LEFT = frozenset({
+    "đường", "vi", "hành", "phổ", "hiệu", "lao", "hợp", "hình", "dân",
+    "ma", "nồng", "tốc", "giấy", "bảo", "doanh", "nhà", "xử", "thương",
+    "đất", "xây", "an", "giao", "công", "phương", "tai", "trợ", "thuế",
+    "chấm", "thử", "khấu", "tiền", "kỷ", "sở", "tranh", "điều", "ngoại",
+})
+_COMPOUND_PAIRS = frozenset({
+    ("đường", "bộ"), ("vi", "phạm"), ("hành", "vi"), ("hành", "chính"),
+    ("phổ", "biến"), ("hiệu", "lực"), ("lao", "động"), ("hợp", "đồng"),
+    ("hình", "sự"), ("dân", "sự"), ("ma", "túy"), ("nồng", "độ"),
+    ("tốc", "độ"), ("giấy", "phép"), ("bảo", "hiểm"), ("doanh", "nghiệp"),
+    ("nhà", "nước"), ("xử", "phạt"), ("thương", "mại"), ("đất", "đai"),
+    ("xây", "dựng"), ("an", "toàn"), ("giao", "thông"), ("công", "trình"),
+    ("phương", "tiện"), ("tai", "nạn"), ("trợ", "cấp"), ("chấm", "dứt"),
+    ("thử", "việc"), ("khấu", "trừ"), ("tiền", "lương"), ("kỷ", "luật"),
+    ("sở", "hữu"), ("tranh", "chấp"), ("điều", "kiện"), ("ngoại", "lệ"),
+})
+
+
+def _trim_vietnamese_anchor(tokens: list[str], limit: int) -> list[str]:
+    if limit <= 0 or not tokens:
+        return []
+    sliced = list(tokens[:limit])
+    while len(sliced) > 2:
+        last_folded = fold_topic_text(sliced[-1])
+        next_index = len(sliced)
+        if next_index < len(tokens):
+            next_folded = fold_topic_text(tokens[next_index])
+            if (last_folded, next_folded) in _COMPOUND_PAIRS:
+                sliced.pop()
+                continue
+        if last_folded in _COMPOUND_LEFT and next_index < len(tokens):
+            # Avoid ending an anchor on an orphaned compound prefix like "phổ" or "đường".
+            sliced.pop()
+            continue
+        break
+    return sliced
+
+
+def sanitize_custom_queries(raw_queries: list[str] | tuple[str, ...] | None) -> list[str]:
+    if not raw_queries:
+        return []
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for raw in raw_queries:
+        query = _SPACE.sub(" ", str(raw or "")).strip()[:160]
+        if not query:
+            continue
+        word_count = len(re.findall(r"[^\W_]+", query, flags=re.UNICODE))
+        if word_count > 10:
+            query = " ".join(query.split()[:10])
+        key = query.casefold()
+        if key not in seen:
+            seen.add(key)
+            cleaned.append(query)
+        if len(cleaned) >= _MAX_QUERIES:
+            break
+    return cleaned
+
+
 def _fallback_seed_topics(question: str, plan) -> list[str]:
     """Use a sanitized deterministic seed when the curated topic lexicon misses."""
     folded = fold_topic_text(question)
@@ -171,22 +250,37 @@ def _fallback_seed_topics(question: str, plan) -> list[str]:
         safe_question,
         flags=re.IGNORECASE,
     )
-    rescue = set(local_rescue_terms(safe_question, limit=32))
+    has_diacritics = any(ord(ch) > 127 for ch in safe_question)
     raw_words = list(re.finditer(r"[^\W\d_]+", safe_question, flags=re.UNICODE))
     normalized = [fold_topic_text(match.group(0)) for match in raw_words]
     selected: list[str] = []
-    seed_words = set(local_rescue_terms(plan.steps[0].query, limit=8))
     for index, (match, term) in enumerate(zip(raw_words, normalized)):
-        if term not in seed_words or term not in rescue or term in selected:
+        if not term:
             continue
-        # Properly capitalized noninitial tokens are likely names or locations.
+        if (
+            len(selected) >= 2
+            and fold_topic_text(selected[-1]) == term
+            and fold_topic_text(selected[-2]) == term
+        ):
+            continue
         original = match.group(0)
-        if original[:1].isupper() and original[1:].islower():
+        word_nfc = unicodedata.normalize("NFC", original).casefold()
+        next_is_cap = (
+            index + 1 < len(raw_words)
+            and raw_words[index + 1].group(0)[:1].isupper()
+        )
+        # Skip non-initial capitalized proper nouns (likely personal names/locations),
+        # and skip an initial token only when it looks like a surname followed by a name.
+        if index == 0 and term in _PROPER_SURNAMES and next_is_cap:
             continue
-        if len(term) < 3:
+        if index > 0 and original[:1].isupper() and original[1:].islower():
+            continue
+        if _is_fallback_stopword(original, term, has_diacritics=has_diacritics):
+            continue
+        if len(term) < 2 and word_nfc not in {"y", "ô"}:
             continue
         selected.append(original)
-        if len(selected) >= 4:
+        if len(selected) >= 8:
             break
     return selected if len(selected) >= 2 else []
 
@@ -234,7 +328,7 @@ def build_free_web_queries(question: str) -> list[str]:
             result.extend(phrase_words)
         return result
 
-    core = words(focused_phrases, 8)
+    core = _trim_vietnamese_anchor(words(focused_phrases, 8), 8)
     anchor = words(focused_phrases, 6)
     if not anchor:
         return []
@@ -268,24 +362,62 @@ def build_free_web_queries(question: str) -> list[str]:
             family_subject = words(focused_phrases[:1], family_budget)
         add_query(" ".join([*family_subject, *family_words]))
     for intent in ("điều kiện", "ngoại lệ", "sửa đổi hiệu lực", "văn bản chính thức"):
-        add_query(" ".join([*anchor, intent]))
+        intent_words = intent.split()
+        max_anchor_words = max(2, 8 - len(intent_words))
+        bounded_anchor = _trim_vietnamese_anchor(anchor, max_anchor_words)
+        add_query(" ".join([*bounded_anchor, *intent_words]))
         if len(query_values) >= _MAX_QUERIES:
             break
     return query_values
+
+
+def _fallback_rank_terms(question: str) -> tuple[str, tuple[str, ...]]:
+    clean = _clean_question(question)
+    if not clean:
+        return "", ()
+    plan = build_research_plan(clean)
+    seeds = _fallback_seed_topics(clean, plan)
+    folded_terms = tuple(
+        term for term in (fold_topic_text(item) for item in seeds) if term
+    )
+    if len(folded_terms) < 2:
+        return "", ()
+    return " ".join(folded_terms), folded_terms
 
 
 def _candidate_rank(record: dict[str, str], question: str) -> tuple[int, str]:
     title = fold_topic_text(record.get("title", ""))
     snippet = fold_topic_text(record.get("discovery_snippet", ""))
     score = sum(2 for family in _official_title_families(question) if fold_topic_text(family) in title)
-    for phrase in _official_topics(question):
-        normalized = fold_topic_text(phrase)
-        if len(normalized.split()) > 1:
-            score += 6 if normalized in title else 0
-            score += 3 if normalized in snippet else 0
-        else:
-            # A broad one-word match such as "lương" is weak metadata evidence.
-            score += 1 if normalized in title else 0
+    official_phrases = _official_topics(question)
+    if official_phrases:
+        for phrase in official_phrases:
+            normalized = fold_topic_text(phrase)
+            if len(normalized.split()) > 1:
+                score += 6 if normalized in title else 0
+                score += 3 if normalized in snippet else 0
+            else:
+                # A broad one-word match such as "lương" is weak metadata evidence.
+                score += 1 if normalized in title else 0
+    else:
+        fallback_phrase, fallback_terms = _fallback_rank_terms(question)
+        if fallback_phrase:
+            if fallback_phrase in title:
+                score += 6
+            elif fallback_phrase in snippet:
+                score += 3
+            title_hits = sum(
+                1
+                for term in fallback_terms
+                if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", title)
+            )
+            combined_hits = sum(
+                1
+                for term in fallback_terms
+                if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", f"{title} {snippet}")
+            )
+            if combined_hits >= 2:
+                score += title_hits * 2 + (combined_hits - title_hits)
     if record.get("document_number"):
         number = str(record["document_number"]).casefold().replace(" ", "")
         if number in _clean_question(question).casefold().replace(" ", ""):
@@ -296,12 +428,13 @@ def _candidate_rank(record: dict[str, str], question: str) -> tuple[int, str]:
 class _BoundedProvider:
     """Apply one shared network gate and a hard per-provider wall timeout."""
 
-    def __init__(self, provider, timeout: float):
+    def __init__(self, provider, timeout: float, semaphore: asyncio.Semaphore | None = None):
         self.provider = provider
         self.timeout = min(10.0, max(0.05, float(timeout)))
+        self.semaphore = semaphore if semaphore is not None else _NETWORK_SEMAPHORE
 
     async def search(self, query: str, *, limit: int = 3, **kwargs: Any):
-        async with _NETWORK_SEMAPHORE:
+        async with self.semaphore:
             async with asyncio.timeout(self.timeout):
                 return await self.provider.search(query, limit=limit, **kwargs)
 
@@ -316,19 +449,43 @@ def _configured_provider(settings):
         10.0,
         float(getattr(settings, "FREE_WEB_RESEARCH_PROVIDER_TIMEOUT_SECONDS", 10.0)),
     )
+    # Keep inner provider timeouts strictly below stream_free_web_research's
+    # per-query timeout so slow portals never cancel completed Tavily results.
+    inner_timeout = max(
+        0.05,
+        min(timeout * 0.7, timeout - (0.3 if timeout <= 2.0 else 1.5)),
+    )
+    federated_wait = max(
+        0.05,
+        min(timeout * 0.85, timeout - (0.15 if timeout <= 2.0 else 0.8)),
+    )
+    portal_gate = asyncio.Semaphore(_NETWORK_CONCURRENCY)
+    tavily_gate = asyncio.Semaphore(_NETWORK_CONCURRENCY)
     tavily = (
-        _BoundedProvider(TavilyOfficialClient(settings=settings), timeout)
+        _BoundedProvider(
+            TavilyOfficialClient(settings=settings),
+            inner_timeout,
+            semaphore=tavily_gate,
+        )
         if is_tavily_search_enabled(settings)
         else None
     )
-    timeouts = {"chinhphu": timeout, "congbao": timeout}
+    timeouts = {"chinhphu": inner_timeout, "congbao": inner_timeout}
     if tavily is not None:
-        timeouts["tavily"] = timeout
+        timeouts["tavily"] = inner_timeout
     return FederatedOfficialClient(
-        portal=_BoundedProvider(OfficialPortalClient(settings=settings), timeout),
-        gazette=_BoundedProvider(CongBaoClient(settings=settings), timeout),
+        portal=_BoundedProvider(
+            OfficialPortalClient(settings=settings),
+            inner_timeout,
+            semaphore=portal_gate,
+        ),
+        gazette=_BoundedProvider(
+            CongBaoClient(settings=settings),
+            inner_timeout,
+            semaphore=portal_gate,
+        ),
         tavily=tavily,
-        max_wait_seconds=timeout,
+        max_wait_seconds=federated_wait,
         provider_timeouts=timeouts,
     )
 
@@ -545,6 +702,7 @@ async def stream_free_web_research(
     owner_scope: str = "",
     cached_sources: list[dict[str, Any]] | None = None,
     refresh: bool = False,
+    custom_queries: list[str] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     """Yield actual bounded discovery/read events; the route checkpoints each."""
     settings = settings or get_settings()
@@ -553,7 +711,7 @@ async def stream_free_web_research(
     ):
         raise FreeWebResearchDisabled("free_official_research_disabled")
     clean_question = _clean_question(question)
-    queries = build_free_web_queries(clean_question)
+    queries = sanitize_custom_queries(custom_queries) or build_free_web_queries(clean_question)
     if not queries:
         yield {"type": "terminal", "status": "failed", "error_kind": "question_required"}
         return
