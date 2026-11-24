@@ -65,6 +65,21 @@ LEGAL_TOPIC_PHRASES = (
     "tạm giam",
     "tạm giữ",
     "lãi suất",
+    "phòng chống ma túy",
+    "ma túy",
+    "nồng độ cồn",
+    "an toàn giao thông",
+    "giao thông đường bộ",
+    "phòng cháy chữa cháy",
+    "an ninh mạng",
+    "bảo vệ người tiêu dùng",
+    "bảo hiểm y tế",
+    "thương mại điện tử",
+    "đấu thầu",
+    "an toàn thực phẩm",
+    "vi phạm giao thông đường bộ",
+    "hành vi vi phạm giao thông",
+    "xử phạt vi phạm hành chính",
 )
 
 # Only curated phrases leave the process; personal narrative never does.

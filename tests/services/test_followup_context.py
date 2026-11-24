@@ -77,3 +77,54 @@ async def test_followup_database_read_is_recent_bounded_and_owner_scoped(monkeyp
     assert collection.find.call_args.args[1] == {'user_query': 1, 'timestamp': 1}
     cursor.sort.assert_called_once_with('timestamp', -1)
     cursor.to_list.assert_awaited_once_with(length=8)
+
+
+def test_followup_carries_out_of_lexicon_topic_and_multi_turn_chain():
+    history = [
+        {
+            'user_query': (
+                'Mức phạt nồng độ cồn đối với người lái xe ô tô và xe máy '
+                'theo Nghị định 168/2024/NĐ-CP?'
+            ),
+            'bot_response': 'UNTRUSTED ASSISTANT ANSWER',
+        },
+        {
+            'user_query': 'Vậy trường hợp không dùng rượu bia nhưng có cồn thì có bị phạt không?',
+            'bot_response': 'UNTRUSTED ASSISTANT ANSWER 2',
+        },
+    ]
+    ctx2 = followup_context(
+        'Vậy trường hợp không dùng rượu bia nhưng có cồn thì có bị phạt không?',
+        history[:1],
+    )
+    assert ctx2 is not None
+    assert '168/2024/NĐ-CP' in ctx2
+
+    ctx3 = followup_context(
+        'Còn nếu phương tiện điều khiển là xe đạp thì sao?',
+        history,
+    )
+    assert ctx3 is not None
+    assert '168/2024/NĐ-CP' in ctx3
+    assert 'rượu bia' in ctx3
+    assert 'UNTRUSTED' not in ctx3
+
+    unseen_history = [
+        {'user_query': 'Quy định xử lý chứng khoán phái sinh bị thao túng là gì?'},
+    ]
+    unseen_ctx = followup_context('Còn trường hợp giao dịch nội gián thì sao?', unseen_history)
+    assert unseen_ctx == unseen_history[0]['user_query']
+
+
+@pytest.mark.parametrize(
+    'query',
+    [
+        'Còn trường hợp không đồng ý thì sao?',
+        'Giải thích thêm điều khoản này giúp tôi.',
+        'Nếu trường hợp đó có ngoại lệ thì xử lý thế nào?',
+    ],
+)
+def test_natural_vietnamese_followup_cues_detected(query):
+    assert is_explicit_followup(query)
+    assert followup_context(query, [{'user_query': 'Khác.'}]) is None
+

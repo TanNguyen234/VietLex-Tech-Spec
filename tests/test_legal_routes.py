@@ -377,3 +377,107 @@ def test_search_and_reader_expose_datalists_optional_as_of_outline_filter_and_wi
     pinned = save.await_args.args[1]
     assert pinned["excerpt"] == long_article[3500 : 3500 + 4000]
     assert "· đoạn 2" in pinned["citation"]
+
+
+def test_api_legal_search_returns_metadata_and_body_json(monkeypatch):
+    import app.api.legal_routes as routes
+
+    client = _client(monkeypatch)
+    empty = client.get("/api/legal/search", params={"q": "   "})
+    assert empty.status_code == 200
+    assert empty.headers["cache-control"] == "no-store"
+    assert empty.json()["results"] == []
+
+    meta = client.get("/api/legal/search", params={"q": "lao", "scope": "metadata", "limit": 5})
+    assert meta.status_code == 200
+    assert meta.headers["cache-control"] == "no-store"
+    payload = meta.json()
+    assert payload["results"][0]["document_id"] == 7
+    assert payload["results"][0]["document_number"] == "45/2019/QH14"
+
+    routes.browser.search_body = lambda query, filters=None, limit=8, offset=0: [
+        {
+            "document_id": 7,
+            "document_number": "45/2019/QH14",
+            "title": "Bộ luật Lao động 2019",
+            "legal_type": "Bộ luật",
+            "issuing_authority": "Quốc hội",
+            "issuance_date": "2019-11-20",
+            "section_id": "section-2",
+            "section_title": "Điều 25. Thời gian thử việc",
+            "snippet": "Thời gian thử việc do hai bên thỏa thuận",
+        }
+    ]
+    body_res = client.get("/api/legal/search", params={"q": "thử việc", "scope": "body", "limit": 5})
+    assert body_res.status_code == 200
+    assert body_res.json()["results"][0]["section_id"] == "section-2"
+
+    def missing_body(*args, **kwargs):
+        raise routes.BodySearchUnavailable("missing index")
+
+    routes.browser.search_body = missing_body
+    body_503 = client.get("/api/legal/search", params={"q": "thử việc", "scope": "body"})
+    assert body_503.status_code == 503
+    assert body_503.json()["detail"] == "body_search_unavailable"
+
+    def offline(*args, **kwargs):
+        raise routes.LegalBrowserBackendError("offline")
+
+    routes.browser.search = offline
+    meta_503 = client.get("/api/legal/search", params={"q": "lao"})
+    assert meta_503.status_code == 503
+    assert meta_503.json()["detail"] == "legal_backend_unavailable"
+
+
+def test_pin_document_directly_resolves_first_section_and_enforces_owner(monkeypatch):
+    from unittest.mock import AsyncMock
+    from app.api import workspace_routes
+    from app.api.dependencies import verify_csrf
+    import app.api.legal_routes as routes
+
+    _client(monkeypatch)
+    app = FastAPI()
+    app.include_router(routes.router)
+    app.dependency_overrides[verify_csrf] = lambda: "ok"
+    get_ws = AsyncMock(return_value={"workspace_id": "w-1"})
+    monkeypatch.setattr(workspace_routes, "get_workspace", get_ws)
+    save = AsyncMock(return_value=True)
+    monkeypatch.setattr(workspace_routes, "pin_workspace_evidence", save)
+    pin_client = TestClient(app)
+
+    ok_res = pin_client.post(
+        "/documents/7/pin",
+        data={"workspace_id": "w-1", "note": "Nguồn chính"},
+    )
+    assert ok_res.status_code == 200
+    assert ok_res.json()["status"] == "pinned"
+    pinned = save.await_args.args[1]
+    assert pinned["document_id"] == 7
+    assert pinned["source_kind"] == "legal_evidence"
+    assert pinned["excerpt"] == "Điều 25. Thời gian thử việc"
+    assert pinned["note"] == "Nguồn chính"
+
+    save.return_value = False
+    dup_res = pin_client.post("/documents/7/pin", data={"workspace_id": "w-1"})
+    assert dup_res.status_code == 409
+    assert dup_res.json()["detail"] == "duplicate_or_workspace_limit"
+
+    assert pin_client.post("/documents/999/pin", data={"workspace_id": "w-1"}).status_code == 404
+
+    get_ws.return_value = None
+    assert pin_client.post("/documents/7/pin", data={"workspace_id": "other"}).status_code == 404
+
+
+def test_search_page_exposes_pin_button_dialog_and_preserves_workspace_id(monkeypatch):
+    import re
+
+    client = _client(monkeypatch)
+    resp = client.get("/search", params={"q": "lao", "workspace_id": "w-1"})
+    assert resp.status_code == 200
+    assert resp.headers["cache-control"] == "no-store"
+    assert 'data-workspace-id="w-1"' in resp.text
+    assert 'data-csrf-token="' in resp.text
+    assert 'data-action="pin-search-result"' in resp.text
+    assert 'id="search-pin-dialog"' in resp.text
+    assert re.search(r"\s(?:style|on[a-z]+)=", resp.text, re.I) is None
+

@@ -2294,7 +2294,12 @@ async def get_session_history(
                 else []
             ),
             "show_recovery": (
-                (message.get("request_status") or "ok") not in _NON_RECOVERY_STATUSES
+                (
+                    (message.get("metrics") or {}).get("request_status")
+                    or message.get("request_status")
+                    or "ok"
+                )
+                not in _NON_RECOVERY_STATUSES
             ),
         }
         for message in raw_messages

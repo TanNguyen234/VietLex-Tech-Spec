@@ -235,3 +235,37 @@ def test_registry_admin_enforces_workspace_owner_isolation_and_excludes_withdraw
     assert "/workspaces/ws-admin-owned/analyses/rev-pending/publish-legal-effect" in resp.text
     assert "rev-withdrawn" not in resp.text
 
+
+def test_legal_status_shows_corpus_document_link_and_helpful_empty_state(
+    client, monkeypatch
+):
+    from types import SimpleNamespace
+    import app.api.legal_routes as legal_routes
+
+    monkeypatch.setattr(
+        "app.api.legal_registry_routes.registry_records",
+        AsyncMock(return_value=[]),
+    )
+    match_doc = SimpleNamespace(
+        document_id=7,
+        document_number="45/2019/QH14",
+        title="Bộ luật Lao động 2019",
+        legal_type="Bộ luật",
+        issuing_authority="Quốc hội",
+        issuance_date="2019-11-20",
+        source_url="https://vbpl.vn/45-2019",
+    )
+    monkeypatch.setattr(
+        legal_routes,
+        "_get_browser",
+        lambda: SimpleNamespace(search=lambda q, limit=5: [match_doc] if "45/2019/QH14" in q else []),
+    )
+
+    resp = client.get("/legal-status?document_number=45/2019/QH14&as_of=2026-11-24")
+    assert resp.status_code == 200
+    assert "/documents/7" in resp.text
+    assert "Bộ luật Lao động 2019" in resp.text
+    assert "/workspaces?question=" in resp.text
+    assert "Chưa có sự kiện hiệu lực nào được duyệt" in resp.text
+
+

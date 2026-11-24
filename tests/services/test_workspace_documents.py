@@ -164,3 +164,79 @@ async def test_contract_review_rejects_unknown_references_and_marks_missing_law(
     invalid_law.findings[0].legal_evidence_ids = ["forged"]
     with pytest.raises(ValueError, match="invalid_evidence_reference"):
         normalize_contract_review(invalid_law, {"clause-1"}, {"selected"})
+
+
+@pytest.mark.parametrize(
+    ("filename", "body"),
+    [
+        (
+            "bai-tap-ve-nha.txt",
+            "Bài tập về nhà môn Toán\nCâu 1: Giải phương trình bậc hai x^2 - 5x + 6 = 0.\nCâu 2: Tính tích phân và đạo hàm hàm số.",
+        ),
+        (
+            "nau-an.txt",
+            "Công thức nấu ăn phở bò cuối tuần\nNguyên liệu gồm xương ống bò, hành tây, gừng nướng, hoa hồi và quế chi.",
+        ),
+        (
+            "spam.txt",
+            "asdf asdf asdf asdf asdf asdf asdf asdf asdf asdf",
+        ),
+        (
+            "du-lich.txt",
+            (
+                "Hôm nay trời rất đẹp nên gia đình tôi đi du lịch biển chơi cuối tuần. "
+                "Buổi sáng chúng tôi tắm nắng, ăn hải sản nướng, uống nước dừa mát lạnh và "
+                "ngắm hoàng hôn trên bãi cát trắng rồi chụp thật nhiều ảnh kỷ niệm."
+            ),
+        ),
+    ],
+)
+def test_extract_workspace_document_rejects_junk_or_off_topic_files(filename, body) -> None:
+    from app.services.workspace_documents import (
+        DocumentExtractionError,
+        extract_workspace_document,
+    )
+
+    with pytest.raises(DocumentExtractionError, match="non_legal_document"):
+        extract_workspace_document(filename, "text/plain", body.encode("utf-8"))
+
+
+def test_extract_workspace_document_accepts_english_nda_and_vietnamese_labor_policy() -> None:
+    from app.services.workspace_documents import extract_workspace_document
+
+    nda = (
+        "MUTUAL NON-DISCLOSURE AGREEMENT\n"
+        "Article 1. Confidential Information.\n"
+        "Party A and Party B agree to protect proprietary terms and liability under governing law."
+    )
+    res_en = extract_workspace_document("mutual-nda.txt", "text/plain", nda.encode("utf-8"))
+    assert res_en.clauses
+
+    policy = (
+        "NỘI QUY LAO ĐỘNG CÔNG TY\n"
+        "Người lao động làm việc đủ thời giờ theo thỏa thuận với người sử dụng lao động "
+        "và tuân thủ quy định kỷ luật, tiền lương, bảo hiểm."
+    )
+    res_vi = extract_workspace_document("noi-quy.txt", "text/plain", policy.encode("utf-8"))
+    assert res_vi.clauses
+
+
+def test_assess_legal_document_relevance_rejects_short_math_homework_excerpt() -> None:
+    from app.services.workspace_documents import assess_legal_document_relevance
+
+    math_res = assess_legal_document_relevance(
+        "",
+        "Giải phương trình bậc hai x^2 - 5x + 6 = 0 và tính diện tích tam giác cân.",
+        allow_short_excerpt=True,
+    )
+    assert math_res.relevant is False
+    assert math_res.reason == "off_topic_homework_or_junk"
+
+    legal_res = assess_legal_document_relevance(
+        "",
+        "Người lao động có quyền đơn phương chấm dứt hợp đồng lao động theo Điều 35.",
+        allow_short_excerpt=True,
+    )
+    assert legal_res.relevant is True
+
+

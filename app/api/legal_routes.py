@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import re
 from datetime import date
 from app.legal_registry_database import registry_records_batch, RegistryUnavailable
 from app.services.legal_registry import registry_view, STATUS_LABELS
@@ -22,7 +23,7 @@ from app.services.document_structure import (
 )
 from app.services.source_quality import assess_source_quality
 from app.services.body_search import BodySearchUnavailable
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from app.paths import APP_ROOT
 
@@ -85,13 +86,136 @@ async def _registry_context(numbers, day):
     return {"registry_results": results, "registry_error": error, "as_of": day, "status_labels": STATUS_LABELS}
 
 
+def _serialize_search_result(item: Any, *, scope: str) -> dict[str, Any]:
+    is_mapping = isinstance(item, dict)
+    get_val = (lambda key, default="": item.get(key, default)) if is_mapping else (
+        lambda key, default="": getattr(item, key, default)
+    )
+    snippet = ""
+    if scope == "body":
+        raw_snippet = get_val("snippet", "")
+        if raw_snippet:
+            snippet = str(raw_snippet)
+        else:
+            parts = get_val("snippet_parts", []) or []
+            snippet = "".join(
+                str(part.get("text", "") if isinstance(part, dict) else getattr(part, "text", ""))
+                for part in parts
+            )
+    return {
+        "document_id": int(get_val("document_id", 0)),
+        "document_number": str(get_val("document_number", "") or ""),
+        "title": str(get_val("title", "") or ""),
+        "legal_type": str(get_val("legal_type", "") or ""),
+        "issuing_authority": str(get_val("issuing_authority", "") or ""),
+        "issuance_date": str(get_val("issuance_date", "") or ""),
+        "section_id": str(get_val("section_id", "") or "") if scope == "body" else "",
+        "section_title": str(get_val("section_title", "") or "") if scope == "body" else "",
+        "snippet": snippet,
+    }
+
+
+def _build_pin_evidence(
+    document_id: int,
+    document: Any,
+    section: dict[str, Any],
+    excerpt_text: str,
+    *,
+    note: str,
+    window_index: int | None = None,
+    window_start: int = 0,
+) -> dict[str, Any]:
+    metadata = document.metadata
+    section_id = section["id"]
+    if window_index is not None:
+        citation = f"{metadata.document_number} · {section['title']} · đoạn {window_index}"
+        digest_seed = f"{document_id}:{section_id}:{window_start}:{excerpt_text}"
+    else:
+        citation = f"{metadata.document_number} · {section['title']}"
+        digest_seed = f"{document_id}:{section_id}:{excerpt_text}"
+    return {
+        "evidence_id": hashlib.sha256(digest_seed.encode()).hexdigest()[:24],
+        "document_id": document_id,
+        "document_number": metadata.document_number,
+        "title": metadata.title,
+        "citation": citation,
+        "source_url": _safe_source_url(metadata.source_url),
+        "original": excerpt_text,
+        "excerpt": excerpt_text,
+        "note": note.strip(),
+        "trace_id": f"document-{document_id}",
+        "source_kind": "legal_evidence",
+        "introduced_by_claim": "",
+        "section_id": section_id,
+    }
+
+
+@router.get("/api/legal/search")
+@limiter.limit(get_settings().SESSION_RATE_LIMIT)
+async def api_legal_search(
+    request: Request,
+    q: str = Query("", max_length=200),
+    scope: Literal["metadata", "body"] = "metadata",
+    limit: int = Query(8, ge=1, le=20),
+):
+    query = q.strip()[:200]
+    current = _get_browser()
+    body_available = (
+        bool(await asyncio.to_thread(current.body_coverage))
+        if hasattr(current, "body_coverage")
+        else False
+    )
+    if not query:
+        return JSONResponse(
+            {
+                "query": "",
+                "scope": scope,
+                "body_available": body_available,
+                "results": [],
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+    try:
+        if scope == "body":
+            raw_results = await asyncio.to_thread(
+                current.search_body, query, filters=SearchFilters(), limit=limit, offset=0
+            )
+        else:
+            raw_results = await asyncio.to_thread(current.search, query, limit)
+    except BodySearchUnavailable:
+        return JSONResponse(
+            {"detail": "body_search_unavailable"},
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+        )
+    except LegalBrowserBackendError:
+        return JSONResponse(
+            {"detail": "legal_backend_unavailable"},
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+        )
+    serialized = [_serialize_search_result(item, scope=scope) for item in list(raw_results)[:limit]]
+    return JSONResponse(
+        {
+            "query": query,
+            "scope": scope,
+            "body_available": body_available,
+            "results": serialized,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @router.get("/search", response_class=HTMLResponse)
 async def legal_search(request: Request, q: str = "", legal_type: str = Query("", max_length=100),
                        authority: str = Query("", max_length=200), issued_from: str = "", issued_to: str = "", sort: str = "default",
                        scope: Literal["metadata", "body"] = "metadata", offset: int = Query(0, ge=0, le=1000),
-                       as_of: str = Query("", max_length=10), sector: str = Query("", max_length=100)):
+                       as_of: str = Query("", max_length=10), sector: str = Query("", max_length=100),
+                       workspace_id: str = Query("", max_length=100)):
     day = _registry_day(as_of)
     query = q.strip()[:200]
+    raw_ws = workspace_id.strip()
+    active_workspace_id = raw_ws if re.fullmatch(r"[A-Za-z0-9-]{1,100}", raw_ws) else ""
     try:
         filters = SearchFilters(legal_type.strip(), authority.strip(), issued_from, issued_to, sort, sector.strip())
     except ValueError:
@@ -124,11 +248,13 @@ async def legal_search(request: Request, q: str = "", legal_type: str = Query(""
         return _legal_unavailable(request, "Chưa truy cập được chỉ mục toàn văn trong môi trường này.", query=query, body_missing=True)
     except LegalBrowserBackendError:
         return _legal_unavailable(request, "Kho văn bản hiện chưa kết nối được. Chưa thể trả kết quả tra cứu từ kho này.", query=query)
-    return templates.TemplateResponse(
+    from app.api.workspace_routes import _workspace_page
+    return _workspace_page(
         request,
         "legal_search.html",
         {"query": query, "results": results, "filters": filters, "scope": scope, "body_coverage": coverage,
          "next_page": next_page, "previous_page": previous_page, "as_of_query": as_of,
+         "active_workspace_id": active_workspace_id,
          "currency_note": currency_note, "format_citation": format_citation,
          **await _registry_context([result["document_number"] if scope == "body" else result.document_number for result in results], day)},
     )
@@ -205,25 +331,84 @@ async def pin_document_section(
     )
     if not excerpt_text.strip():
         raise HTTPException(422, "empty_section_window")
-    metadata = document.metadata
-    if len(full_text) > SECTION_WINDOW_MAX:
-        window_index = (window_start // SECTION_WINDOW_STEP) + 1
-        citation = f"{metadata.document_number} · {section['title']} · đoạn {window_index}"
-        digest_seed = f"{document_id}:{section_id}:{window_start}:{excerpt_text}"
-    else:
-        citation = f"{metadata.document_number} · {section['title']}"
-        digest_seed = f"{document_id}:{section_id}:{excerpt_text}"
-    evidence = {
-        "evidence_id": hashlib.sha256(digest_seed.encode()).hexdigest()[:24],
-        "document_id": document_id, "document_number": metadata.document_number,
-        "title": metadata.title, "citation": citation, "source_url": _safe_source_url(metadata.source_url),
-        "original": excerpt_text, "excerpt": excerpt_text, "note": note.strip(),
-        "trace_id": f"document-{document_id}", "source_kind": "legal_evidence",
-        "introduced_by_claim": "", "section_id": section_id,
-    }
+    window_index = (window_start // SECTION_WINDOW_STEP) + 1 if len(full_text) > SECTION_WINDOW_MAX else None
+    evidence = _build_pin_evidence(
+        document_id,
+        document,
+        section,
+        excerpt_text,
+        note=note,
+        window_index=window_index,
+        window_start=window_start,
+    )
     if not await workspaces.pin_workspace_evidence(workspace_id, evidence, client_id, user_id=user_id):
         raise HTTPException(409, "duplicate_or_workspace_limit")
     return {"status": "pinned"}
+
+
+@router.post("/documents/{document_id}/pin")
+@limiter.limit(get_settings().SESSION_RATE_LIMIT)
+async def pin_document_directly(
+    request: Request,
+    document_id: int,
+    workspace_id: str = Form(..., max_length=100),
+    note: str = Form("", max_length=500),
+    section_id: str = Form("", max_length=100),
+    _csrf: str = Depends(verify_csrf),
+    current_user=Depends(optional_user),
+):
+    from app.api import workspace_routes as workspaces
+
+    _, client_id, user_id = await workspaces._owned_workspace(
+        request, workspace_id, current_user
+    )
+    if document_id < 0:
+        raise HTTPException(status_code=404, detail="Document not found")
+    try:
+        document = await asyncio.to_thread(_get_browser().get_document, document_id)
+    except LegalBrowserBackendError:
+        raise HTTPException(503, "Không đọc được văn bản nguồn.") from None
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+    readers = reader_sections(document.content)
+    all_sections = [*readers, *document_sections(document.content)]
+    target_section_id = section_id.strip()
+    chosen = (
+        next((item for item in all_sections if item["id"] == target_section_id), None)
+        if target_section_id
+        else None
+    )
+    if chosen is None:
+        chosen = next((item for item in readers if (item.get("text") or "").strip()), None)
+    if chosen is None:
+        chosen = {
+            "id": "section-1",
+            "title": document.metadata.title,
+            "text": (document.content or "").strip(),
+        }
+
+    metadata = document.metadata
+    excerpt_text = (chosen.get("text") or "").strip()[:SECTION_WINDOW_MAX].strip()
+    if not excerpt_text:
+        excerpt_text = f"{metadata.document_number} — {metadata.title}".strip()
+
+    evidence = _build_pin_evidence(
+        document_id,
+        document,
+        chosen,
+        excerpt_text,
+        note=note,
+    )
+    if not await workspaces.pin_workspace_evidence(
+        workspace_id, evidence, client_id, user_id=user_id
+    ):
+        raise HTTPException(409, "duplicate_or_workspace_limit")
+    return {
+        "status": "pinned",
+        "evidence_id": evidence["evidence_id"],
+        "citation": evidence["citation"],
+    }
 
 
 @router.get("/privacy", response_class=HTMLResponse)

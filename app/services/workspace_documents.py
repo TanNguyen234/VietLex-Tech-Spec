@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 from io import BytesIO
 from pathlib import Path
 import re
 from typing import Literal
+import unicodedata
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
@@ -493,6 +495,108 @@ def _extract_pdf(payload: bytes, document_id: str) -> tuple[list[WorkspaceClause
         raise DocumentExtractionError("malformed_document") from None
 
 
+_LEGAL_STRUCTURE_RE = re.compile(
+    r"\b(?:dieu|khoan|chuong|muc|phu luc|article|section|clause)\s+\d+\b"
+    r"|\b\d{1,4}/\d{4}/[a-z0-9-]+\b"
+    r"|\bben\s+[ab]\b"
+)
+_LEGAL_TERMS_RE = re.compile(
+    r"\b(?:"
+    r"hop dong|phap luat|bo luat|nghi dinh|thong tu|quyet dinh|nghi quyet|chi thi|phap lenh|hien phap|"
+    r"toa an|vien kiem sat|uy ban nhan dan|cong hoa xa hoi chu nghia viet nam|"
+    r"bien ban|giay phep|giay chung nhan|don khoi kien|don khieu nai|don to cao|uy quyen|"
+    r"cam ket|thoa thuan|thanh ly|quy che|noi quy|dieu le|chinh sach|trach nhiem|boi thuong|"
+    r"phat vi pham|tranh chap|cham dut|hieu luc|nguoi lao dong|nguoi su dung lao dong|"
+    r"tien luong|thu viec|bao hiem|thue|doanh nghiep|dat dai|thue nha|dat coc|thua ke|"
+    r"di chuc|ly hon|cong chung|xu phat|vi pham|hinh su|dan su|thuong mai|"
+    r"so huu tri tue|bao mat|thanh toan|hoa don|cung cap dich vu|mua ban|cho vay|"
+    r"the chap|bao lanh|dieu khoan|quyen loi|nghia vu|pham vi|quy dinh|"
+    r"contract|agreement|terms|privacy policy|liability|indemnity|confidential|"
+    r"nda|non-disclosure|clause|party a|party b|governing law|arbitration|"
+    r"termination|warranty|compliance|regulation|statute|invoice"
+    r")\b"
+)
+_JUNK_TERMS_RE = re.compile(
+    r"\b(?:"
+    r"bai tap ve nha|bai tap lon|bai kiem tra|de kiem tra|de thi|dap an|trac nghiem|tu luan|"
+    r"mon toan|mon vat ly|mon hoa hoc|mon ngu van|mon sinh hoc|mon dia ly|mon lich su|mon tieng anh|"
+    r"giai phuong trinh|phuong trinh bac hai|he phuong trinh|bat phuong trinh|tich phan|dao ham|"
+    r"dien tich tam giac|hinh thang can|van toc trung binh|tinh dien tich|chu vi hinh|"
+    r"phan ung hoa hoc|phan tich tac pham|cam nhan ve bai tho|"
+    r"dan y bai van|ho va ten hoc sinh|truong thpt|truong thcs|truong tieu hoc|"
+    r"loi phe cua thay|loi phe cua co|homework|worksheet|midterm exam|final exam|"
+    r"multiple choice|solve for x|exercise 1|"
+    r"cong thuc nau an|nguyen lieu gom|thuc don|nhat ky ca nhan|truyen ngan|"
+    r"lorem ipsum|public static void main|console\.log"
+    r")\b"
+)
+_JUNK_FILENAME_RE = re.compile(
+    r"bai[-_ ]?tap|btvn|homework|de[-_ ]?thi|recipe|nau[-_ ]?an|lyrics",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class DocumentRelevanceResult:
+    relevant: bool
+    reason: str
+    legal_score: int
+    junk_score: int
+
+
+def _fold_relevance_text(value: str) -> str:
+    decomposed = unicodedata.normalize("NFD", str(value or "").casefold())
+    unmarked = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return re.sub(r"\s+", " ", unmarked.replace("đ", "d")).strip()
+
+
+def assess_legal_document_relevance(
+    filename: str,
+    text: str,
+    *,
+    allow_short_excerpt: bool = False,
+) -> DocumentRelevanceResult:
+    """Fast deterministic check that rejects clearly non-legal junk or homework."""
+    sample = str(text or "")[:40_000]
+    folded = _fold_relevance_text(sample)
+    words = re.findall(r"[a-z]{2,}", folded)
+
+    structure_hits = len(_LEGAL_STRUCTURE_RE.findall(folded))
+    term_hits = len(set(_LEGAL_TERMS_RE.findall(folded)))
+    legal_score = structure_hits + term_hits
+
+    junk_matches = set(_JUNK_TERMS_RE.findall(folded))
+    junk_score = len(junk_matches)
+    filename_junk = bool(_JUNK_FILENAME_RE.search(_fold_relevance_text(filename)))
+    if filename_junk:
+        junk_score += 1
+
+    # Repetitive / gibberish spam check
+    if legal_score == 0:
+        if len(words) < 3:
+            return DocumentRelevanceResult(False, "gibberish_or_noise", legal_score, junk_score)
+        if len(words) >= 8:
+            counts: dict[str, int] = {}
+            for word in words:
+                counts[word] = counts.get(word, 0) + 1
+            if max(counts.values()) / len(words) > 0.65:
+                return DocumentRelevanceResult(False, "gibberish_or_noise", legal_score, junk_score)
+        stripped_len = len(re.sub(r"\s+", "", folded))
+        alpha_len = sum(len(w) for w in words)
+        if stripped_len >= 20 and alpha_len / stripped_len < 0.30:
+            return DocumentRelevanceResult(False, "gibberish_or_noise", legal_score, junk_score)
+
+    if (junk_score >= 1 and legal_score == 0) or (
+        (junk_score >= 2 or (junk_score >= 1 and filename_junk)) and legal_score <= 1
+    ):
+        return DocumentRelevanceResult(False, "off_topic_homework_or_junk", legal_score, junk_score)
+
+    if not allow_short_excerpt and len(sample.strip()) >= 120 and len(words) >= 25 and legal_score == 0:
+        return DocumentRelevanceResult(False, "no_legal_domain_signals", legal_score, junk_score)
+
+    return DocumentRelevanceResult(True, "ok", legal_score, junk_score)
+
+
 def extract_workspace_document(
     filename: str,
     content_type: str,
@@ -546,6 +650,10 @@ def extract_workspace_document(
         raise DocumentExtractionError("empty_document")
     if extracted_characters > MAX_EXTRACTED_CHARACTERS:
         raise DocumentExtractionError("document_text_too_large")
+    combined_sample = "\n".join(f"{item.title}\n{item.text}" for item in clauses)[:40_000]
+    relevance = assess_legal_document_relevance(safe_name, combined_sample)
+    if not relevance.relevant:
+        raise DocumentExtractionError("non_legal_document")
     return ExtractedWorkspaceDocument(
         document_id=document_id,
         filename=safe_name,

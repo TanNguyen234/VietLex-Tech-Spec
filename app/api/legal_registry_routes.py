@@ -1,4 +1,5 @@
 from datetime import date
+import asyncio
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
 from app.api.dependencies import optional_user, require_admin, verify_csrf
@@ -13,11 +14,48 @@ from app.legal_registry_database import (
     withdraw_review,
     RegistryUnavailable,
 )
+from app.services.legal_effect import _normalize
 from app.services.legal_registry import publication_record, registry_view, STATUS_LABELS
 
 router = APIRouter()
 settings = get_settings()
 
+
+async def _find_corpus_matches(document_number: str, *, limit: int = 3) -> list[dict]:
+    clean = " ".join(str(document_number or "").split())[:100]
+    if not clean:
+        return []
+    try:
+        from app.api.legal_routes import _get_browser, _safe_source_url
+
+        browser = _get_browser()
+        if browser is None:
+            return []
+        raw_hits = await asyncio.to_thread(browser.search, clean, limit=8)
+    except Exception:
+        return []
+    target_norm = _normalize(clean)
+    exact: list[dict] = []
+    other: list[dict] = []
+    for item in raw_hits or ():
+        doc_id = getattr(item, "document_id", None)
+        num = str(getattr(item, "document_number", "") or "")
+        if doc_id is None:
+            continue
+        row = {
+            "document_id": doc_id,
+            "document_number": num,
+            "title": str(getattr(item, "title", "") or ""),
+            "legal_type": str(getattr(item, "legal_type", "") or ""),
+            "issuing_authority": str(getattr(item, "issuing_authority", "") or ""),
+            "issuance_date": str(getattr(item, "issuance_date", "") or ""),
+            "source_url": _safe_source_url(str(getattr(item, "source_url", "") or "")),
+        }
+        if _normalize(num) == target_norm:
+            exact.append(row)
+        else:
+            other.append(row)
+    return (exact or other)[:limit]
 
 
 @router.get("/legal-status")
@@ -34,7 +72,9 @@ async def legal_status(
     result = None
     error = None
     code = 200
+    corpus_matches: list[dict] = []
     if document_number.strip():
+        corpus_matches = await _find_corpus_matches(document_number)
         try:
             result = registry_view(
                 document_number, day, await registry_records(document_number)
@@ -51,6 +91,7 @@ async def legal_status(
             "result": result,
             "error": error,
             "status_labels": STATUS_LABELS,
+            "corpus_matches": corpus_matches,
         },
         status_code=code,
         headers={"Cache-Control": "no-store"},
