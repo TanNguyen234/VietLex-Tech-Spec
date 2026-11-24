@@ -160,7 +160,7 @@ def test_workspace_evidence_persists_across_tabs_and_admin_registry_lists_pendin
     monkeypatch,
 ) -> None:
     evidence_tpl = (ROOT / "app/templates/workspace_evidence.html").read_text(encoding="utf-8")
-    assert 'data-workspace-panel="sources analysis review reports"' in evidence_tpl
+    assert 'data-workspace-panel="sources analysis reports"' in evidence_tpl
 
     ws_js = (ROOT / "app/static/js/research-workspace.js").read_text(encoding="utf-8")
     assert "Chạy tự động toàn bộ các lô" in ws_js

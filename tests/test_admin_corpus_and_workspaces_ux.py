@@ -142,3 +142,12 @@ def test_workspaces_renders_simplified_three_step_stepper_and_preserves_hooks() 
     )
     assert len(Path_html) > 0
     _assert_csp_clean(html)
+
+
+def test_workspace_step_number_uses_vietnamese_display_font() -> None:
+    css = open("app/static/css/research-workflow.css", encoding="utf-8").read()
+    step_rule = next(
+        line for line in css.splitlines() if ".step-number{" in line
+    )
+    assert "var(--display-font" in step_rule
+    assert not step_rule.startswith(".step-number{font-family:Georgia")
