@@ -32,9 +32,11 @@ _THANKS_OR_FAREWELL_PATTERN = re.compile(
 )
 
 _META_ASSISTANT_PATTERN = re.compile(
-    r'(?:ban la ai|ban ten(?: la)? gi|ai tao ra ban|vietlex la gi|vietlex lam duoc gi|'
-    r'he thong nay la gi|ban(?: co the)? lam(?: duoc)? gi|ban giup(?: duoc)? gi|'
-    r'tro ly nay la gi|huong dan su dung(?: vietlex)?)'
+    r'(?:ban la ai|ban ten(?: la)? gi|ai tao ra ban|vietlex la gi|vietlex lam(?: duoc)? gi|'
+    r'vietlex ho tro(?: duoc)? gi|he thong nay la gi|he thong(?: nay)? lam(?: duoc)? gi|'
+    r'ban(?: co the)? lam(?: duoc)? gi|ban(?: co the)? giup(?: duoc)? gi|'
+    r'ban(?: co the)? ho tro(?: duoc)? gi|tro ly nay la gi|huong dan su dung(?: vietlex)?)'
+    r'(?:\s+(?:cho\s+(?:toi|minh|em|anh|chi|ban)|vay|the|nhi|ha|a|nhe|nha|khong|sao)){0,3}'
 )
 
 _RECIPE_OR_ASTRONOMY_PATTERN = re.compile(

@@ -25,6 +25,9 @@ def test_unambiguously_nonlegal_request_gets_short_unsupported_response(query):
 @pytest.mark.parametrize('query', [
     'Xin chào',
     'Chào bạn!',
+    'Chào bạn, bạn làm được gì vậy?',
+    'Bạn giúp được gì cho tôi vậy?',
+    'VietLex hỗ trợ được gì thế?',
     'Hello',
     'Hi VietLex',
     'Alo',
