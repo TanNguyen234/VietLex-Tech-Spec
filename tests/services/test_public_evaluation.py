@@ -32,33 +32,33 @@ def test_code_evaluation_reports_observations_without_claiming_correctness() -> 
     assert result["checks"] == [
         {
             "key": "request_completed",
-            "label": "Request hoàn tất",
+            "label": "Xử lý hoàn tất",
             "status": "pass",
             "value": "ok",
-            "meaning": "Backend hoàn thành request mà không ghi nhận lỗi kỹ thuật.",
+            "meaning": "Hệ thống hoàn tất trả lời mà không gặp lỗi kỹ thuật.",
         },
         {
             "key": "context_present",
-            "label": "Có context",
+            "label": "Có nguồn luật tham khảo",
             "status": "pass",
             "value": 1,
-            "meaning": "Số đoạn bằng chứng được đưa vào bước tạo câu trả lời.",
+            "meaning": "Số đoạn văn bản pháp luật được dùng để lập câu trả lời.",
         },
         {
             "key": "citation_present",
-            "label": "Có trích dẫn",
+            "label": "Có trích dẫn điều luật",
             "status": "pass",
             "value": 1,
-            "meaning": "Số trích dẫn pháp lý được code nhận diện trong câu trả lời.",
+            "meaning": "Số trích dẫn điều luật được nhận diện trong câu trả lời.",
         },
     ]
     assert result["timings"] == [
-        {"key": "t_cache", "label": "Semantic cache", "seconds": 0.1},
-        {"key": "t_retrieval", "label": "Retrieval", "seconds": 0.7},
+        {"key": "t_cache", "label": "Tra cứu kết quả đã lưu", "seconds": 0.1},
+        {"key": "t_retrieval", "label": "Tìm kiếm văn bản luật", "seconds": 0.7},
         {"key": "t_total", "label": "Tổng thời gian", "seconds": 1.25},
     ]
     assert result["limitations"] == [
-        "Code evaluation không chứng minh kết luận pháp lý đúng hoặc văn bản còn hiệu lực."
+        "Kiểm tra tự động không thay thế ý kiến luật sư hoặc xác nhận hiệu lực hiện hành của văn bản."
     ]
     assert "accuracy" not in result["summary"]
 
@@ -86,7 +86,7 @@ def test_structured_review_uses_its_status_without_chat_context_checks() -> None
     assert checks["request_completed"]["status"] == "pass"
     assert checks["context_present"]["status"] == "N/A"
     assert checks["citation_present"]["status"] == "N/A"
-    assert "structured" in " ".join(result["limitations"]).lower()
+    assert "hồ sơ" in " ".join(result["limitations"]).lower()
 
 
 def test_structured_review_technical_failure_still_fails() -> None:
@@ -125,7 +125,9 @@ def test_ragas_metric_catalog_explains_missing_reference_scores() -> None:
 
     for key in ("answer_accuracy", "context_precision", "context_recall"):
         assert metrics[key]["display_value"] == "N/A"
-        assert "reference" in metrics[key]["reason_not_applicable"].casefold()
+        reason = metrics[key]["reason_not_applicable"].casefold()
+        assert "chưa có" in reason
+        assert any(term in reason for term in ("đáp án mẫu", "nguồn chuẩn", "căn cứ chuẩn"))
 
 
 def test_daily_ragas_quota_enforces_client_and_global_budgets() -> None:

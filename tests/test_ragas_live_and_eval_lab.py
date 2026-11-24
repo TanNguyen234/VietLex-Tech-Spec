@@ -320,3 +320,66 @@ def test_admin_live_run_runs_rag_and_scores_five_metrics(monkeypatch) -> None:
         "context_recall",
     }
     assert body["judge_provider"] == "vertex_ai"
+
+
+def test_score_ragas_live_times_out_hanging_candidate_and_falls_back(monkeypatch) -> None:
+    class _HangingMetric:
+        async def ascore(self, **kwargs):
+            await asyncio.sleep(5)
+            return SimpleNamespace(value=0.5)
+
+    class _OkMetric:
+        def __init__(self, value: float) -> None:
+            self._value = value
+
+        async def ascore(self, **kwargs):
+            return SimpleNamespace(value=self._value)
+
+    async def fake_build_candidates(*, force: bool = False):
+        return [
+            {"provider": "hanging_gw", "model": "slow", "llm": "hang", "embeddings": object(), "close": None},
+            {"provider": "vertex_ai", "model": "gemini-3.5-flash", "llm": "ok", "embeddings": object(), "close": None},
+        ]
+
+    monkeypatch.setattr(evaluator, "_RAGAS_CANDIDATE_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(evaluator, "_build_ragas_candidates", fake_build_candidates)
+    monkeypatch.setattr(
+        evaluator,
+        "_instantiate_ragas_metrics",
+        lambda llm, emb, *, include_reference: (
+            [("faithfulness", _HangingMetric())]
+            if llm == "hang"
+            else [("faithfulness", _OkMetric(0.95)), ("answer_relevance", _OkMetric(0.91))]
+        ),
+    )
+
+    outcome = asyncio.run(evaluator.score_ragas_live("Câu hỏi?", ["Điều 13."], "Trả lời."))
+    assert outcome["judge_provider"] == "vertex_ai"
+    assert outcome["scores"] == {"faithfulness": 0.95, "answer_relevance": 0.91}
+    assert outcome["errors"][0]["error_type"] == "TimeoutError"
+
+
+def test_build_ragas_candidates_prioritizes_vertex_ai_before_gateway(monkeypatch) -> None:
+    monkeypatch.setattr(evaluator.settings, "USE_LEGACY_FREE_PIPELINE", False)
+    monkeypatch.setattr(evaluator.settings, "GOOGLE_CLOUD_PROJECT", "proj-1")
+    monkeypatch.setattr(evaluator.settings, "GEMINI_API_KEY", "gem-key")
+    monkeypatch.setattr(evaluator.settings, "OMNIGATE_BASE_URL", "https://gateway.example.com")
+    monkeypatch.setattr(evaluator.settings, "OMNIGATE_API_KEY", "omni-key")
+    monkeypatch.setattr(evaluator.settings, "VERTEX_LLM_MODEL", "gemini-3.5-flash")
+
+    import app.services.vertex_ai as vertex_mod
+
+    monkeypatch.setattr(
+        vertex_mod,
+        "get_vertex_provider",
+        lambda: SimpleNamespace(
+            generate_structured=AsyncMock(),
+            embed_query=AsyncMock(),
+        ),
+    )
+    candidates = asyncio.run(evaluator._build_ragas_candidates(force=True))
+    providers = [c["provider"] for c in candidates]
+    assert providers == ["vertex_ai", "gemini", "omnigate"]
+    for c in candidates:
+        if callable(c.get("close")):
+            asyncio.run(c["close"]())

@@ -18,6 +18,7 @@ from app.services.provider_runtime import capture_provider_usage, current_provid
 
 settings = get_settings()
 _GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+_RAGAS_CANDIDATE_TIMEOUT_SECONDS = 120.0
 
 
 def _make_usage_hook(provider_name: str) -> Callable[[httpx.Response], Any]:
@@ -180,7 +181,7 @@ def _make_cascade_embeddings(backends: list[Any]) -> Any:
 
 
 async def _build_ragas_candidates(*, force: bool = False) -> list[dict[str, Any]]:
-    """Build ordered Ragas judge candidates: OmniGate -> Gemini Direct -> Vertex AI."""
+    """Build ordered Ragas judge candidates: Vertex AI -> Gemini Direct -> OmniGate."""
     _install_ragas_vertex_shim()
     from openai import AsyncOpenAI
     from ragas.embeddings import embedding_factory
@@ -213,14 +214,56 @@ async def _build_ragas_candidates(*, force: bool = False) -> list[dict[str, Any]
         gemini_emb_client = AsyncOpenAI(
             api_key=gemini_key,
             base_url=_GEMINI_OPENAI_BASE_URL,
-            timeout=30.0,
-            max_retries=1,
+            timeout=20.0,
+            max_retries=0,
             http_client=httpx.AsyncClient(verify=system_ssl_context()),
         )
         gemini_embeddings = embedding_factory(
             "openai",
             model="gemini-embedding-001",
             client=gemini_emb_client,
+        )
+
+    if vertex_provider is not None and vertex_embeddings is not None:
+        vertex_model = (getattr(settings, "VERTEX_LLM_MODEL", None) or "gemini-3.5-flash").strip()
+        candidates.append(
+            {
+                "provider": "vertex_ai",
+                "model": vertex_model,
+                "llm": _make_vertex_ragas_llm(vertex_provider, max_output_tokens=4096),
+                "embeddings": vertex_embeddings,
+                "close": None,
+            }
+        )
+
+    if gemini_key:
+        gemini_client = AsyncOpenAI(
+            api_key=gemini_key,
+            base_url=_GEMINI_OPENAI_BASE_URL,
+            timeout=20.0,
+            max_retries=0,
+            http_client=httpx.AsyncClient(
+                verify=system_ssl_context(),
+                event_hooks={"response": [_make_usage_hook("gemini")]},
+            ),
+        )
+        gemini_model = (getattr(settings, "RAGAS_GEMINI_MODEL", None) or "gemini-2.5-flash").strip()
+
+        async def _close_gemini() -> None:
+            try:
+                await gemini_client.close()
+            finally:
+                if gemini_emb_client is not None:
+                    await gemini_emb_client.close()
+
+        candidates.append(
+            {
+                "provider": "gemini",
+                "model": gemini_model,
+                "llm": llm_factory(gemini_model, client=gemini_client, temperature=0, max_tokens=4096),
+                "embeddings": _make_cascade_embeddings([vertex_embeddings, gemini_embeddings]),
+                "close": _close_gemini,
+            }
         )
 
     omnigate_url = _normalize_omnigate_base_url(getattr(settings, "OMNIGATE_BASE_URL", ""))
@@ -249,48 +292,6 @@ async def _build_ragas_candidates(*, force: bool = False) -> list[dict[str, Any]
                 "llm": llm_factory(omni_model, client=omni_client, temperature=0, max_tokens=4096),
                 "embeddings": _make_cascade_embeddings([omni_embed, vertex_embeddings, gemini_embeddings]),
                 "close": omni_client.close,
-            }
-        )
-
-    if gemini_key:
-        gemini_client = AsyncOpenAI(
-            api_key=gemini_key,
-            base_url=_GEMINI_OPENAI_BASE_URL,
-            timeout=45.0,
-            max_retries=1,
-            http_client=httpx.AsyncClient(
-                verify=system_ssl_context(),
-                event_hooks={"response": [_make_usage_hook("gemini")]},
-            ),
-        )
-        gemini_model = (getattr(settings, "RAGAS_GEMINI_MODEL", None) or "gemini-2.5-flash").strip()
-
-        async def _close_gemini() -> None:
-            try:
-                await gemini_client.close()
-            finally:
-                if gemini_emb_client is not None:
-                    await gemini_emb_client.close()
-
-        candidates.append(
-            {
-                "provider": "gemini",
-                "model": gemini_model,
-                "llm": llm_factory(gemini_model, client=gemini_client, temperature=0, max_tokens=4096),
-                "embeddings": _make_cascade_embeddings([vertex_embeddings, gemini_embeddings]),
-                "close": _close_gemini,
-            }
-        )
-
-    if vertex_provider is not None and vertex_embeddings is not None:
-        vertex_model = (getattr(settings, "VERTEX_LLM_MODEL", None) or "gemini-3.5-flash").strip()
-        candidates.append(
-            {
-                "provider": "vertex_ai",
-                "model": vertex_model,
-                "llm": _make_vertex_ragas_llm(vertex_provider, max_output_tokens=2048),
-                "embeddings": vertex_embeddings,
-                "close": None,
             }
         )
 
@@ -378,7 +379,7 @@ async def score_ragas_live(
     reference_answer: Optional[str] = None,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Run live Ragas evaluation across OmniGate -> Gemini Direct -> Vertex AI."""
+    """Run live Ragas evaluation across Vertex AI -> Gemini Direct -> OmniGate."""
     clean_contexts = [str(item) for item in (context or []) if str(item).strip()]
     if not clean_contexts:
         raise ValueError("Không có context để đánh giá Ragas.")
@@ -386,7 +387,7 @@ async def score_ragas_live(
     include_reference = clean_reference is not None
     candidates = await _build_ragas_candidates(force=force)
     if not candidates:
-        raise RuntimeError("Chưa cấu hình judge Ragas (OmniGate, Gemini hoặc Vertex AI).")
+        raise RuntimeError("Chưa cấu hình judge Ragas (Vertex AI, Gemini hoặc OmniGate).")
 
     errors: list[dict[str, str]] = []
     try:
@@ -400,18 +401,21 @@ async def score_ragas_live(
                     include_reference=include_reference,
                 )
                 metric_keys = [metric_key for metric_key, _ in metrics]
-                metric_values = await asyncio.gather(
-                    *[
-                        _evaluate_metric(
-                            metric_key,
-                            metric,
-                            user_query=user_query,
-                            bot_response=bot_response,
-                            contexts=clean_contexts,
-                            reference_answer=clean_reference,
-                        )
-                        for metric_key, metric in metrics
-                    ]
+                metric_values = await asyncio.wait_for(
+                    asyncio.gather(
+                        *[
+                            _evaluate_metric(
+                                metric_key,
+                                metric,
+                                user_query=user_query,
+                                bot_response=bot_response,
+                                contexts=clean_contexts,
+                                reference_answer=clean_reference,
+                            )
+                            for metric_key, metric in metrics
+                        ]
+                    ),
+                    timeout=_RAGAS_CANDIDATE_TIMEOUT_SECONDS,
                 )
                 scores = dict(zip(metric_keys, metric_values))
                 return {
