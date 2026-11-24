@@ -5,7 +5,7 @@
   <tbody>{% for key, metric in metrics.items() %}
     <tr><th scope="row">{{ key }}</th><td>{{ '%.4f'|format(metric.mean) if metric.mean is not none else 'N/A' }}{% if show_meter and metric.mean is not none and metric.mean >= 0 and metric.mean <= 1 %}<meter min="0" max="1" value="{{ metric.mean }}" aria-label="{{ key }}">{{ metric.mean }}</meter>{% endif %}</td><td>{{ metric.coverage }}/{{ metric.total }}</td>
       <td><details><summary>{{ metric.skipped }} câu hỏi bỏ qua</summary><p>Mean = tổng {{ '%.4f'|format(metric.numerator) }} / {{ metric.denominator }} giá trị được ghi.</p>{% for reason, count in metric.skip_reasons.items() %}<p>{{ reason }}: {{ count }}</p>{% endfor %}</details></td></tr>
-  {% else %}<tr><td colspan="4">Không có metric được ghi cho nhóm này.</td></tr>{% endfor %}</tbody>
+  {% else %}<tr><td colspan="4">Không có chỉ số được ghi cho nhóm này.</td></tr>{% endfor %}</tbody>
 </table>
 {% endmacro %}
 {% block content %}<div class="evaluation-content{{ ' evaluation-lab-page' if admin_view else '' }}">
@@ -36,7 +36,7 @@
             <td>{{ item.observed_provider }} · {{ item.observed_model }}</td>
             <td data-cell-faithfulness>{{ '%.4f'|format(item.faithfulness) if item.faithfulness is not none else 'Chưa chấm' }}</td>
             <td data-cell-relevance>{{ '%.4f'|format(item.answer_relevance) if item.answer_relevance is not none else 'Chưa chấm' }}</td>
-            <td data-cell-status>{{ item.ragas_status }}</td>
+            <td data-cell-status>{{ {'disabled': 'Chưa bật chấm tự động', 'pending': 'Chờ chấm', 'ok': 'Đã chấm', 'error': 'Lỗi chấm điểm', 'skipped_no_context': 'Thiếu nguồn đối chiếu', 'quota_exceeded': 'Hết lượt chấm hôm nay', 'not_requested': 'Chưa chạy'}.get(item.ragas_status, item.ragas_status) }}</td>
             {% if admin_view %}<td><button class="button button-quiet" type="button" data-eval-score-trace="{{ item.trace_id }}" data-csrf-token="{{ csrf_token|default('') }}">Chấm điểm AI</button></td>{% endif %}
           </tr>
         {% endfor %}</tbody>
@@ -53,14 +53,14 @@
     <article><small>Ngưỡng đạt đã lưu</small><strong class="{{ 'gate-pass' if lab.quality_gate and lab.quality_gate.passed else 'gate-fail' if lab.quality_gate else '' }}">{{ 'Đạt' if lab.quality_gate and lab.quality_gate.passed else 'Không đạt' if lab.quality_gate else 'Chưa ghi nhận' }}</strong><span>Kết quả của lần kiểm tra này, không phải chứng nhận pháp lý</span></article>
     <article><small>Nguồn gốc dữ liệu</small><strong>{{ lab.provenance.provenance_status or 'Chưa rõ' }}</strong><span>Thông tin đã ghi nhận sẵn khi lưu báo cáo</span></article>
   </section>
-  {% if lab.truncated %}<p role="status" class="legal-warning">Dashboard giới hạn 100 case đầu. Các thống kê dưới đây chỉ áp dụng cho {{ lab.displayed_count }}/{{ lab.record_count }} case; gate đã lưu có thể có phạm vi khác.</p>{% endif %}
+  {% if lab.truncated %}<p role="status" class="legal-warning">Bảng theo dõi giới hạn 100 tình huống đầu. Các thống kê dưới đây chỉ áp dụng cho {{ lab.displayed_count }}/{{ lab.record_count }} tình huống; ngưỡng chuẩn đã lưu có thể có phạm vi khác.</p>{% endif %}
   <div class="evaluation-diagnostics"><section><h2>Trạng thái từng lượt</h2>{% for state, count in lab.status_counts.items() %}<div class="status-distribution"><span>{{ state }}</span><progress max="{{ lab.displayed_count or 1 }}" value="{{ count }}" aria-label="{{ state }}"></progress><strong>{{ count }} / {{ lab.displayed_count }}</strong></div>{% else %}<p>Chưa ghi nhận tình huống.</p>{% endfor %}</section><section><h2>Điều kiện và lỗi đạt chuẩn</h2>{% if lab.quality_gate %}<details><summary>Xem ngưỡng và kết quả đã lưu</summary><pre>{{ lab.quality_gate|tojson(indent=2) }}</pre></details>{% for failure in lab.quality_gate.get('failures', []) %}<p class="gate-fail">{{ failure }}</p>{% endfor %}{% else %}<p class="muted">Chưa có hồ sơ điều kiện đạt chuẩn. Không suy ra đạt chỉ từ điểm trung bình.</p>{% endif %}</section></div>
   {% endif %}
   <details><summary>Nguồn số liệu và thông tin kỹ thuật</summary><section class="provenance-strip">
-    <div><small>Run ID</small><strong>{{ lab.provenance.run_id }}</strong></div>
-    <div><small>Commit</small><strong>{{ lab.provenance.git_sha or 'N/A' }}</strong></div>
+    <div><small>Mã lượt chạy</small><strong>{{ lab.provenance.run_id }}</strong></div>
+    <div><small>Mã commit</small><strong>{{ lab.provenance.git_sha or 'N/A' }}</strong></div>
     <div><small>Git dirty</small><strong>{{ 'Có' if lab.provenance.git_dirty is sameas true else 'Không' if lab.provenance.git_dirty is sameas false else 'N/A' }}</strong></div>
-    <div><small>Thời điểm artifact (UTC)</small><strong>{{ lab.provenance.utc_timestamp or 'N/A' }}</strong></div>
+    <div><small>Thời điểm lưu dữ liệu (UTC)</small><strong>{{ lab.provenance.utc_timestamp or 'N/A' }}</strong></div>
   </section>
   <details><summary>Thông tin bộ dữ liệu và phiên bản kiểm tra</summary><dl class="trace-overview">
     {% for key in ['dataset_revision','dataset_sha256','configuration_fingerprint','git_diff_sha256','provenance_status','judge_mode','selected_case_count','code_metric_version','command','configured_provider_models'] %}<dt>{{ key }}</dt><dd>{{ lab.provenance.get(key) if lab.provenance.get(key) is not none else 'N/A' }}</dd>{% endfor %}
@@ -86,10 +86,10 @@
         {% for evidence in lab.case.evidence %}<article class="evidence-row"><strong>#{{ evidence.rank }} · {{ evidence.citation }}</strong>{% if evidence.document_id %}<a href="/documents/{{ evidence.document_id }}">Mở văn bản</a>{% endif %}<p>{{ evidence.text }}</p></article>{% else %}<p>Không có bằng chứng truy xuất.</p>{% endfor %}
       </section></div>
       <details><summary>Chi tiết quá trình tìm kiếm nguồn văn bản</summary><pre>{{ lab.case.retrieval_metrics|tojson(indent=2) }}</pre></details>
-      <p class="muted">Bản ghi answer không chứa nguyên văn expected evidence; không suy đoán nội dung chuẩn tham chiếu.</p>
+      <p class="muted">Bản ghi câu trả lời không chứa nguyên văn dẫn chiếu chuẩn; không suy đoán nội dung chuẩn tham chiếu.</p>
     </article>
     {% elif selected_case_id %}<p role="status">Không tìm thấy câu hỏi trong lần đánh giá này.</p>{% endif %}
   </section>
-  {% else %}<div class="empty-state"><h2>Chất lượng và kiểm chứng chưa khả dụng</h2><p>Trạng thái artifact: {{ lab.status }}. Không có số liệu nào được suy đoán.</p>{% if lab.error_kind %}<p>Mã lỗi: {{ lab.error_kind }}. {% if lab.error_kind == "artifact_size_limit" %}Một tệp vượt giới hạn đọc 32 MiB của dashboard.{% else %}Không đọc được tệp hoặc cấu trúc dữ liệu không hợp lệ.{% endif %}</p>{% endif %}</div>{% endif %}
+  {% else %}<div class="empty-state"><h2>Chất lượng và kiểm chứng chưa khả dụng</h2><p>Trạng thái dữ liệu: {{ lab.status }}. Không có số liệu nào được suy đoán.</p>{% if lab.error_kind %}<p>Mã lỗi: {{ lab.error_kind }}. {% if lab.error_kind == "artifact_size_limit" %}Một tệp vượt giới hạn đọc 32 MiB của bảng theo dõi.{% else %}Không đọc được tệp hoặc cấu trúc dữ liệu không hợp lệ.{% endif %}</p>{% endif %}</div>{% endif %}
 
 </div>{% endblock %}

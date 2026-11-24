@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import asyncio
-import inspect
 import unicodedata
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from starlette.requests import Request
