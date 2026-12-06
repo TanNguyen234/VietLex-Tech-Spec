@@ -208,3 +208,45 @@ async def test_vertex_retriever_accepts_document_intro_without_heading() -> None
 
     assert outcome.status == "ok"
     assert outcome.evidence[0].heading_path == ""
+
+
+@pytest.mark.asyncio
+async def test_query_vertex_points_retries_once_on_transient_socket_reset() -> None:
+    from app.services.vertex_qdrant_retrieval import query_vertex_points
+
+    class FlakyClient:
+        def __init__(self, fail_times: int) -> None:
+            self.calls = 0
+            self.fail_times = fail_times
+
+        async def query_points(self, **_kwargs):
+            self.calls += 1
+            if self.calls <= self.fail_times:
+                raise ConnectionResetError(10054, "An existing connection was forcibly closed")
+            return SimpleNamespace(points=[_point()])
+
+    flaky_once = FlakyClient(fail_times=1)
+    points = await query_vertex_points(
+        "thử việc",
+        sparse_query="thử việc",
+        provider=Provider(),
+        client=flaky_once,
+        sparse_encoder=Sparse(),
+        contract=VertexQdrantContract(),
+        limit=3,
+    )
+    assert flaky_once.calls == 2
+    assert len(points) == 1
+
+    flaky_twice = FlakyClient(fail_times=2)
+    with pytest.raises(ConnectionResetError):
+        await query_vertex_points(
+            "thử việc",
+            sparse_query="thử việc",
+            provider=Provider(),
+            client=flaky_twice,
+            sparse_encoder=Sparse(),
+            contract=VertexQdrantContract(),
+            limit=3,
+        )
+    assert flaky_twice.calls == 2

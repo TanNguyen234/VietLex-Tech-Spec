@@ -25,15 +25,63 @@ from app.ingestion.content_store import (
     ContentStoreError,
     StoredDocument,
 )
-from app.ingestion.legal_fts import LegalFtsIndex, extract_legal_references
+from app.ingestion.legal_fts import (
+    LegalFtsIndex,
+    extract_legal_references,
+    extract_short_legal_references,
+    normalize_document_number,
+)
 from app.ingestion.legal_text import DocumentMetadata
 
 
 LOCAL_QUALITY_QUEUE_TIMEOUT_SECONDS = 45.0
 _LOCAL_QUALITY_QUEUE_CACHE_MAX = 64
 _LOCAL_QUALITY_QUEUE_CACHE: OrderedDict[tuple[str, int, int, str, int], list[int]] = OrderedDict()
+_LOCAL_FILTER_CACHE: OrderedDict[tuple[object, ...], list[int]] = OrderedDict()
 _LOCAL_QUALITY_QUEUE_CACHE_LOCK = threading.Lock()
 _LOCAL_CORPUS_HEALTH_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+_LEGAL_TYPE_PRIORITY = {
+    "hiến pháp": 0,
+    "bộ luật": 1,
+    "luật": 2,
+    "pháp lệnh": 3,
+    "nghị quyết": 4,
+    "nghị định": 5,
+    "quyết định": 6,
+    "thông tư liên tịch": 7,
+    "thông tư": 8,
+    "chỉ thị": 9,
+}
+
+
+def _normative_search_sort_key(
+    item: DocumentMetadata,
+    *,
+    short_refs: list[str],
+    exact_refs: list[str],
+) -> tuple[int, int, int, int]:
+    num_norm = normalize_document_number(item.document_number or "")
+    if any(num_norm == ref for ref in exact_refs):
+        ref_tier = 0
+    elif any(num_norm == ref or num_norm.startswith(ref + "/") for ref in short_refs):
+        ref_tier = 0
+    elif any(ref in num_norm for ref in (*exact_refs, *short_refs)):
+        ref_tier = 1
+    else:
+        ref_tier = 2
+    legal_type_key = (item.legal_type or "").strip().casefold()
+    type_rank = _LEGAL_TYPE_PRIORITY.get(legal_type_key, 20)
+    authority = (item.issuing_authority or "").casefold()
+    is_local_body = (
+        any(tag in num_norm for tag in ("-UBND", "-HĐND", "-HDND", "-TU", "-QU"))
+        or "ủy ban nhân dân" in authority
+        or "hội đồng nhân dân" in authority
+        or "ubnd" in authority
+        or "hđnd" in authority
+    )
+    locality_penalty = 1 if is_local_body else 0
+    return (ref_tier, locality_penalty, type_rank, item.document_id)
 
 
 @dataclass(frozen=True)
@@ -196,7 +244,14 @@ class SupabaseLegalStore:
 
     def _get(self, params: dict[str, str]) -> list[dict[str, Any]]:
         try:
-            response = self._client.get(self._endpoint, params=params)
+            for attempt in range(2):
+                try:
+                    response = self._client.get(self._endpoint, params=params)
+                    break
+                except httpx.TransportError:
+                    if attempt == 1:
+                        raise
+                    time.sleep(0.15)
             response.raise_for_status()
             payload = response.json()
         except httpx.HTTPStatusError as error:
@@ -216,11 +271,18 @@ class SupabaseLegalStore:
 
     def count_documents(self) -> int:
         try:
-            response = self._client.head(
-                self._endpoint,
-                params={"select": "document_id", "limit": "0"},
-                headers={"Prefer": "count=exact"},
-            )
+            for attempt in range(2):
+                try:
+                    response = self._client.head(
+                        self._endpoint,
+                        params={"select": "document_id", "limit": "0"},
+                        headers={"Prefer": "count=exact"},
+                    )
+                    break
+                except httpx.TransportError:
+                    if attempt == 1:
+                        raise
+                    time.sleep(0.15)
             response.raise_for_status()
             count = response.headers.get("content-range", "").split("/")[-1]
             if not count.isdecimal():
@@ -608,14 +670,41 @@ class LegalBrowser:
             raise ValueError("invalid_search_offset")
         if not normalized and not (filters and filters.active):
             return []
+        exact_refs = extract_legal_references(normalized) if normalized else []
+        short_refs = extract_short_legal_references(normalized) if (normalized and not exact_refs) else []
+        rerank_number_hits = (not filters or filters.sort == "default") and bool(short_refs or (exact_refs and isinstance(self._index, LegalFtsIndex)))
+        local_fts_rerank = rerank_number_hits and not (filters and filters.active) and isinstance(self._index, LegalFtsIndex)
+        fetch_limit = max(bounded_limit, 60) if rerank_number_hits else bounded_limit
+        fetch_offset = 0 if (local_fts_rerank or (rerank_number_hits and offset > 0 and bounded_limit + offset <= 60)) else offset
         if filters and filters.active:
-            document_ids = self._index.search(normalized, limit=bounded_limit, filters=filters, offset=offset) if isinstance(self._index, SupabaseLegalStore) else self._filtered_local_ids(normalized, filters, bounded_limit, offset)
+            document_ids = (
+                self._index.search(normalized, limit=fetch_limit, filters=filters, offset=fetch_offset)
+                if isinstance(self._index, SupabaseLegalStore)
+                else self._filtered_local_ids(normalized, filters, fetch_limit, fetch_offset)
+            )
         else:
             if isinstance(self._index, SupabaseLegalStore):
-                document_ids = self._index.search(normalized, limit=bounded_limit, offset=offset)
+                document_ids = self._index.search(normalized, limit=fetch_limit, offset=fetch_offset)
+            elif rerank_number_hits and isinstance(self._index, LegalFtsIndex):
+                document_ids = self._index.search(normalized, limit=max(bounded_limit + offset, 60))
             else:
-                document_ids = self._index.search(normalized, limit=bounded_limit + offset)[offset:]
+                document_ids = self._index.search(normalized, limit=fetch_limit + fetch_offset)[fetch_offset:]
         metadata = self._store.get_metadata_many(document_ids)
+        items = [
+            item
+            for document_id in document_ids
+            if (item := metadata.get(document_id)) is not None
+        ]
+        if rerank_number_hits and items:
+            items.sort(
+                key=lambda item: _normative_search_sort_key(
+                    item, short_refs=short_refs, exact_refs=exact_refs
+                )
+            )
+            if fetch_offset == 0:
+                items = items[offset : offset + bounded_limit]
+            else:
+                items = items[:bounded_limit]
         return [
             LegalSearchResult(
                 document_id=item.document_id,
@@ -627,8 +716,7 @@ class LegalBrowser:
                 issuance_date=item.issuance_date,
                 legal_sectors=item.legal_sectors,
             )
-            for document_id in document_ids
-            if (item := metadata.get(document_id)) is not None
+            for item in items
         ]
 
     def get_document(self, document_id: int):
@@ -728,12 +816,25 @@ class LegalBrowser:
         return summary
 
     def _filtered_local_ids(self, query: str, filters: SearchFilters, limit: int, offset: int = 0) -> list[int]:
-        # Filter the metadata relation before LIMIT; never scan/decompress bodies.
+        # Filter the metadata relation before LIMIT; pre-narrow text queries via FTS5.
         clauses, values = [], []
         references = list(dict.fromkeys(extract_legal_references(query)))
-        if references:
+        short_refs = extract_short_legal_references(query) if (query and not references) else []
+        if (references or short_refs or query) and isinstance(self._index, LegalFtsIndex):
+            fts_candidates = self._index.search(query, limit=2000)
+            if not fts_candidates:
+                return []
+            clauses.append("document_id IN (" + ",".join("?" for _ in fts_candidates) + ")")
+            values.extend(fts_candidates)
+        elif references:
             clauses.append("REPLACE(UPPER(document_number), ' ', '') IN (" + ",".join("?" for _ in references) + ")")
             values.extend(references)
+        elif short_refs:
+            ref_clauses = []
+            for sref in short_refs:
+                ref_clauses.append("REPLACE(UPPER(document_number), ' ', '') LIKE ? ESCAPE '\\'")
+                values.append(f"{sref}/%")
+            clauses.append("(" + " OR ".join(ref_clauses) + ")")
         elif query:
             phrase = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
             clauses.append("(document_number LIKE ? ESCAPE '\\' OR title LIKE ? ESCAPE '\\')")
@@ -751,15 +852,48 @@ class LegalBrowser:
             clauses.append("issuance_date <= ?")
             values.append(filters.issued_to)
         if filters.sector:
-            clauses.append("INSTR(VI_FOLD(COALESCE(legal_sectors, '')), ?) > 0")
-            values.append(filters.sector.casefold())
+            clauses.append("(INSTR(COALESCE(legal_sectors, ''), ?) > 0 OR INSTR(VI_FOLD(COALESCE(legal_sectors, '')), ?) > 0)")
+            values.extend([filters.sector, filters.sector.casefold()])
         order = {"default": "document_id ASC", "newest": "issuance_date IS NULL, issuance_date DESC, document_id ASC", "oldest": "issuance_date IS NULL, issuance_date ASC, document_id ASC"}[filters.sort]
         sql = "SELECT document_id FROM metadata WHERE " + (" AND ".join(clauses) or "1") + f" ORDER BY {order} LIMIT ? OFFSET ?"
+        cache_key: tuple[object, ...] | None = None
+        resolved_path = Path(self._store.path).resolve()
         try:
-            with closing(sqlite3.connect(self._store.path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+            stat_result = resolved_path.stat()
+            if not query:
+                cache_key = (
+                    str(resolved_path),
+                    stat_result.st_mtime_ns,
+                    stat_result.st_size,
+                    filters.legal_type.casefold(),
+                    filters.authority.casefold(),
+                    filters.issued_from,
+                    filters.issued_to,
+                    filters.sector.casefold(),
+                    filters.sort,
+                    limit,
+                    offset,
+                )
+        except OSError:
+            stat_result = None
+        if cache_key is not None:
+            with _LOCAL_QUALITY_QUEUE_CACHE_LOCK:
+                cached = _LOCAL_FILTER_CACHE.get(cache_key)
+                if cached is not None:
+                    _LOCAL_FILTER_CACHE.move_to_end(cache_key)
+                    return list(cached)
+        try:
+            with closing(sqlite3.connect(resolved_path.as_uri() + "?mode=ro", uri=True)) as connection:
                 connection.create_function("VI_FOLD", 1, lambda s: str(s).casefold() if s is not None else "")
-                deadline = time.monotonic() + 3.0
+                deadline = time.monotonic() + (10.0 if not query else 3.0)
                 connection.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
-                return [row[0] for row in connection.execute(sql, [*values, limit, offset])]
+                rows = [row[0] for row in connection.execute(sql, [*values, limit, offset])]
         except sqlite3.Error as error:
             raise LegalBrowserBackendError("Local filtered search failed.") from error
+        if cache_key is not None:
+            with _LOCAL_QUALITY_QUEUE_CACHE_LOCK:
+                _LOCAL_FILTER_CACHE[cache_key] = list(rows)
+                _LOCAL_FILTER_CACHE.move_to_end(cache_key)
+                while len(_LOCAL_FILTER_CACHE) > _LOCAL_QUALITY_QUEUE_CACHE_MAX:
+                    _LOCAL_FILTER_CACHE.popitem(last=False)
+        return rows

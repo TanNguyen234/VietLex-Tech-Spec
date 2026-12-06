@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import asyncio
 import copy
 import re
 import time
 from typing import Any
 
+import httpx
 from qdrant_client import models
+from qdrant_client.http.exceptions import ResponseHandlingException
 
 from app.evaluation.schemas import RetrievalStageTrace, StageCandidate
 from app.ingestion.legal_text import EvidenceChunk
@@ -13,6 +16,13 @@ from app.ingestion.vertex_qdrant_migration import VertexQdrantContract
 from app.services.instrument_registry import SUPERSEDED_INSTRUMENTS
 from app.services.legal_topic_terms import fold_topic_text
 from app.services.retrieval import RetrievalOutcome
+
+_TRANSIENT_QDRANT_ERRORS = (
+    httpx.TransportError,
+    ConnectionError,
+    OSError,
+    ResponseHandlingException,
+)
 
 _QUERY_YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 _HEADER_YEAR_RE = re.compile(r"\d{1,4}/((?:19|20)\d{2})/")
@@ -152,15 +162,22 @@ async def query_vertex_points(
         ]
 
     async def query_with(mode: models.Fusion) -> list[object]:
-        response = await client.query_points(
-            collection_name=contract.collection_name,
-            prefetch=prefetch,
-            query=models.FusionQuery(fusion=mode),
-            limit=internal_limit,
-            with_payload=True,
-            with_vectors=False,
-        )
-        return list(response.points)
+        for attempt in range(2):
+            try:
+                response = await client.query_points(
+                    collection_name=contract.collection_name,
+                    prefetch=prefetch,
+                    query=models.FusionQuery(fusion=mode),
+                    limit=internal_limit,
+                    with_payload=True,
+                    with_vectors=False,
+                )
+                return list(response.points)
+            except _TRANSIENT_QDRANT_ERRORS:
+                if attempt == 1:
+                    raise
+                await asyncio.sleep(0.15)
+        return []
 
     query_years = set(_QUERY_YEAR_RE.findall(f"{dense_query} {sparse_query}"))
 

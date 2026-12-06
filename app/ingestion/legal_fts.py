@@ -17,6 +17,10 @@ _NUMBER_RE = re.compile(
     r"(?<!\d)(\d{1,4}\s*/\s*\d{4}\s*/\s*[A-ZĐ][A-ZĐ0-9-]*)",
     re.IGNORECASE,
 )
+_SHORT_NUMBER_RE = re.compile(
+    r"(?<!\d)(\d{1,4}\s*/\s*(?:19|20)\d{2})(?!\s*/\s*[A-ZĐ0-9-])",
+    re.IGNORECASE,
+)
 _WORD_RE = re.compile(r"[^\W_]+", re.UNICODE)
 _TITLE_STOPWORDS = {
     "biết",
@@ -74,6 +78,16 @@ def extract_legal_references(query: str) -> list[str]:
         normalize_document_number(match.group(1))
         for match in _NUMBER_RE.finditer(query)
     ]
+
+
+def extract_short_legal_references(query: str) -> list[str]:
+    full = set(extract_legal_references(query))
+    refs: list[str] = []
+    for match in _SHORT_NUMBER_RE.finditer(query):
+        norm = normalize_document_number(match.group(1))
+        if not any(item.startswith(norm + "/") for item in full) and norm not in refs:
+            refs.append(norm)
+    return refs
 
 
 def _fts_query(query: str) -> str:
@@ -461,6 +475,22 @@ class LegalFtsIndex:
 
             if references:
                 return selected
+
+            for short_ref in extract_short_legal_references(query):
+                rows = connection.execute(
+                    "SELECT document_id FROM legal_documents "
+                    "WHERE normalized_number = ? "
+                    "OR (normalized_number >= ? AND normalized_number < ?) "
+                    "ORDER BY document_id LIMIT ?",
+                    (short_ref, f"{short_ref}/", f"{short_ref}0", limit * 3),
+                ).fetchall()
+                for (document_id,) in rows:
+                    value = int(document_id)
+                    if value not in seen:
+                        selected.append(value)
+                        seen.add(value)
+                    if len(selected) >= limit:
+                        return selected
 
             expression = _fts_query(query)
             if expression:

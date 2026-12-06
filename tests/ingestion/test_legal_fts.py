@@ -335,3 +335,21 @@ def test_fresh_build_reads_metadata_without_decompressing_bodies(
     index.ensure_built(batch_size=2)
 
     assert index.is_ready()
+
+
+def test_short_document_number_matches_suffixed_instruments(tmp_path) -> None:
+    store = TinyContentStore()
+    store.documents[500] = _document(
+        500,
+        "168/2024/NĐ-CP",
+        "Nghị định quy định xử phạt vi phạm hành chính về trật tự, an toàn giao thông trong lĩnh vực giao thông đường bộ",
+        "Điều 6.",
+    )
+    index = LegalFtsIndex(
+        store=store,
+        path=tmp_path / "legal_fts.sqlite3",
+        dataset_revision="revision-1",
+    )
+    index.ensure_built(batch_size=2)
+
+    assert 500 in index.search("168/2024", limit=5)

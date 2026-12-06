@@ -675,3 +675,173 @@ def test_supabase_legal_store_surfaces_http_failures() -> None:
         assert error.status_code == 503
     else:
         raise AssertionError("Supabase HTTP failure must remain observable")
+
+
+def test_supabase_store_retries_once_on_transient_transport_error() -> None:
+    from app.services.legal_browser import LegalBrowserBackendError, SupabaseLegalStore
+
+    attempts = {"head": 0, "get": 0, "http500": 0}
+
+    def transport_handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "HEAD":
+            attempts["head"] += 1
+            if attempts["head"] == 1:
+                raise httpx.ConnectError("temporary dns failure", request=request)
+            return httpx.Response(206, headers={"content-range": "*/6541"})
+        attempts["get"] += 1
+        if attempts["get"] == 1:
+            raise httpx.ConnectError("temporary socket reset", request=request)
+        return httpx.Response(200, json=[{"document_id": 7}])
+
+    store = SupabaseLegalStore(
+        url="https://project.supabase.co",
+        publishable_key="test",
+        client=httpx.Client(transport=httpx.MockTransport(transport_handler)),
+    )
+    assert store.count_documents() == 6541
+    assert attempts["head"] == 2
+    assert store.search("45/2019/QH14", limit=5) == [7]
+    assert attempts["get"] == 2
+
+    def http_error_handler(request: httpx.Request) -> httpx.Response:
+        attempts["http500"] += 1
+        return httpx.Response(500, request=request)
+
+    err_store = SupabaseLegalStore(
+        url="https://project.supabase.co",
+        publishable_key="test",
+        client=httpx.Client(transport=httpx.MockTransport(http_error_handler)),
+    )
+    try:
+        err_store.search("45/2019/QH14", limit=5)
+    except LegalBrowserBackendError as error:
+        assert error.status_code == 500
+    else:
+        raise AssertionError("HTTP 500 should raise")
+    assert attempts["http500"] == 1
+
+
+def test_short_number_search_ranks_national_decree_above_local_plans(tmp_path) -> None:
+    import sqlite3
+    from app.ingestion.content_store import StoredDocument
+    from app.ingestion.legal_fts import LegalFtsIndex
+    from app.ingestion.legal_text import DocumentMetadata
+    from app.services.legal_browser import LegalBrowser, SearchFilters
+
+    docs = {
+        1: StoredDocument(
+            metadata=DocumentMetadata(1, "168/KH-UBND", "Kế hoạch 168 năm 2024 của UBND tỉnh A", "https://ex/1", "Kế hoạch", "Hành chính", "UBND tỉnh A", "2024-06-01"),
+            content="...", content_sha256="1" * 64, content_store_key="1", quality_flags=(),
+        ),
+        2: StoredDocument(
+            metadata=DocumentMetadata(2, "168/2024/QĐ-UBND", "Quyết định của UBND tỉnh B", "https://ex/2", "Quyết định", "Hành chính", "UBND tỉnh B", "2024-11-01"),
+            content="...", content_sha256="2" * 64, content_store_key="2", quality_flags=(),
+        ),
+        3: StoredDocument(
+            metadata=DocumentMetadata(3, "168/2024/NĐ-CP", "Nghị định xử phạt vi phạm hành chính giao thông đường bộ", "https://ex/3", "Nghị định", "Giao thông - Vận tải", "Chính phủ", "2024-12-26"),
+            content="...", content_sha256="3" * 64, content_store_key="3", quality_flags=(),
+        ),
+    }
+
+    class FakeStore:
+        def __init__(self, path):
+            self.path = path
+
+        def build_report(self):
+            return SimpleNamespace(joined_count=len(docs))
+
+        def iter_document_ids(self, *, after_id: int, limit: int):
+            return [did for did in sorted(docs) if did > after_id][:limit]
+
+        def get_metadata_many(self, ids):
+            return {did: docs[did].metadata for did in ids if did in docs}
+
+    db_path = tmp_path / "content.sqlite3"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            "CREATE TABLE metadata(document_id INTEGER PRIMARY KEY, document_number TEXT, title TEXT, "
+            "legal_type TEXT, issuing_authority TEXT, issuance_date TEXT, legal_sectors TEXT)"
+        )
+        for d in docs.values():
+            m = d.metadata
+            conn.execute(
+                "INSERT INTO metadata VALUES(?,?,?,?,?,?,?)",
+                (m.document_id, m.document_number, m.title, m.legal_type, m.issuing_authority, m.issuance_date, m.legal_sectors),
+            )
+    store = FakeStore(db_path)
+    fts = LegalFtsIndex(store=store, path=tmp_path / "fts.sqlite3", dataset_revision="rev")
+    fts.ensure_built(batch_size=2)
+    browser = LegalBrowser(store=store, index=fts)
+
+    ranked = browser.search("168/2024", limit=3)
+    assert [r.document_number for r in ranked][0] == "168/2024/NĐ-CP"
+
+    sector_filtered = browser.search(
+        "giao thông đường bộ",
+        limit=5,
+        filters=SearchFilters(sector="Giao thông - Vận tải"),
+    )
+    assert [r.document_id for r in sector_filtered] == [3]
+
+
+def test_local_fts_number_search_pagination_beyond_offset_40(tmp_path):
+    import sqlite3
+    from types import SimpleNamespace
+    from app.ingestion.content_store import StoredDocument
+    from app.ingestion.legal_fts import LegalFtsIndex
+    from app.ingestion.legal_text import DocumentMetadata
+    from app.services.legal_browser import LegalBrowser
+
+    docs = {
+        1: StoredDocument(
+            metadata=DocumentMetadata(1, "168/2024/NĐ-CP", "Nghị định xử phạt giao thông", "https://vbpl.vn/1", "Nghị định", "Giao thông - Vận tải", "Chính phủ", "2024-12-26"),
+            content="Điều 1", content_sha256="1" * 64, content_store_key="1", quality_flags=(),
+        )
+    }
+    for did in range(2, 72):
+        docs[did] = StoredDocument(
+            metadata=DocumentMetadata(did, f"168/2024/QĐ-UBND-{did:02d}", f"Quyết định địa phương {did}", f"https://vbpl.vn/{did}", "Quyết định", "", "UBND", "2024-05-01"),
+            content="Điều 1", content_sha256=f"{did:064d}", content_store_key=str(did), quality_flags=(),
+        )
+
+    class FakeStore:
+        def __init__(self, path):
+            self.path = path
+
+        def build_report(self):
+            return SimpleNamespace(joined_count=len(docs))
+
+        def iter_document_ids(self, *, after_id: int, limit: int):
+            return [did for did in sorted(docs) if did > after_id][:limit]
+
+        def get_metadata_many(self, ids):
+            return {did: docs[did].metadata for did in ids if did in docs}
+
+    db_path = tmp_path / "content_pag.sqlite3"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            "CREATE TABLE metadata(document_id INTEGER PRIMARY KEY, document_number TEXT, title TEXT, "
+            "legal_type TEXT, issuing_authority TEXT, issuance_date TEXT, legal_sectors TEXT)"
+        )
+        for d in docs.values():
+            m = d.metadata
+            conn.execute(
+                "INSERT INTO metadata VALUES(?,?,?,?,?,?,?)",
+                (m.document_id, m.document_number, m.title, m.legal_type, m.issuing_authority, m.issuance_date, ""),
+            )
+    store = FakeStore(db_path)
+    fts = LegalFtsIndex(store=store, path=tmp_path / "fts_pag.sqlite3", dataset_revision="rev")
+    fts.ensure_built(batch_size=20)
+    browser = LegalBrowser(store=store, index=fts)
+
+    p1 = [r.document_id for r in browser.search("168/2024", limit=21, offset=0)]
+    p2 = [r.document_id for r in browser.search("168/2024", limit=21, offset=20)]
+    p3 = [r.document_id for r in browser.search("168/2024", limit=21, offset=40)]
+
+    assert p1[0] == 1
+    assert len(p1) == 21
+    assert len(p2) == 21
+    assert len(p3) == 21
+    assert set(p1[:20]).isdisjoint(set(p3))
+    assert p3 != p1
+
