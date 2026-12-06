@@ -333,3 +333,69 @@ async def test_cooldown_set_on_primary_skips_secondary_attempt_for_same_provider
     )
     assert result is None
     assert calls == ["gemini-2.5-flash"]
+
+
+def test_effective_direct_max_tokens_guarantees_256_floor_for_guardrail() -> None:
+    assert direct_llm._effective_direct_max_tokens("gemini-2.5-flash", 64, direct_llm.LLMUseCase.GUARDRAIL) >= 256
+    assert direct_llm._effective_direct_max_tokens("qwen3-32b", 64, direct_llm.LLMUseCase.GUARDRAIL) >= 512
+
+
+@pytest.mark.asyncio
+async def test_openai_compatible_sets_low_reasoning_effort_and_falls_back_on_400(monkeypatch) -> None:
+    captured_payloads = []
+
+    class FakeClient:
+        async def post(self, url, **kwargs):
+            payload = kwargs["json"]
+            captured_payloads.append(payload)
+            if "reasoning_effort" in payload:
+                return httpx.Response(400, request=httpx.Request("POST", url), json={"error": "unsupported"})
+            return httpx.Response(
+                200,
+                request=httpx.Request("POST", url),
+                json={"choices": [{"message": {"content": "no"}}], "usage": {"total_tokens": 5}},
+            )
+
+    monkeypatch.setattr(direct_llm, "get_direct_client", FakeClient)
+    res = await direct_llm._call_openai_compatible_api(
+        provider="groq",
+        url="https://api.groq.com/openai/v1/chat/completions",
+        api_key="test-key",
+        prompt="test",
+        system_prompt="",
+        model="qwen/qwen3-32b",
+        max_output_tokens=256,
+        thinking_level="MINIMAL",
+    )
+    assert res == "no"
+    assert captured_payloads[0].get("reasoning_effort") == "low"
+    assert "reasoning_effort" not in captured_payloads[1]
+
+
+def test_build_openai_compatible_payload_applies_low_reasoning_for_sync_and_stream() -> None:
+    from app.services.llm_routing import build_openai_compatible_payload
+
+    base_sync, full_sync = build_openai_compatible_payload(
+        model="qwen/qwen3-32b",
+        prompt="hello",
+        system_prompt="sys",
+        max_output_tokens=256,
+        stream=False,
+        thinking_level="MINIMAL",
+    )
+    assert full_sync.get("reasoning_effort") == "low"
+    assert "reasoning_effort" not in base_sync
+    assert "stream" not in full_sync
+
+    base_stream, full_stream = build_openai_compatible_payload(
+        model="deepseek-r1",
+        prompt="hello",
+        system_prompt="sys",
+        max_output_tokens=512,
+        stream=True,
+        thinking_level="MINIMAL",
+    )
+    assert full_stream.get("reasoning_effort") == "low"
+    assert full_stream.get("stream") is True
+    assert "reasoning_effort" not in base_stream
+

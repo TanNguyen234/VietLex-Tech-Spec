@@ -1,12 +1,7 @@
 from __future__ import annotations
 
-from contextlib import contextmanager
-from contextvars import ContextVar
-from dataclasses import dataclass
-from enum import Enum
 import inspect
 import json
-import re
 import time
 from typing import Any, AsyncIterator, Optional
 
@@ -14,7 +9,6 @@ import httpx
 import logfire
 from google.genai import types
 
-from app.account_database import effective_role
 from app.config import get_settings
 from app.evaluation.provider_catalog import (
     GEMINI_PRIMARY_MODEL,
@@ -24,8 +18,27 @@ from app.evaluation.provider_catalog import (
     NVIDIA_PRIMARY_MODEL,
     OMNIGATE_PRIMARY_MODEL,
     OPENROUTER_PRIMARY_MODEL,
-    RUNTIME_PROVIDER_LABELS,
-    RUNTIME_PROVIDER_MODELS,
+)
+from app.services.llm_routing import (
+    LLMGenerationResult as LLMGenerationResult,
+    LLMRoutingPolicy as LLMRoutingPolicy,
+    LLMRouteSelection as LLMRouteSelection,
+    LLMUseCase as LLMUseCase,
+    _ProviderText,
+    _active_llm_route,
+    _cooldown_key,
+    _effective_direct_max_tokens as _effective_direct_max_tokens,
+    _safe_token_int,
+    _sanitize_model_id as _sanitize_model_id,
+    _strip_json_fences as _strip_json_fences,
+    _strip_reasoning_blocks,
+    build_openai_compatible_payload,
+    can_select_custom_llm_route as _can_select_custom_llm_route,
+    list_available_llm_targets as _list_available_llm_targets,
+    llm_route_scope as llm_route_scope,
+    resolve_llm_route as _resolve_llm_route,
+    routing_policy_for as routing_policy_for,
+    strip_markdown_json_fence as strip_markdown_json_fence,
 )
 from app.services.vertex_ai import VertexAIError, get_vertex_provider
 from app.services.provider_runtime import record_generation_result
@@ -39,72 +52,6 @@ from app.services.provider_http_budget import (
 
 settings = get_settings()
 
-_JSON_FENCE_RE = re.compile(
-    r"^\s*```(?:json|JSON)?\s*\r?\n?(.*?)\r?\n?\s*```\s*$",
-    re.DOTALL,
-)
-_CLOSED_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
-_GOOGLE_MODEL_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
-_OPENAI_MODEL_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}")
-
-
-def _strip_reasoning_blocks(text: str) -> str:
-    if not isinstance(text, str) or "<think>" not in text.lower():
-        return text
-    return _CLOSED_THINK_BLOCK_RE.sub("", text).strip()
-
-
-def _safe_token_int(value: Any) -> int | None:
-    return value if type(value) is int and 0 <= value <= 10**12 else None
-
-
-def strip_markdown_json_fence(text: str) -> str:
-    """Strip outer Markdown ```json ... ``` fences before JSON validation."""
-    if not isinstance(text, str):
-        return ""
-    stripped = _strip_reasoning_blocks(text).strip()
-    match = _JSON_FENCE_RE.match(stripped)
-    if match:
-        return match.group(1).strip()
-    if "```" in stripped:
-        block = re.search(
-            r"```(?:json|JSON)?\s*\r?\n?(.*?)\r?\n?\s*```",
-            stripped,
-            re.DOTALL,
-        )
-        if block:
-            candidate = block.group(1).strip()
-            if candidate.startswith(("{", "[")):
-                return candidate
-    return stripped
-
-
-_strip_json_fences = strip_markdown_json_fence
-
-
-class _ProviderText(str):
-    """Keep the public text API while retaining usage and model identity."""
-
-    def __new__(
-        cls,
-        text: str,
-        usage: dict,
-        finish_reason: str | None = "STOP",
-        *,
-        observed_model: str | None = None,
-    ):
-        result = super().__new__(cls, text)
-        result.usage = {
-            key: value
-            for key, value in usage.items()
-            if type(value) is int and 0 <= value <= 10**12
-        }
-        if isinstance(finish_reason, str) and finish_reason:
-            result.usage["finish_reason"] = finish_reason
-        result.observed_model = observed_model
-        return result
-
-
 _cooldowns: dict[str, float] = {
     "openrouter": 0.0,
     "gemini": 0.0,
@@ -115,10 +62,6 @@ _cooldowns: dict[str, float] = {
 _http_client: Optional[httpx.AsyncClient] = None
 
 
-def _cooldown_key(provider: str, model: str) -> str:
-    return f"{provider}:{model}"
-
-
 def _is_in_cooldown(provider: str, model: str) -> bool:
     now = time.time()
     return (
@@ -127,75 +70,16 @@ def _is_in_cooldown(provider: str, model: str) -> bool:
     )
 
 
-class LLMUseCase(str, Enum):
-    ANSWER = "answer"
-    GUARDRAIL = "guardrail"
-    EVALUATION = "evaluation"
-    STRUCTURED_ANALYSIS = "structured_analysis"
-
-
-@dataclass(frozen=True)
-class LLMRoutingPolicy:
-    use_case: LLMUseCase
-    providers: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class LLMRouteSelection:
-    provider: str = "auto"
-    model: str | None = None
-
-    def normalized_provider(self) -> str:
-        raw = (self.provider or "auto").strip().lower()
-        return raw or "auto"
-
-    def cache_key(self) -> str:
-        prov = self.normalized_provider()
-        if prov == "auto":
-            return "auto:"
-        return f"{prov}:{(self.model or '').strip()}"
-
-
-_active_llm_route: ContextVar[LLMRouteSelection | None] = ContextVar(
-    "active_llm_route",
-    default=None,
-)
-
-
-@contextmanager
-def llm_route_scope(route: LLMRouteSelection | None):
-    token = _active_llm_route.set(route)
-    try:
-        yield
-    finally:
-        _active_llm_route.reset(token)
-
-
 def can_select_custom_llm_route(
     user: dict | None = None,
     *,
     settings: Any = None,
 ) -> bool:
-    active_settings = settings or globals()["settings"]
-    app_env = getattr(active_settings, "APP_ENV", "production")
-    if app_env in {"development", "test"}:
-        return True
-    return bool(
-        user
-        and user.get("status", "active") == "active"
-        and user.get("email_verified")
-        and effective_role(user) == "admin"
+    return _can_select_custom_llm_route(
+        user,
+        settings=settings,
+        default_settings=globals()["settings"],
     )
-
-
-def _sanitize_model_id(provider: str, model: str | None) -> str | None:
-    raw = (model or "").strip()
-    if not raw or ".." in raw:
-        return None
-    if provider in {"gemini", "google_vertex_ai"}:
-        raw = raw.removeprefix("models/")
-        return raw if _GOOGLE_MODEL_ID_RE.fullmatch(raw) else None
-    return raw if _OPENAI_MODEL_ID_RE.fullmatch(raw) else None
 
 
 def resolve_llm_route(
@@ -205,73 +89,20 @@ def resolve_llm_route(
     user: dict | None = None,
     settings: Any = None,
 ) -> LLMRouteSelection:
-    active_settings = settings or globals()["settings"]
-    if not can_select_custom_llm_route(user, settings=active_settings):
-        return LLMRouteSelection("auto", None)
-    chosen_provider = (provider or "auto").strip().lower() or "auto"
-    if chosen_provider == "auto":
-        return LLMRouteSelection("auto", None)
-    valid_providers = {
-        "google_vertex_ai",
-        "gemini",
-        "groq",
-        "openrouter",
-        "nvidia",
-        "omnigate",
-    }
-    if chosen_provider not in valid_providers:
-        return LLMRouteSelection("auto", None)
-    clean_model = _sanitize_model_id(chosen_provider, model)
-    return LLMRouteSelection(chosen_provider, clean_model)
+    return _resolve_llm_route(
+        provider,
+        model,
+        user=user,
+        settings=settings,
+        default_settings=globals()["settings"],
+    )
 
 
 def list_available_llm_targets(active_settings: Any = None) -> list[dict[str, str]]:
-    s = active_settings or settings
-    targets: list[dict[str, str]] = []
-    if not bool(getattr(s, "USE_LEGACY_FREE_PIPELINE", False)):
-        vertex_model = str(getattr(s, "VERTEX_LLM_MODEL", "gemini-3.5-flash"))
-        targets.append(
-            {
-                "provider": "google_vertex_ai",
-                "model": vertex_model,
-                "label": f"{RUNTIME_PROVIDER_LABELS['google_vertex_ai']} · {vertex_model}",
-            }
-        )
-    key_map = (
-        ("gemini", getattr(s, "GEMINI_API_KEY", None)),
-        ("groq", getattr(s, "GROQ_API_KEY", None)),
-        ("openrouter", getattr(s, "OPENROUTER_API_KEY", None)),
-        ("nvidia", getattr(s, "NVIDIA_API_KEY", None)),
-        ("omnigate", getattr(s, "LITELLM_MASTER_KEY", None)),
+    return _list_available_llm_targets(
+        active_settings,
+        default_settings=settings,
     )
-    for provider_id, api_key in key_map:
-        if not api_key:
-            continue
-        label_prefix = RUNTIME_PROVIDER_LABELS[provider_id]
-        for model_id in RUNTIME_PROVIDER_MODELS[provider_id]:
-            targets.append(
-                {
-                    "provider": provider_id,
-                    "model": model_id,
-                    "label": f"{label_prefix} · {model_id}",
-                }
-            )
-    return targets
-
-
-def routing_policy_for(use_case: LLMUseCase) -> LLMRoutingPolicy:
-    if use_case is LLMUseCase.EVALUATION:
-        providers = (
-            "google_vertex_ai",
-            "gemini",
-            "nvidia",
-            "groq",
-            "openrouter",
-            "omnigate",
-        )
-    else:
-        providers = ("google_vertex_ai", "openrouter", "gemini", "nvidia", "groq")
-    return LLMRoutingPolicy(use_case=use_case, providers=providers)
 
 
 def provider_cooldown_snapshot() -> dict[str, float]:
@@ -348,19 +179,15 @@ async def _call_openai_compatible_api(
         "Authorization": f"Bearer {api_key}",
         **(extra_headers or {}),
     }
-    messages = []
-    if system_prompt:
-        messages.append({"role": "system", "content": system_prompt})
-    messages.append({"role": "user", "content": prompt})
-    base_payload: dict[str, Any] = {
-        "model": model,
-        "messages": messages,
-        "temperature": 0.2,
-        "max_tokens": max_output_tokens,
-    }
-    payload = dict(base_payload)
-    if response_mime_type == "application/json":
-        payload["response_format"] = {"type": "json_object"}
+    base_payload, payload = build_openai_compatible_payload(
+        model=model,
+        prompt=prompt,
+        system_prompt=system_prompt,
+        max_output_tokens=max_output_tokens,
+        stream=False,
+        response_mime_type=response_mime_type,
+        thinking_level=thinking_level,
+    )
     try:
         with provider_identity_scope(provider):
             response = await get_direct_client().post(
@@ -369,7 +196,9 @@ async def _call_openai_compatible_api(
                 json=payload,
                 timeout=25.0,
             )
-            if response.status_code == 400 and "response_format" in payload:
+            if response.status_code == 400 and (
+                "response_format" in payload or "reasoning_effort" in payload
+            ):
                 response = await get_direct_client().post(
                     url,
                     headers=headers,
@@ -610,27 +439,6 @@ async def call_omnigate_api(
     )
 
 
-@dataclass(frozen=True)
-class LLMGenerationResult:
-    text: str
-    observed_provider: str
-    observed_model: str
-    observed: bool = False
-    status: str = "success"
-    project: str | None = None
-    location: str | None = None
-    provider_latency_ms: float | None = None
-    fallback_used: bool = False
-    primary_error_kind: str | None = None
-    finish_reason: str | None = None
-    prompt_token_count: int | None = None
-    output_token_count: int | None = None
-    thought_token_count: int | None = None
-    total_token_count: int | None = None
-    max_output_tokens: int | None = None
-    thinking_level: str = "DEFAULT"
-
-
 def _vertex_failure_result(
     error: VertexAIError,
     *,
@@ -656,20 +464,6 @@ def _vertex_failure_result(
         provider_latency_ms=round((time.perf_counter() - started) * 1000, 3),
         primary_error_kind=error.kind,
     )
-
-
-def _effective_direct_max_tokens(
-    model: str,
-    max_output_tokens: int,
-    use_case: LLMUseCase,
-) -> int:
-    if use_case == LLMUseCase.GUARDRAIL and (
-        "qwen" in model.lower()
-        or "gpt-oss" in model.lower()
-        or "deepseek" in model.lower()
-    ):
-        return max(max_output_tokens, 512)
-    return max_output_tokens
 
 
 async def _invoke_direct_caller(
@@ -1163,6 +957,7 @@ async def _stream_openai_compatible(
     fallback_used: bool,
     primary_error_kind: str | None = None,
     extra_headers: dict[str, str] | None = None,
+    thinking_level: types.ThinkingLevel | str | None = None,
 ) -> AsyncIterator[str | LLMGenerationResult]:
     if not api_key:
         return
@@ -1171,58 +966,60 @@ async def _stream_openai_compatible(
         "Authorization": f"Bearer {api_key}",
         **(extra_headers or {}),
     }
-    messages = []
-    if system_prompt:
-        messages.append({"role": "system", "content": system_prompt})
-    messages.append({"role": "user", "content": prompt})
-    payload = {
-        "model": model,
-        "messages": messages,
-        "temperature": 0.2,
-        "max_tokens": max_output_tokens,
-        "stream": True,
-    }
+    base_payload, payload = build_openai_compatible_payload(
+        model=model,
+        prompt=prompt,
+        system_prompt=system_prompt,
+        max_output_tokens=max_output_tokens,
+        stream=True,
+        thinking_level=thinking_level,
+    )
+    attempts = [payload, base_payload] if payload != base_payload else [payload]
     pieces: list[str] = []
     observed_model = model
     finish_reason = "STOP"
     usage: dict[str, Any] = {}
     with provider_identity_scope(provider):
-        async with get_direct_client().stream(
-            "POST",
-            url,
-            headers=headers,
-            json=payload,
-            timeout=35.0,
-        ) as response:
-            if response.status_code in {429, 502, 503, 504}:
-                _cooldowns[_cooldown_key(provider, model)] = time.time() + 30.0
-                return
-            response.raise_for_status()
-            async for line in response.aiter_lines():
-                stripped = line.strip()
-                if not stripped or not stripped.startswith("data:"):
+        for attempt_idx, attempt_payload in enumerate(attempts):
+            async with get_direct_client().stream(
+                "POST",
+                url,
+                headers=headers,
+                json=attempt_payload,
+                timeout=35.0,
+            ) as response:
+                if response.status_code == 400 and attempt_idx == 0 and len(attempts) > 1:
                     continue
-                data_str = stripped[5:].strip()
-                if data_str == "[DONE]":
-                    break
-                try:
-                    event = json.loads(data_str)
-                except json.JSONDecodeError:
-                    continue
-                raw_model = event.get("model")
-                if isinstance(raw_model, str) and raw_model.strip():
-                    observed_model = raw_model.strip()
-                if isinstance(event.get("usage"), dict):
-                    usage = event["usage"]
-                choices = event.get("choices") or []
-                if choices:
-                    delta = (choices[0].get("delta") or {}).get("content") or ""
-                    if delta:
-                        pieces.append(delta)
-                        yield delta
-                    fr = choices[0].get("finish_reason")
-                    if fr:
-                        finish_reason = str(fr)
+                if response.status_code in {429, 502, 503, 504}:
+                    _cooldowns[_cooldown_key(provider, model)] = time.time() + 30.0
+                    return
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    stripped = line.strip()
+                    if not stripped or not stripped.startswith("data:"):
+                        continue
+                    data_str = stripped[5:].strip()
+                    if data_str == "[DONE]":
+                        break
+                    try:
+                        event = json.loads(data_str)
+                    except json.JSONDecodeError:
+                        continue
+                    raw_model = event.get("model")
+                    if isinstance(raw_model, str) and raw_model.strip():
+                        observed_model = raw_model.strip()
+                    if isinstance(event.get("usage"), dict):
+                        usage = event["usage"]
+                    choices = event.get("choices") or []
+                    if choices:
+                        delta = (choices[0].get("delta") or {}).get("content") or ""
+                        if delta:
+                            pieces.append(delta)
+                            yield delta
+                        fr = choices[0].get("finish_reason")
+                        if fr:
+                            finish_reason = str(fr)
+                break
     full_text = "".join(pieces).strip()
     if not full_text:
         return
@@ -1410,6 +1207,7 @@ async def _stream_single_direct_target(
         fallback_used=fallback_used,
         primary_error_kind=primary_error_kind,
         extra_headers=extra_headers,
+        thinking_level=thinking_level,
     ):
         yield item
 
