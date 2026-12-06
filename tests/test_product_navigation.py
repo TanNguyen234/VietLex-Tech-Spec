@@ -99,7 +99,7 @@ def test_admin_users_template_renders_role_toggle_except_for_current_admin():
     assert '/admin/users/admin-1/status' not in html
     assert '/admin/users/admin-1/role' not in html
     assert '/admin/users/user-2/role' in html
-    assert 'Cấp quyền Admin' in html
+    assert 'Cấp quyền quản trị' in html
 
 
 def test_admin_set_user_role_blocks_self_demotion_and_updates_other_user(monkeypatch):

@@ -649,7 +649,7 @@
   document.querySelectorAll('[data-copy-section]').forEach(button => button.addEventListener('click', async () => {
     const section = button.closest('.legal-section');
     const url = new URL(location.href); url.hash = section.id;
-    const text = button.dataset.copySection === 'text' ? section.querySelector('pre').textContent : button.dataset.copySection === 'citation' ? button.dataset.citation + '\n' + url.href : url.href;
+    const text = button.dataset.copySection === 'text' ? section.querySelector('[data-section-text], pre').textContent : button.dataset.copySection === 'citation' ? button.dataset.citation + '\n' + url.href : url.href;
     const status = section.querySelector('[role="status"]');
     try {
       await navigator.clipboard.writeText(text);

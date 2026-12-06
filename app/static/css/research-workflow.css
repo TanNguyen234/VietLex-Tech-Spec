@@ -38,3 +38,5 @@ button[data-cancel-free-research][hidden]{display:none!important}
   .demo-notice summary { display: flex; align-items: center; min-height: 32px; }
   .workspace-views { scroll-margin-top: 12px; }
 }
+.evidence-board{padding-bottom:108px}
+.selection-actions{margin-top:16px}

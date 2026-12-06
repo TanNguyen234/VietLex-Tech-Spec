@@ -157,7 +157,7 @@ def test_admin_main_renders_filtered_stats_and_inventory(monkeypatch):
     assert response.status_code == 200
     assert response.headers['cache-control'] == 'no-store'
     assert stats.await_args.kwargs['filters']['model'] == 'model'
-    for text in ('Token', 'Độ đầy đủ', 'Tài khoản và dữ liệu', 'Xuất CSV'):
+    for text in ('Token', 'Độ đầy đủ', 'Tài khoản đang hoạt động', 'Xuất CSV'):
         assert text in response.text
 def test_non_admin_cannot_read_requests_or_export(monkeypatch):
     import app.api.dependencies as dependencies

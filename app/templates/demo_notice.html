@@ -1,7 +1,7 @@
 {% if request is defined and request.app.state.reviewer_demo_mode|default(false) %}
 {% set demo_user = workspace_user|default(none) or user|default(none) %}
 <div class="demo-notice muted" role="note" data-demo-notice="{{ 'signed-in' if demo_user else 'guest' }}">
-  <p>Demo reviewer: {% if demo_user %}Đã đăng nhập. <a href="/settings">Xem hạn mức tài khoản</a>.{% else %}<a href="/account">Đăng nhập</a> để dùng AI và hồ sơ. Tra cứu văn bản và xem kết quả kiểm chứng không cần đăng nhập.{% endif %}</p>
+  <p>Chế độ dùng thử: {% if demo_user %}Đã đăng nhập. <a href="/settings">Xem hạn mức tài khoản</a>.{% else %}<a href="/account">Đăng nhập</a> để dùng AI và hồ sơ. Tra cứu văn bản và xem kết quả kiểm chứng không cần đăng nhập.{% endif %}</p>
   <details><summary>Giới hạn AI và tải tệp</summary><p>Tài khoản thường có tối đa {{ request.app.state.demo_ai_daily_limit }} lượt AI/ngày UTC; tài khoản quản trị (admin) được miễn hạn mức dùng thử theo ngày. AI tối đa 3 lượt/phút, còn tùy hạn mức chung và hạn mức nhà cung cấp. Xem giới hạn tệp tại biểu mẫu tải lên.</p></details>
 </div>
 {% endif %}

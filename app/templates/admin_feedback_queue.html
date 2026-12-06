@@ -9,7 +9,7 @@
 {% for row in rows %}{% set state = row.feedback.get('triage', {}) %}{% set row_status = state.get('status', 'open') %}
 <article class="admin-section">
   <div class="section-heading"><div><h2><a href="/admin/details/{{ row.trace_id }}">{{ row.user_query[:120] or row.trace_id }}</a></h2><small class="admin-mono"><a href="/admin/details/{{ row.trace_id }}">Xem chi tiết &amp; nguồn: {{ row.trace_id }} ↗</a></small></div><span class="admin-status {{ 'is-success' if row_status == 'resolved' else 'is-warning' }}">{{ {'open':'Chưa xử lý','investigating':'Đang điều tra','resolved':'Đã xử lý'}.get(row_status, row_status) }}</span></div>
-  <p>{{ row.bot_response[:500] }}</p>
+  <p>{{ row.bot_response[:500]|replace('**', '') }}</p>
   <form class="admin-feedback-form" method="post" action="/admin/feedback/{{ row.trace_id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="revision" value="{{ state.get('version',0) }}"><input type="hidden" name="return_status" value="{{ current_status }}">
     <div class="admin-filters">
       <label>Loại vấn đề<select name="category" required><option value="" disabled{% if not state.get('category') %} selected{% endif %}>— Chọn loại vấn đề —</option>{% for value,label in [('wrong_citation','Sai dẫn chiếu'),('outdated_law','Văn bản lỗi thời'),('missing_provision','Thiếu điều khoản'),('unsupported_conclusion','Kết luận thiếu căn cứ'),('poor_retrieval','Truy xuất kém'),('ux_issue','Lỗi sử dụng')] %}<option value="{{ value }}"{% if state.get('category') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>

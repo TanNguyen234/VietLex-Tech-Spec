@@ -201,5 +201,5 @@ def test_demo_home_and_static_work_outside_checkout(tmp_path, monkeypatch):
     client = TestClient(app, raise_server_exceptions=True)
     response = client.get("/")
     assert response.status_code == 200
-    assert "Demo reviewer:" in response.text
+    assert "Chế độ dùng thử:" in response.text
     assert client.get("/static/css/vietlex.css").status_code == 200

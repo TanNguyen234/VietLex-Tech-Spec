@@ -481,3 +481,13 @@ def test_search_page_exposes_pin_button_dialog_and_preserves_workspace_id(monkey
     assert 'id="search-pin-dialog"' in resp.text
     assert re.search(r"\s(?:style|on[a-z]+)=", resp.text, re.I) is None
 
+
+def test_legal_document_renders_wrapped_section_text_without_raw_pre(monkeypatch):
+    client = _client(monkeypatch)
+    response = client.get("/documents/7")
+    assert response.status_code == 200
+    assert 'class="legal-section-text" data-section-text' in response.text
+    assert "<pre>Điều 25." not in response.text
+    assert "Chế độ dùng thử:" in response.text or "Demo reviewer:" not in response.text
+
+

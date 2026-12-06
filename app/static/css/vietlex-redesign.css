@@ -741,5 +741,14 @@ body.vl-is-resizing,body.vl-is-resizing *{cursor:col-resize!important;user-selec
 .report-disclaimer{margin:0;font-size:12.5px}
 @media(max-width:900px){.studio-progress-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-next-cta{grid-column:1/-1;justify-content:flex-start}}
 @media(max-width:600px){.studio-progress-bar{grid-template-columns:1fr}.deep-research-studio,.deep-research-report-card{padding:16px}.research-checkpoint-bar{flex-direction:column;align-items:stretch}.deep-research-followup-bar{grid-template-columns:1fr}.studio-attach-btn{margin-left:0}}
+.topbar{flex-wrap:wrap;align-items:center}
+.demo-notice{margin:6px 0 0;padding:8px 14px;border-top:1px solid var(--color-line);flex-basis:100%;font-size:12px;line-height:1.45}
+.legal-section-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:12px 0;font-family:inherit;line-height:1.7;font-size:15px}
+.workspace-document>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.workspace-document>header>div{min-width:0;flex:1 1 240px}
+.workspace-document>header>[data-action="delete-document"]{white-space:nowrap;flex-shrink:0;padding:8px 12px;font-size:12px;min-height:36px}
+.source-addons-bar{gap:6px;padding:8px 12px}
+.source-addons-bar .button{padding:6px 10px;font-size:12px}
+@media(max-width:760px){.session-panel{max-height:190px;padding:12px 14px;gap:10px}.workspace-stepper{position:sticky;top:0;z-index:5;background:var(--color-panel);padding:10px 0;margin-bottom:14px;overflow-x:auto;flex-wrap:nowrap}.workspace-stepper .button{flex-shrink:0;white-space:nowrap}}
 
 

@@ -653,3 +653,109 @@ def test_admin_details_evaluations_and_audit_fixes(monkeypatch) -> None:
     assert audit_resp.status_code == 200
     assert audit_mock.await_args.kwargs["action"] == "feedback_triaged"
     _assert_csp_clean(audit_resp.text)
+
+
+def test_admin_console_localizes_statuses_timestamps_feedback_and_danger_confirm():
+    from datetime import datetime, timezone
+    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from starlette.requests import Request
+
+    env = Environment(loader=FileSystemLoader("app/templates"), autoescape=select_autoescape())
+    req = Request({"type": "http", "method": "GET", "path": "/admin", "headers": [], "query_string": b""})
+    base_ctx = {"request": req, "csrf_token": "csrf-tok", "filters": {"request_status": "", "ragas_status": "", "search_query": "", "feedback": "", "start_date": "", "end_date": "", "provider": "", "model": "", "user_id": "", "session_id": "", "cache_hit": None}, "limit": 25, "export_url": "/admin/export"}
+
+    admin_html = env.get_template("admin.html").render(
+        **base_ctx,
+        inventory={"status": "available", "active_users": 3, "workspaces": 2, "conversations": 5, "open_negative_feedback": 0, "published_legal_events": 0},
+        stats={"status": "available", "total_queries": 2, "total_feedback_count": 0, "positive_feedback_count": 0, "technical_error_count": 0, "latency": {"avg": 0.5, "count": 2}, "daily": [], "providers": [], "token_usage": {}},
+        logs=[
+            {"trace_id": "t-partial", "user_query": "So sánh", "timestamp": datetime(2026, 12, 6, 15, 30, tzinfo=timezone.utc), "metrics": {"request_status": "model_comparison_partial", "observed_model": "gemini-2.5-flash"}, "feedback": {}},
+            {"trace_id": "t-blocked", "user_query": "Chặn", "timestamp": datetime(2026, 12, 6, 15, 31, tzinfo=timezone.utc), "metrics": {"request_status": "blocked_output", "observed_model": "none"}, "feedback": {}},
+        ],
+    )
+    assert "Tài khoản đang hoạt động" in admin_html
+    assert "So sánh mô hình (một phần)" in admin_html
+    assert "Chặn đầu ra an toàn" in admin_html
+    _assert_csp_clean(admin_html)
+
+    logs_html = env.get_template("admin_logs.html").render(
+        logs=[
+            {"trace_id": "t-ret", "user_query": "Nguồn", "timestamp": datetime(2026, 12, 6, 15, 30, tzinfo=timezone.utc), "cached": False, "stored_context_count": 2, "usage": {"total_token_count": 100, "measured_calls": 1, "calls": 1}, "metrics": {"request_status": "retained_source_ok", "observed_provider": "vertex_ai", "observed_model": "gemini-2.5-flash", "latency": {"t_total": 0.4}, "ragas_status": "disabled"}, "feedback": {}},
+            {"trace_id": "t-cache", "user_query": "Đệm", "timestamp": datetime(2026, 12, 6, 15, 31, tzinfo=timezone.utc), "cached": True, "stored_context_count": 1, "usage": {"total_token_count": None, "measured_calls": 0, "calls": 0}, "metrics": {"request_status": "cache_hit", "observed_provider": "none", "observed_model": "none", "latency": {"t_total": 0.05}, "ragas_status": "off"}, "feedback": {}},
+        ],
+        skip=0,
+        previous_url="",
+        next_url="",
+    )
+    assert "Phân tích nguồn đã lưu" in logs_html
+    assert "Từ bộ nhớ đệm" in logs_html
+
+    details_html = env.get_template("admin_details.html").render(
+        request=req,
+        log={
+            "trace_id": "trace-det",
+            "user_query": "Q",
+            "bot_response": "A",
+            "timestamp": datetime(2026, 12, 6, 15, 30, tzinfo=timezone.utc),
+            "metrics": {"request_status": "ok", "ragas_status": "disabled"},
+            "calls": [
+                {"use_case": "answer", "provider": "google_vertex_ai", "model": "gemini-2.5-flash", "success": True},
+                {"use_case": "guardrail", "provider": "groq", "model": "llama-3.3", "success": True},
+            ],
+            "retrieval_trace": {"candidate_counts": {"pinecone_hits": 12, "final_evidence_chunks": 3}},
+            "code_evaluation": {"timings": [], "checks": [{"label": "Độ chính xác", "meaning": "m", "status": "UNKNOWN", "value": "Chưa có chuẩn"}], "limitations": []},
+            "context_views": [],
+        },
+    )
+    assert "Trả lời hỏi đáp" in details_html
+    assert "Kiểm duyệt an toàn" in details_html
+    assert "Vertex AI" in details_html
+    assert "Ứng viên Pinecone" in details_html
+    assert "Ngữ cảnh cuối" in details_html
+    assert "Chưa bật (disabled)" in details_html
+    assert "UNKNOWN · Chưa có chuẩn" in details_html
+    _assert_csp_clean(details_html)
+
+    filters_html = env.get_template("admin_filters.html").render(**base_ctx)
+    assert '<select name="request_status">' in filters_html
+    assert '<option value="cache_hit"' in filters_html
+    assert '<select name="ragas_status">' in filters_html
+    assert '<option value="off"' in filters_html
+
+    users_html = env.get_template("admin_users.html").render(
+        current_admin={"_id": "a1"},
+        csrf_token="csrf-tok",
+        users=[
+            {"_id": "u1", "email": "u1@test.local", "status": "active", "role": "user", "email_verified": True, "active_session_count": 1},
+            {"_id": "u2", "email": "u2@test.local", "status": "disabled", "role": "admin", "email_verified": True, "active_session_count": 0},
+        ],
+    )
+    assert 'data-confirm-tone="danger"' in users_html
+    assert "Cấp quyền quản trị" in users_html
+    assert "Hạ về người dùng" in users_html
+    assert "Kích hoạt lại" in users_html
+
+    reg_html = env.get_template("admin_legal_registry.html").render(
+        request=req,
+        csrf_token="csrf-tok",
+        workspace_id="w1",
+        pending=[{"workspace_title": "HS", "workspace_id": "w1", "analysis_id": "an1", "reviewed_at": "2026-12-06T15:30:45.123456+00:00", "result": {"assertions": []}}],
+        rows=[{"_id": "r1", "state": "withdrawn", "published_at": "2026-12-06T15:30:45.123456+00:00", "reviewer_id": "a1", "published_by": "a1", "assertions": [], "withdrawal": {"actor": "a1", "at": "2026-12-06T16:45:00+00:00", "reason": "Hết hiệu lực"}}],
+        skip=0,
+        has_next=False,
+    )
+    assert "06/12/2026 15:30 UTC" in reg_html
+    assert "15:30:45.123456+00:00" not in reg_html
+
+    fb_html = env.get_template("admin_feedback_queue.html").render(
+        request=req,
+        csrf_token="csrf-tok",
+        triage_status="open",
+        rows=[{"trace_id": "tf1", "user_query": "Q", "bot_response": "**Kết luận** quan trọng", "feedback": {"triage": {"status": "open"}}}],
+        skip=0,
+        has_next=False,
+    )
+    assert "Kết luận quan trọng" in fb_html
+    assert "**Kết luận**" not in fb_html
+    _assert_csp_clean(fb_html)
+
