@@ -1,4 +1,5 @@
 from collections import OrderedDict
+import logging
 import logfire
 import re
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -13,6 +14,7 @@ from app.services.evidence_presenter import (
 )
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 client: Optional[AsyncIOMotorClient] = None
 db = None
@@ -484,7 +486,11 @@ async def get_admin_audit_logs(
                 for udoc in user_docs or []:
                     if isinstance(udoc, dict) and udoc.get("_id") and udoc.get("email"):
                         email_by_id[str(udoc["_id"])] = str(udoc["email"])
-        except Exception:
+        except Exception as error:
+            logger.warning(
+                "admin_audit_user_email_enrichment_failed",
+                extra={"error_type": type(error).__name__},
+            )
             email_by_id = {}
 
     enriched: List[Dict[str, Any]] = []

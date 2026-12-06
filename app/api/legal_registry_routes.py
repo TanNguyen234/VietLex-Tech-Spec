@@ -1,5 +1,6 @@
 from datetime import date
 import asyncio
+import logging
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
 from app.api.dependencies import optional_user, require_admin, verify_csrf
@@ -18,6 +19,7 @@ from app.services.legal_effect import _normalize
 from app.services.legal_registry import publication_record, registry_view, STATUS_LABELS
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 settings = get_settings()
 
 
@@ -32,7 +34,11 @@ async def _find_corpus_matches(document_number: str, *, limit: int = 3) -> list[
         if browser is None:
             return []
         raw_hits = await asyncio.to_thread(browser.search, clean, limit=8)
-    except Exception:
+    except Exception as error:
+        logger.warning(
+            "legal_registry_corpus_lookup_failed",
+            extra={"error_type": type(error).__name__},
+        )
         return []
     target_norm = _normalize(clean)
     exact: list[dict] = []
@@ -208,8 +214,11 @@ async def registry_admin(
                     w = r.get("withdrawal")
                     if isinstance(w, dict) and str(w.get("actor") or "") in emails:
                         r["withdrawal_actor_label"] = emails[str(w["actor"])]
-    except Exception:
-        pass
+    except Exception as error:
+        logger.warning(
+            "legal_registry_actor_email_lookup_failed",
+            extra={"error_type": type(error).__name__},
+        )
     return _admin_response(
         request,
         "admin_legal_registry.html",

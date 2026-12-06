@@ -107,3 +107,48 @@ def test_public_evaluation_lab_supports_selecting_saved_run_and_rejects_traversa
 
     assert client.get("/evaluation-lab", params={"run": "../secret"}).status_code == 404
     assert client.get("/evaluation-lab?run=missing").status_code == 404
+
+
+def test_public_evaluation_lab_never_exposes_live_user_queries(monkeypatch) -> None:
+    import app.api.evaluation_lab_routes as routes
+
+    called = False
+
+    async def fake_live_logs(limit: int = 15):
+        nonlocal called
+        called = True
+        return [
+            {
+                "trace_id": "t-secret",
+                "timestamp_text": "06/12/2026 10:00 UTC",
+                "user_query": "Bi mat tranh chap ly hon cua khach hang A",
+                "observed_provider": "gemini",
+                "observed_model": "gemini-2.5-flash",
+                "context_count": 2,
+                "faithfulness": None,
+                "answer_relevance": None,
+                "ragas_status": "pending",
+            }
+        ]
+
+    monkeypatch.setattr(routes, "_load_recent_live_logs", fake_live_logs)
+    monkeypatch.setattr(
+        routes,
+        "load_evaluation_lab",
+        lambda _path, case_id=None: {
+            "status": "available",
+            "boundary": "bounded",
+            "provenance": {"run_id": "run-1", "git_dirty": False},
+            "deterministic_metrics": {},
+            "ragas_metrics": {},
+            "cases": [],
+            "case": None,
+        },
+    )
+    app = FastAPI()
+    app.include_router(routes.router)
+    res = TestClient(app).get("/evaluation-lab")
+    assert res.status_code == 200
+    assert called is False
+    assert "Bi mat tranh chap ly hon cua khach hang A" not in res.text
+    assert 'aria-label="Nhật ký tương tác trực tiếp"' not in res.text

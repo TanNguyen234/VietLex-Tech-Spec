@@ -55,10 +55,33 @@ def test_deterministic_guidance_never_uses_provider_bearing_cache(client, monkey
 def test_blocked_guidance_is_recorded_as_output_block(client, monkeypatch):
     monkeypatch.setattr("app.api.routes.settings.PUBLIC_NEMO_DEFAULT_ENABLED", True)
     monkeypatch.setattr("app.api.routes.check_input_guardrails", AsyncMock(return_value=(True, "")))
-    monkeypatch.setattr("app.api.routes.check_output_guardrails", AsyncMock(return_value=(False, "Blocked")))
+    output_guard = AsyncMock(return_value=(False, "Blocked"))
+    monkeypatch.setattr("app.api.routes.check_output_guardrails", output_guard)
+    monkeypatch.setattr("app.api.routes.check_semantic_cache", AsyncMock(return_value=None))
+    monkeypatch.setattr("app.api.routes.save_to_semantic_cache", AsyncMock())
     log = AsyncMock()
     monkeypatch.setattr("app.api.routes.log_interaction", log)
-    response = client.post("/chat", data={"message": "Cách làm bánh chuối?", "csrf_token": "valid", "session_id": "s-1"})
+
+    # Deterministic static guidance skips output guardrail cleanly
+    guidance_resp = client.post("/chat", data={"message": "Cách làm bánh chuối?", "csrf_token": "valid", "session_id": "s-1"})
+    assert guidance_resp.status_code == 200
+    output_guard.assert_not_awaited()
+    assert log.await_args.kwargs["request_status"] == "unsupported_intent"
+    assert log.await_args.kwargs["guardrail_state"]["stages"]["output"]["status"] == "skipped_deterministic"
+
+    # Real RAG output blocked by output guardrail records blocked_output
+    log.reset_mock()
+    monkeypatch.setattr(
+        "app.api.routes.run_advanced_rag",
+        AsyncMock(
+            return_value=(
+                "Câu trả lời có nội dung vi phạm.",
+                ["[45/2019/QH14, Điều 25]\nThời gian thử việc."],
+                {"observed_provider": "gemini", "generation_status": "success"},
+            )
+        ),
+    )
+    response = client.post("/chat", data={"message": "Thời gian thử việc tối đa là bao lâu?", "csrf_token": "valid", "session_id": "s-1"})
     assert response.status_code == 200
     assert log.await_args.kwargs['request_status'] == 'blocked_output'
     assert log.await_args.kwargs['refusal_category'] == 'guardrail_output'

@@ -58,6 +58,21 @@ def test_lookup_database_failure_does_not_look_like_no_events(client, monkeypatc
     assert "Không kết nối" in response.text
 
 
+def test_find_corpus_matches_logs_warning_instead_of_silently_swallowing(monkeypatch, caplog):
+    import asyncio
+    import logging
+    from app.api import legal_registry_routes as routes
+
+    monkeypatch.setattr(
+        "app.api.legal_routes._get_browser",
+        lambda: (_ for _ in ()).throw(RuntimeError("boom")),
+    )
+    with caplog.at_level(logging.WARNING, logger="app.api.legal_registry_routes"):
+        rows = asyncio.run(routes._find_corpus_matches("168/2024"))
+    assert rows == []
+    assert any("RuntimeError" in str(rec.__dict__) or "legal_registry_corpus_lookup_failed" in rec.message for rec in caplog.records)
+
+
 def test_invalid_date_rejected_before_database(client, monkeypatch):
     read = AsyncMock()
     monkeypatch.setattr("app.api.legal_registry_routes.registry_records", read)

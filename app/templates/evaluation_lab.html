@@ -9,7 +9,7 @@
 </table>
 {% endmacro %}
 {% block content %}<div class="evaluation-content{{ ' evaluation-lab-page' if admin_view else '' }}">
-  <header class="research-page-heading"><span class="eyebrow">Chất lượng và kiểm chứng</span><h1>Chất lượng được kiểm chứng như thế nào?</h1><p>Kết hợp nhật ký hỏi đáp thực tế và bộ kiểm tra định kỳ đã lưu (Mở trang này không chạy đánh giá mới.).</p></header>
+  <header class="research-page-heading"><span class="eyebrow">Chất lượng và kiểm chứng</span><h1>Chất lượng được kiểm chứng như thế nào?</h1><p>{% if admin_view %}Kết hợp nhật ký hỏi đáp thực tế và bộ kiểm tra định kỳ đã lưu (Mở trang này không chạy đánh giá mới.).{% else %}Tổng hợp kết quả từ các bộ kiểm chuẩn định kỳ đã lưu (Mở trang này không chạy đánh giá mới và không hiển thị câu hỏi riêng tư của người dùng.).{% endif %}</p></header>
   {% if admin_view %}
   <section class="eval-live-runner admin-card" aria-label="Kiểm tra câu hỏi trực tiếp và chấm điểm">
     <div class="section-rule"><h2>Kiểm tra câu hỏi trực tiếp &amp; Chấm điểm AI</h2><span>Thử nghiệm trực tiếp + Chấm tự động</span></div>
@@ -22,7 +22,6 @@
     </form>
     <div class="eval-live-result" data-eval-live-result hidden></div>
   </section>
-  {% endif %}
   <section class="eval-live-logs" aria-label="Nhật ký tương tác trực tiếp">
     <div class="section-rule"><h2>Nhật ký tương tác trực tiếp</h2><span>{% if live_logs is defined %}{{ live_logs|length }} lượt gần nhất{% else %}0 lượt{% endif %}</span></div>
     {% if live_logs is defined and live_logs %}
@@ -44,6 +43,7 @@
     </div>
     {% else %}<p class="muted">Chưa có nhật ký hỏi đáp thực tế nào được lưu hoặc hệ thống đang chạy ở chế độ ngoại tuyến.</p>{% endif %}
   </section>
+  {% endif %}
   {% include 'metric_guide.html' %}
   {% if admin_view %}<details class="admin-section"{% if archive_open %} open{% endif %}><summary>Kho kết quả kiểm chuẩn định kỳ đã lưu (nhấn để mở đối chiếu kỹ thuật)</summary>{% endif %}
   {% if admin_view or (runs is defined and runs) %}<form class="run-selector" method="get"><label for="evaluation-run">Lần đánh giá đã lưu</label><select id="evaluation-run" name="run">{% for run in runs %}<option value="{{ run }}" {% if run == selected_run %}selected{% endif %}>{{ run }}</option>{% endfor %}</select><button class="button button-primary" type="submit">Xem đánh giá</button></form>{% endif %}

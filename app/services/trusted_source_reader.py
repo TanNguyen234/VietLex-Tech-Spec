@@ -4,6 +4,7 @@ import asyncio
 from collections import defaultdict
 from datetime import datetime, timezone
 import hashlib
+import logging
 import re
 import socket
 import ssl
@@ -304,7 +305,11 @@ async def read_source(
             active_tavily = TavilyOfficialClient(settings=active_settings)
         try:
             extracted = await active_tavily.extract([url], query=question or None)
-        except Exception:
+        except Exception as error:
+            logging.getLogger(__name__).warning(
+                "tavily_official_extract_failed",
+                extra={"error_type": type(error).__name__},
+            )
             return None
         doc = extracted.get(url)
         if doc is None and len(extracted) == 1:

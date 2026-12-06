@@ -281,3 +281,38 @@ test('401 demo login required renders login link and 503 surfaces server message
   await h503.submit();
   assert.match(h503.history.items.at(-1).textContent, /Hệ thống kiểm duyệt an toàn đang bận/);
 });
+
+test('markdown links reject protocol-relative //evil.com while keeping safe internal and https links', () => {
+  assert.doesNotMatch(
+    source,
+    /linkPattern\s*=\s*\/\[([^\]]+)\]\((https?:\/\/[^\s)]+\|\\\/[^\s)]+)\)\//,
+  );
+  // Simulate exact regex from vietlex.js inside JS runtime
+  const match = source.match(/const linkPattern = (\/.+\/g);/);
+  assert.ok(match, 'linkPattern present in vietlex.js');
+  const linkPattern = new RegExp(match[1].slice(1, -2), 'g');
+  const rendered = [];
+  for (const m of '[phish](//evil.com/x) [phish2](/\\evil.com/y) [doc](/documents/123) [ext](https://vbpl.vn/a)'.matchAll(linkPattern)) {
+    rendered.push(m[2]);
+  }
+  assert.deepEqual(rendered, ['/documents/123', 'https://vbpl.vn/a']);
+});
+
+test('premature stream EOF without complete clears preview and renders recoverable error card', async () => {
+  const lines = [
+    JSON.stringify({type: 'stage', label: 'Đang tổng hợp câu trả lời có dẫn chiếu'}),
+    JSON.stringify({type: 'delta', text: 'Nội dung dở dang chưa kiểm chứng'}),
+  ];
+  const h = buildStreamHarness(async () => createStreamResponse(lines));
+
+  await h.submit();
+
+  const activeItems = h.history.items.filter(item => !item.removed);
+  assert.equal(activeItems.filter(item => (item.className || '').includes('streaming-preview')).length, 0);
+  const lastCard = activeItems.at(-1);
+  assert.ok(lastCard, 'renders error card when stream ends before complete');
+  assert.match(lastCard.textContent, /kết thúc sớm|đóng trước khi hoàn tất|503/i);
+  assert.equal(h.nodes['chat-stop'].hidden, true);
+  assert.equal(h.submitButton.disabled, false);
+});
+

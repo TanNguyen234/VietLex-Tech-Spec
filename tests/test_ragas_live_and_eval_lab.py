@@ -165,7 +165,7 @@ def test_evaluation_lab_defaults_to_v4_and_renders_live_sections_safely(monkeypa
     public_resp = client.get("/evaluation-lab")
     assert public_resp.status_code == 200
     assert 'value="answer-golden50-v4-remediated-20261118" selected' in public_resp.text
-    assert "Nhật ký tương tác trực tiếp" in public_resp.text
+    assert "Nhật ký tương tác trực tiếp" not in public_resp.text
     _assert_csp_clean(public_resp.text)
 
     # Admin page shows Live Test Runner + Live MongoDB logs table & sets CSRF cookie
@@ -189,6 +189,7 @@ def test_evaluation_lab_defaults_to_v4_and_renders_live_sections_safely(monkeypa
     )
     admin_resp = client.get("/admin/evaluations")
     assert admin_resp.status_code == 200
+    assert "Nhật ký tương tác trực tiếp" in admin_resp.text
     assert "data-eval-live-run" in admin_resp.text
     assert "trace-live-1" in admin_resp.text
     assert 'data-eval-score-trace="trace-live-1"' in admin_resp.text

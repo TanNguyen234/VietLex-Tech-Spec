@@ -1,15 +1,35 @@
 from app.services.reviewer_demo import demo_admission_snapshot
 import asyncio
+from contextlib import aclosing
 import json
 import time
 import uuid
 import secrets
 import csv
 import io
-from datetime import date
 from typing import Any, Dict, Literal
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import urlencode
 import logfire
+
+from app.api.admin_presenters import (
+    AUDIT_ACTION_LABELS as _AUDIT_ACTION_LABELS,
+    admin_filters,
+    admin_page_links,
+    format_admin_audit_rows as _format_admin_audit_rows,
+    safe_users_redirect as _safe_users_redirect,
+    sanitize_admin_interaction as _sanitize_admin_interaction,
+    translate_user_admin_error as _translate_user_admin_error,
+)
+from app.api.chat_stream_helpers import (
+    build_index_llm_controls as _build_index_llm_controls,
+    guardrail_state as _guardrail_state,
+    ndjson_line as _ndjson_line,
+    persist_stream_technical_error,
+    resolve_web_mode as _resolve_web_mode_impl,
+    run_guardrail as _run_guardrail,
+    skip_deterministic_output_guardrail as _skip_deterministic_output_guardrail,
+    verify_clause_citations,
+)
 
 from fastapi import APIRouter, Request, Depends, Form, BackgroundTasks, HTTPException, Query
 
@@ -45,12 +65,10 @@ from app.services.conversation_context import followup_context, is_explicit_foll
 from app.rate_limit import limiter
 from app.services.evidence_presenter import present_context
 from app.services.provider_runtime import provider_status_snapshot, capture_provider_usage
-from app.services.admin_observability import clean_text, present_interaction, summarize_usage, AdminDataUnavailable
+from app.services.admin_observability import clean_text, summarize_usage, AdminDataUnavailable
 from app.services.direct_llm import (
     LLMGenerationResult,
     LLMUseCase,
-    can_select_custom_llm_route,
-    list_available_llm_targets,
     llm_route_scope,
     provider_cooldown_snapshot,
     resolve_llm_route,
@@ -75,7 +93,6 @@ from app.services.runtime_errors import (
     GUARDRAIL_UNAVAILABLE_MESSAGE,
     GuardrailUnavailableError,
     RetrievalPipelineError,
-    guardrail_error_reason,
 )
 from app.database import (
     log_interaction, update_feedback, get_admin_logs, get_admin_stats, get_interaction,
@@ -108,40 +125,6 @@ _public_ragas_quota = DailyRagasQuota(
     global_limit=settings.PUBLIC_RAGAS_GLOBAL_DAILY_LIMIT,
 )
 _public_ragas_semaphore = asyncio.Semaphore(1)
-
-
-def _sanitize_admin_interaction(log: dict) -> dict:
-    return present_interaction(log)
-
-
-def admin_filters(
-    search: str = Query('', max_length=100), request_status: str = Query('', max_length=50),
-    provider: str = Query('', max_length=100), model: str = Query('', max_length=200),
-    cache_hit: str = Query('', pattern='^(|true|false)$'), ragas_status: str = Query('', max_length=50),
-    feedback: str = Query('', pattern='^(|up|down)$'), start_date: str = Query('', max_length=10),
-    end_date: str = Query('', max_length=10),
-    user_id: str = Query('', max_length=100), session_id: str = Query('', max_length=100),
-):
-    try:
-        start_date = date.fromisoformat(start_date) if start_date else None
-        end_date = date.fromisoformat(end_date) if end_date else None
-    except ValueError:
-        raise HTTPException(422, 'Ngày phải có định dạng YYYY-MM-DD.') from None
-    if start_date and end_date and start_date > end_date:
-        raise HTTPException(422, 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.')
-    if end_date == date.max:
-        raise HTTPException(422, 'Ngày kết thúc vượt phạm vi hỗ trợ.')
-    return dict(search_query=search, request_status=request_status, provider=provider, model=model,
-                cache_hit=None if not cache_hit else cache_hit == 'true', ragas_status=ragas_status, feedback=feedback,
-                start_date=start_date, end_date=end_date, user_id=user_id, session_id=session_id)
-
-
-def admin_page_links(request: Request, skip: int, limit: int, size: int) -> dict:
-    return {
-        'previous_url': str(request.url.include_query_params(skip=max(0, skip-limit), limit=limit)) if skip else None,
-        'next_url': str(request.url.include_query_params(skip=skip+limit, limit=limit)) if size == limit else None,
-        'export_url': '/admin/export.csv?' + str(request.url.query),
-    }
 
 
 async def _load_admin_logs(**kwargs):
@@ -215,47 +198,6 @@ async def _owned_interaction(trace_id: str, client_id: str, user_id: str | None)
     if user_id:
         return await get_owned_interaction(trace_id, client_id, user_id=user_id)
     return await get_owned_interaction(trace_id, client_id)
-
-
-def _guardrail_state(mode: str) -> dict:
-    return {
-        "mode": mode, "requested": mode != "off", "executed": False,
-        "status": "not_run", "input_safe": None, "output_safe": None,
-        "stages": {stage: {"status": "not_run", "safe": None, "error": None}
-                   for stage in ("input", "output")},
-    }
-
-
-async def _run_guardrail(stage: str, mode: str, state: dict, check, *args):
-    if mode == "off":
-        return True, "", 0.0
-    started = time.perf_counter()
-    state["executed"] = True
-    result = state["stages"][stage]
-    try:
-        safe, fallback = await check(*args)
-        if type(safe) is not bool:
-            raise GuardrailUnavailableError(stage, "invalid_decision")
-        result.update(status="passed" if safe else "rejected", safe=safe)
-    except Exception as error:
-        if not isinstance(error, GuardrailUnavailableError):
-            error = GuardrailUnavailableError(stage, type(error).__name__)
-        reason = guardrail_error_reason(getattr(error, "reason", None))
-        result.update(status="error", safe=None, error={
-            "type": "GuardrailUnavailableError", "stage": stage, "reason": reason,
-        })
-        if mode == "enforce":
-            raise error
-        safe, fallback = True, ""
-    finally:
-        state[f"{stage}_safe"] = result["safe"]
-        statuses = [item["status"] for item in state["stages"].values()]
-        state["status"] = ("error" if "error" in statuses else "rejected" if "rejected" in statuses
-                           else "passed" if all(item == "passed" for item in statuses) else "not_run")
-    if mode == "shadow" and result["status"] != "passed":
-        logfire.warning("Shadow guardrail observation", stage=stage, status=result["status"],
-                        error_kind=(result["error"] or {}).get("reason"))
-    return safe if mode == "enforce" else True, fallback, round(time.perf_counter() - started, 4)
 
 
 @router.get("/healthz")
@@ -337,12 +279,7 @@ def build_index_llm_controls(
     current_user: dict | None = None,
     active_settings: Any = None,
 ) -> dict[str, Any]:
-    s = active_settings if active_settings is not None else settings
-    allowed = can_select_custom_llm_route(current_user, settings=s)
-    return {
-        "can_select_llm_route": allowed,
-        "llm_targets": list_available_llm_targets(s) if allowed else [],
-    }
+    return _build_index_llm_controls(current_user, active_settings, default_settings=settings)
 
 
 def _resolve_web_mode(
@@ -350,11 +287,7 @@ def _resolve_web_mode(
     current_user: dict | None = None,
     active_settings: Any = None,
 ) -> str:
-    s = active_settings if active_settings is not None else settings
-    if not can_select_custom_llm_route(current_user, settings=s):
-        return "auto"
-    normalized = (web_mode or "auto").strip().lower()
-    return normalized if normalized in {"auto", "force", "off"} else "auto"
+    return _resolve_web_mode_impl(web_mode, current_user, active_settings, default_settings=settings)
 
 
 async def _maybe_autotitle_session(
@@ -395,25 +328,6 @@ async def _maybe_autotitle_session(
         user_id=user_id,
     )
     return normalized_title
-
-
-def verify_clause_citations(
-    answer: str,
-    contexts: list[str],
-) -> tuple[str, dict[str, Any]]:
-    from app.services.citation_clause_guard import (
-        correct_clause_citations,
-        drop_ungrounded_document_citations,
-    )
-
-    adjustments: dict[str, Any] = {}
-    corrected, clause_changes = correct_clause_citations(answer, contexts)
-    if clause_changes:
-        adjustments["citation_clause_changes"] = clause_changes
-    corrected, ungrounded = drop_ungrounded_document_citations(corrected, contexts)
-    if ungrounded:
-        adjustments["ungrounded_citations_removed"] = ungrounded
-    return corrected, adjustments
 
 
 @router.post("/chat", response_class=HTMLResponse)
@@ -973,16 +887,26 @@ async def chat(
                 "output_guardrail",
                 "Đang kiểm tra câu trả lời với nguồn",
             )
+        is_deterministic_static = (
+            isinstance(latency_info, dict)
+            and latency_info.get("observed_provider") == "none"
+            and latency_info.get("response_kind") in {"clarification", "unsupported_intent"}
+        )
         try:
-            output_safe, fallback_response, t_guardrails_output = (
-                await _run_guardrail(
-                    "output", mode, guardrail_state, check_output_guardrails,
-                    bot_response,
-                    context_used,
-                    (f"Dữ kiện trước do người dùng cung cấp: {previous_user_query}\n"
-                     f"Câu hỏi tiếp theo: {message}" if previous_user_query else message),
+            if is_deterministic_static:
+                output_safe, fallback_response, t_guardrails_output = (
+                    _skip_deterministic_output_guardrail(guardrail_state)
                 )
-            )
+            else:
+                output_safe, fallback_response, t_guardrails_output = (
+                    await _run_guardrail(
+                        "output", mode, guardrail_state, check_output_guardrails,
+                        bot_response,
+                        context_used,
+                        (f"Dữ kiện trước do người dùng cung cấp: {previous_user_query}\n"
+                         f"Câu hỏi tiếp theo: {message}" if previous_user_query else message),
+                    )
+                )
         except GuardrailUnavailableError as error:
             t_guardrails_output = round(time.perf_counter() - request_started, 4)
             t_total = round(time.perf_counter() - request_started, 4)
@@ -1199,10 +1123,6 @@ async def chat(
         return response
 
 
-def _ndjson_line(payload: dict[str, Any]) -> str:
-    return json.dumps(payload, ensure_ascii=False) + "\n"
-
-
 async def retrieve_stream_contexts(
     user_query: str,
     *,
@@ -1244,7 +1164,10 @@ async def chat_stream(
     from app.services.provider_runtime import _request_calls
     from app.services.direct_llm import generate_llm_response_with_metadata
     from app.services.rag_pipeline import (
+        ANSWER_CONCISE_RETRY_INSTRUCTION,
+        ANSWER_TRUNCATED_NOTICE,
         NO_EVIDENCE_RESPONSE,
+        _answer_truncated,
         _legal_effect_answer_diagnostics,
         _scope_current_effect_answer,
         _source_opening_excerpt,
@@ -1715,7 +1638,6 @@ async def chat_stream(
                     if isinstance(latency_info, dict):
                         latency_info["generation_status"] = "no_contexts"
                     streamed_deltas.append(raw_answer)
-                    yield _ndjson_line({"type": "delta", "text": raw_answer})
                     verified_answer = raw_answer
                 else:
                     if (
@@ -1754,25 +1676,49 @@ async def chat_stream(
                     )
                     llm_started = time.perf_counter()
                     llm_result: LLMGenerationResult | None = None
+                    client_disconnected = False
                     with llm_route_scope(selected_route):
-                        async for item in stream_llm_response_with_metadata(
-                            user_prompt,
-                            system_prompt,
-                            max_output_tokens=settings.LLM_MAX_OUTPUT_TOKENS,
-                            thinking_level="MINIMAL",
-                            use_case=LLMUseCase.ANSWER,
-                            route=selected_route,
-                        ):
-                            if await request.is_disconnected():
-                                return
-                            if isinstance(item, str):
-                                if item:
-                                    streamed_deltas.append(item)
-                                    yield _ndjson_line({"type": "delta", "text": item})
-                            elif isinstance(item, LLMGenerationResult):
-                                llm_result = item
+                        async with aclosing(
+                            stream_llm_response_with_metadata(
+                                user_prompt,
+                                system_prompt,
+                                max_output_tokens=settings.LLM_MAX_OUTPUT_TOKENS,
+                                thinking_level="MINIMAL",
+                                use_case=LLMUseCase.ANSWER,
+                                route=selected_route,
+                            )
+                        ) as llm_stream:
+                            async for item in llm_stream:
+                                if await request.is_disconnected():
+                                    client_disconnected = True
+                                    break
+                                if isinstance(item, str):
+                                    if item:
+                                        streamed_deltas.append(item)
+                                elif isinstance(item, LLMGenerationResult):
+                                    llm_result = item
 
                     t_llm = round(time.perf_counter() - llm_started, 3)
+                    if client_disconnected:
+                        await persist_stream_technical_error(
+                            persist_interaction=persist_interaction,
+                            trace_id=trace_id,
+                            user_query=clean_query,
+                            session_id=current_session_id,
+                            stage="answer_generation",
+                            error_type="client_disconnected",
+                            error_message="Người dùng đã ngắt kết nối khi đang tạo câu trả lời.",
+                            bot_response="",
+                            contexts=context_used,
+                            latency={
+                                "t_total": round(time.perf_counter() - request_started, 4),
+                                "t_cache": t_cache,
+                                "t_guardrails_input": t_guardrails_input,
+                                "t_llm": t_llm,
+                            },
+                            input_safe=True,
+                        )
+                        return
                     if isinstance(latency_info, dict):
                         latency_info["t_llm"] = t_llm
                         latency_info["generation_status"] = (
@@ -1785,55 +1731,44 @@ async def chat_stream(
                             if llm_result is not None and llm_result.text
                             else "Không thể tạo câu trả lời lúc này. Vui lòng thử lại sau."
                         )
-                        t_total = round(time.perf_counter() - request_started, 4)
-                        tech_error = {
-                            "stage": "answer_generation",
-                            "error_type": llm_result.status if llm_result else "stream_interrupted",
-                            "message": sanitize_error_message(err_msg),
-                        }
-                        metrics = build_online_metrics(
+                        yield await persist_stream_technical_error(
+                            persist_interaction=persist_interaction,
                             trace_id=trace_id,
-                            request_status="technical_error",
+                            user_query=clean_query,
+                            session_id=current_session_id,
+                            stage="answer_generation",
+                            error_type=llm_result.status if llm_result else "stream_interrupted",
+                            error_message=err_msg,
+                            bot_response=err_msg,
+                            contexts=context_used,
                             latency={
-                                "t_total": t_total,
+                                "t_total": round(time.perf_counter() - request_started, 4),
                                 "t_cache": t_cache,
                                 "t_guardrails_input": t_guardrails_input,
                                 "t_llm": t_llm,
                             },
-                            context_used=context_used,
-                            bot_response=err_msg,
-                            cached=False,
                             input_safe=True,
-                            technical_error=tech_error,
                             observed_provider=llm_result.observed_provider if llm_result else None,
                             observed_model=llm_result.observed_model if llm_result else None,
-                            ragas_mode="off",
-                            ragas_sample_rate=0.0,
                         )
-                        await persist_interaction(
-                            trace_id=trace_id,
-                            user_query=clean_query,
-                            bot_response=err_msg,
-                            contexts=context_used,
-                            cached=False,
-                            session_id=current_session_id,
-                            request_status="technical_error",
-                            technical_error=tech_error,
-                            latency=metrics.latency,
-                            observed_provider=metrics.observed_provider,
-                            observed_model=metrics.observed_model,
-                            provider_usage=metrics.provider_usage,
-                            ragas_mode=metrics.ragas_mode,
-                            ragas_status=metrics.ragas_status,
-                            ragas_selected=False,
-                            ragas_executed=False,
-                            citation_count=0,
-                            context_count=len(context_used),
-                            no_evidence=False,
-                        )
-                        yield _ndjson_line({"type": "error", "status": 503, "message": err_msg})
                         return
 
+                    if _answer_truncated(llm_result):
+                        with llm_route_scope(selected_route):
+                            concise_res = await generate_llm_response_with_metadata(
+                                user_prompt,
+                                system_prompt + ANSWER_CONCISE_RETRY_INSTRUCTION,
+                                max_output_tokens=settings.LLM_MAX_OUTPUT_TOKENS * 2,
+                                use_case=LLMUseCase.ANSWER,
+                                thinking_level="MINIMAL",
+                            )
+                        if concise_res.status == "success":
+                            llm_result = concise_res
+                        if _answer_truncated(llm_result) and ANSWER_TRUNCATED_NOTICE.strip() not in llm_result.text:
+                            llm_result = replace(
+                                llm_result,
+                                text=llm_result.text.rstrip() + ANSWER_TRUNCATED_NOTICE,
+                            )
                     assembled = _strip_latex_markup(llm_result.text or "".join(streamed_deltas))
                     unconfirmed_dates = _unconfirmed_as_of_start_dates(clean_query, assembled)
                     if unconfirmed_dates:
@@ -1854,7 +1789,26 @@ async def chat_stream(
                                 retry_res.text
                                 or "Không thể tạo câu trả lời lúc này. Vui lòng thử lại sau."
                             )
-                            yield _ndjson_line({"type": "error", "status": 503, "message": err_msg})
+                            yield await persist_stream_technical_error(
+                                persist_interaction=persist_interaction,
+                                trace_id=trace_id,
+                                user_query=clean_query,
+                                session_id=current_session_id,
+                                stage="answer_generation_retry",
+                                error_type=retry_res.status,
+                                error_message=err_msg,
+                                bot_response=err_msg,
+                                contexts=context_used,
+                                latency={
+                                    "t_total": round(time.perf_counter() - request_started, 4),
+                                    "t_cache": t_cache,
+                                    "t_guardrails_input": t_guardrails_input,
+                                    "t_llm": round(time.perf_counter() - llm_started, 3),
+                                },
+                                input_safe=True,
+                                observed_provider=retry_res.observed_provider,
+                                observed_model=retry_res.observed_model,
+                            )
                             return
                         llm_result = retry_res
                         assembled = _strip_latex_markup(retry_res.text)
@@ -1927,69 +1881,56 @@ async def chat_stream(
                     else clean_query
                 )
                 try:
-                    output_safe, fallback_response, t_guardrails_output = await _run_guardrail(
-                        "output",
-                        mode,
-                        guardrail_state,
-                        check_output_guardrails,
-                        verified_answer,
-                        context_used,
-                        guard_query,
+                    if guidance_text is not None:
+                        output_safe, fallback_response, t_guardrails_output = (
+                            _skip_deterministic_output_guardrail(guardrail_state)
+                        )
+                    else:
+                        output_safe, fallback_response, t_guardrails_output = await _run_guardrail(
+                            "output",
+                            mode,
+                            guardrail_state,
+                            check_output_guardrails,
+                            verified_answer,
+                            context_used,
+                            guard_query,
+                        )
+                    guard_call = next(
+                        (
+                            item
+                            for item in reversed(_request_calls.get())
+                            if isinstance(item, dict) and item.get("use_case") == "guardrail"
+                        ),
+                        None,
                     )
+                    if isinstance(provider_use, dict) and isinstance(guard_call, dict):
+                        provider_use["guardrails"] = {
+                            "provider": guard_call.get("provider") or "unobserved",
+                            "model": guard_call.get("model") or "unobserved",
+                            "observed": bool(guard_call.get("observed", True)),
+                        }
                 except GuardrailUnavailableError as error:
                     t_guardrails_output = round(time.perf_counter() - request_started, 4)
-                    t_total = round(time.perf_counter() - request_started, 4)
-                    tech_error = {
-                        "stage": "guardrails_output",
-                        "error_type": error.__class__.__name__,
-                        "message": sanitize_error_message(error),
-                    }
-                    metrics = build_online_metrics(
+                    yield await persist_stream_technical_error(
+                        persist_interaction=persist_interaction,
                         trace_id=trace_id,
-                        request_status="technical_error",
+                        user_query=clean_query,
+                        session_id=current_session_id,
+                        stage="guardrails_output",
+                        error_type=error.__class__.__name__,
+                        error_message=error,
+                        bot_response=GUARDRAIL_UNAVAILABLE_MESSAGE,
+                        contexts=context_used,
                         latency={
-                            "t_total": t_total,
+                            "t_total": round(time.perf_counter() - request_started, 4),
                             "t_cache": t_cache,
                             "t_guardrails_input": t_guardrails_input,
                             "t_guardrails_output": t_guardrails_output,
                         },
-                        context_used=context_used,
-                        bot_response=GUARDRAIL_UNAVAILABLE_MESSAGE,
-                        cached=False,
-                        technical_error=tech_error,
+                        input_safe=None,
                         observed_provider=observed_prov,
                         observed_model=observed_mod,
                         provider_usage=provider_use,
-                        ragas_mode="off",
-                        ragas_sample_rate=0.0,
-                    )
-                    await persist_interaction(
-                        trace_id=trace_id,
-                        user_query=clean_query,
-                        bot_response=GUARDRAIL_UNAVAILABLE_MESSAGE,
-                        contexts=context_used,
-                        cached=False,
-                        session_id=current_session_id,
-                        request_status="technical_error",
-                        technical_error=tech_error,
-                        latency=metrics.latency,
-                        observed_provider=metrics.observed_provider,
-                        observed_model=metrics.observed_model,
-                        provider_usage=metrics.provider_usage,
-                        ragas_mode=metrics.ragas_mode,
-                        ragas_status=metrics.ragas_status,
-                        ragas_selected=False,
-                        ragas_executed=False,
-                        citation_count=0,
-                        context_count=len(context_used),
-                        no_evidence=False,
-                    )
-                    yield _ndjson_line(
-                        {
-                            "type": "error",
-                            "status": 503,
-                            "message": GUARDRAIL_UNAVAILABLE_MESSAGE,
-                        }
                     )
                     return
 
@@ -2097,6 +2038,7 @@ async def chat_stream(
                     or bool(citation_adjustments)
                     or (final_response.strip() != streamed_preview)
                 )
+                yield _ndjson_line({"type": "delta", "text": final_response})
                 yield _ndjson_line(
                     {
                         "type": "complete",
@@ -2554,30 +2496,6 @@ async def admin_details_partial(
     )
 
 
-def _safe_users_redirect(next_query: str) -> str:
-    raw = str(next_query or "").lstrip("?").strip()
-    if not raw:
-        return "/admin/users"
-    parsed = parse_qs(raw, keep_blank_values=False)
-    allowed: dict[str, str] = {}
-    if parsed.get("search"):
-        allowed["search"] = parsed["search"][0][:100]
-    if parsed.get("account_status") and parsed["account_status"][0] in {"active", "disabled"}:
-        allowed["account_status"] = parsed["account_status"][0]
-    if parsed.get("role") and parsed["role"][0] in {"admin", "user"}:
-        allowed["role"] = parsed["role"][0]
-    return f"/admin/users?{urlencode(allowed)}" if allowed else "/admin/users"
-
-
-def _translate_user_admin_error(error: Exception) -> str:
-    raw = str(error)
-    if "management command" in raw:
-        return "Cần hạ tài khoản quản trị viên về người dùng thường trước khi vô hiệu hóa."
-    if "last active administrator" in raw:
-        return "Không thể hạ quyền quản trị viên đang hoạt động cuối cùng."
-    return raw
-
-
 @router.get("/admin/users", response_class=HTMLResponse)
 async def admin_users_partial(
     request: Request, search: str = Query("", max_length=100),
@@ -2679,79 +2597,6 @@ async def admin_revoke_user_sessions(
         request_id=request.headers.get("x-request-id"),
     )
     return RedirectResponse(_safe_users_redirect(next_query), status_code=303)
-
-
-_AUDIT_ACTION_LABELS = {
-    "role_admin": "Cấp quyền quản trị",
-    "role_user": "Chuyển về người dùng thường",
-    "sessions_revoked": "Thu hồi phiên đăng nhập",
-    "account_disabled": "Vô hiệu hóa tài khoản",
-    "account_active": "Kích hoạt tài khoản",
-    "account_provisioned": "Tạo tài khoản hệ thống",
-    "request_export": "Xuất CSV lịch sử hỏi đáp",
-    "feedback_triaged": "Cập nhật xử lý phản hồi",
-}
-
-
-def _short_id(value: str) -> str:
-    clean = str(value or "").strip()
-    if len(clean) > 12:
-        return f"{clean[:8]}…"
-    return clean
-
-
-def _format_audit_timestamp(ts: object) -> str:
-    if hasattr(ts, "strftime"):
-        return ts.strftime("%d/%m/%Y %H:%M UTC")
-    text = str(ts or "").strip()
-    if "." in text and len(text) >= 19:
-        return text.split(".", 1)[0]
-    return text
-
-
-def _format_admin_audit_rows(audit_logs: list[dict]) -> list[dict]:
-    formatted: list[dict] = []
-    for raw in audit_logs or []:
-        if not isinstance(raw, dict):
-            continue
-        item = dict(raw)
-        admin_id = str(item.get("administrator_user_id") or "").strip()
-        admin_email = str(item.get("administrator_email") or "").strip()
-        if admin_id == "management-cli":
-            admin_label = "Hệ thống (CLI)"
-        elif admin_email:
-            admin_label = admin_email
-        else:
-            admin_label = _short_id(admin_id) or "Không rõ"
-
-        action = str(item.get("action") or "").strip()
-        action_label = _AUDIT_ACTION_LABELS.get(action, action or "Không rõ")
-
-        target_type = str(item.get("target_type") or "").strip()
-        target_id = str(item.get("target_id") or "").strip()
-        target_email = str(item.get("target_email") or "").strip()
-        meta = item.get("metadata") if isinstance(item.get("metadata"), dict) else {}
-        if target_type == "user":
-            target_label = f"Tài khoản: {target_email or _short_id(target_id)}"
-        elif target_type == "evaluation_logs":
-            if target_id == "bounded-export":
-                rows_cnt = meta.get("rows")
-                target_label = (
-                    f"Lịch sử hỏi đáp ({rows_cnt} dòng)" if rows_cnt is not None else "Lịch sử hỏi đáp"
-                )
-            else:
-                target_label = f"Lượt hỏi đáp: {_short_id(target_id)}"
-        elif target_type and target_id:
-            target_label = f"{target_type}: {target_id}"
-        else:
-            target_label = target_id or target_type or "Không rõ"
-
-        item["timestamp_text"] = _format_audit_timestamp(item.get("timestamp"))
-        item["administrator_label"] = admin_label
-        item["action_label"] = action_label
-        item["target_label"] = target_label
-        formatted.append(item)
-    return formatted
 
 
 @router.get("/admin/audit", response_class=HTMLResponse)

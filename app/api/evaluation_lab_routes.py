@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import re
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,7 @@ from app.services.evaluation_lab import load_evaluation_lab
 from app.services.provider_runtime import current_provider_calls
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 settings = get_settings()
 templates = Jinja2Templates(directory=APP_ROOT / "templates")
 _BUNDLED_ANSWER_RUN_NAME = "answer-v3-golden50-expanded14962-rrf-dbsf-20260903"
@@ -93,7 +95,11 @@ async def _load_recent_live_logs(limit: int = 15) -> list[dict[str, Any]]:
             .limit(limit)
         )
         docs = await cursor.to_list(length=limit)
-    except Exception:
+    except Exception as error:
+        logger.warning(
+            "evaluation_lab_live_logs_load_failed",
+            extra={"error_type": type(error).__name__},
+        )
         return []
 
     logs: list[dict[str, Any]] = []
@@ -255,11 +261,8 @@ async def evaluation_lab(
     run: str = Query(default="", max_length=160),
     case: str = Query(default="", max_length=100),
 ):
-    context, live_logs = await asyncio.gather(
-        asyncio.to_thread(_load_public_run_context, run, case),
-        _load_recent_live_logs(limit=10),
-    )
-    context.setdefault("live_logs", live_logs)
+    context = await asyncio.to_thread(_load_public_run_context, run, case)
+    context["admin_view"] = False
     return templates.TemplateResponse(
         request, "evaluation_lab.html", context
     )
@@ -364,8 +367,11 @@ async def admin_live_run(
             context_count=len(safe_contexts),
             no_evidence=not bool(safe_contexts),
         )
-    except Exception:
-        pass
+    except Exception as error:
+        logger.warning(
+            "admin_live_run_log_interaction_failed",
+            extra={"trace_id": trace_id, "error_type": type(error).__name__},
+        )
 
     ragas_scores: dict[str, float] = {}
     judge_provider = None
@@ -392,8 +398,11 @@ async def admin_live_run(
                     error=None,
                     executed=True,
                 )
-            except Exception:
-                pass
+            except Exception as error:
+                logger.warning(
+                    "admin_live_run_update_evaluation_failed",
+                    extra={"trace_id": trace_id, "error_type": type(error).__name__},
+                )
         except Exception as err:
             ragas_error = sanitize_error_message(err)
             try:
@@ -405,8 +414,11 @@ async def admin_live_run(
                     error={"error_type": err.__class__.__name__, "message": ragas_error},
                     executed=True,
                 )
-            except Exception:
-                pass
+            except Exception as error:
+                logger.warning(
+                    "admin_live_run_update_evaluation_error_failed",
+                    extra={"trace_id": trace_id, "error_type": type(error).__name__},
+                )
     else:
         ragas_error = "Không tìm thấy đoạn nguồn pháp lý nào để đánh giá."
 

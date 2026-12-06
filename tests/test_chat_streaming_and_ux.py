@@ -578,4 +578,248 @@ def test_project_wide_responsive_dropdown_sidebar_document_and_modal_css() -> No
     assert ".admin-app.is-sidebar-collapsed .admin-sidebar,.admin-app.is-sidebar-collapsed .vl-admin-resizer{display:none}" in desktop_collapse
 
 
+def test_chat_stream_never_emits_unverified_or_pii_delta_before_output_guardrail(
+    stream_client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, log, _cache = stream_client
+    monkeypatch.setattr(routes, "check_input_guardrails", AsyncMock(return_value=(True, "")))
+    monkeypatch.setattr(
+        routes,
+        "retrieve_stream_contexts",
+        AsyncMock(return_value=(["[45/2019/QH14, Điều 25]\nThời gian thử việc tối đa."], "thử việc", {}, None)),
+    )
+
+    async def _stream_with_pii_and_unsafe(*_args, **_kwargs):
+        yield "Liên hệ 0912345678 hoặc CCCD 079123456789: nội dung bịa đặt thô."
+        yield LLMGenerationResult(
+            text="Liên hệ 0912345678 hoặc CCCD 079123456789: nội dung bịa đặt thô.",
+            observed_provider="gemini",
+            observed_model="gemini-2.5-flash",
+            observed=True,
+            status="success",
+        )
+
+    monkeypatch.setattr(routes, "stream_llm_response_with_metadata", _stream_with_pii_and_unsafe)
+    monkeypatch.setattr(
+        routes,
+        "check_output_guardrails",
+        AsyncMock(return_value=(False, "Từ chối vì thiếu căn cứ. Số hotline 0912345678 bị che.")),
+    )
+
+    resp = client.post(
+        "/chat/stream",
+        data={"message": "Thời gian thử việc tối đa?", "csrf_token": "valid-csrf", "session_id": "sess-zeroleak"},
+    )
+    events = _parse_ndjson(resp.text)
+    deltas = "".join(e["text"] for e in events if e["type"] == "delta")
+    assert "0912345678" not in deltas
+    assert "079123456789" not in deltas
+    assert "nội dung bịa đặt thô" not in deltas
+    complete = next(e for e in events if e["type"] == "complete")
+    assert "0912345678" not in complete["html"]
+    assert log.await_args.kwargs["request_status"] == "blocked_output"
+
+
+def test_deterministic_greeting_skips_output_guardrail_in_chat_and_stream(
+    stream_client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, log, _cache = stream_client
+    monkeypatch.setattr(routes, "check_input_guardrails", AsyncMock(return_value=(True, "")))
+    output_guard = AsyncMock(return_value=(True, ""))
+    monkeypatch.setattr(routes, "check_output_guardrails", output_guard)
+
+    stream_resp = client.post(
+        "/chat/stream",
+        data={"message": "Xin chào", "csrf_token": "valid-csrf", "session_id": "sess-greet-skip"},
+    )
+    assert stream_resp.status_code == 200
+    assert output_guard.await_count == 0
+    stream_saved = log.await_args.kwargs
+    assert stream_saved["guardrail_state"]["stages"]["output"]["status"] == "skipped_deterministic"
+    assert stream_saved["guardrail_state"]["status"] == "passed"
+
+    chat_resp = client.post(
+        "/chat",
+        data={"message": "Xin chào", "csrf_token": "valid-csrf", "session_id": "sess-greet-skip-2"},
+    )
+    assert chat_resp.status_code == 200
+    assert output_guard.await_count == 0
+    chat_saved = log.await_args.kwargs
+    assert chat_saved["guardrail_state"]["stages"]["output"]["status"] == "skipped_deterministic"
+    assert chat_saved["guardrail_state"]["status"] == "passed"
+
+
+def test_chat_stream_persists_interaction_when_as_of_retry_fails(
+    stream_client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, log, _cache = stream_client
+    monkeypatch.setattr(routes, "check_input_guardrails", AsyncMock(return_value=(True, "")))
+    monkeypatch.setattr(routes, "check_output_guardrails", AsyncMock(return_value=(True, "")))
+    monkeypatch.setattr(
+        routes,
+        "retrieve_stream_contexts",
+        AsyncMock(return_value=(["[45/2019/QH14, Điều 25]\nNội dung điều 25."], "thử việc", {}, None)),
+    )
+
+    async def _initial_stream(*_args, **_kwargs):
+        text = "Thời hạn tính từ 06/12/2026 đối với người lao động."
+        yield text
+        yield LLMGenerationResult(
+            text=text,
+            observed_provider="gemini",
+            observed_model="gemini-2.5-flash",
+            observed=True,
+            status="success",
+        )
+
+    monkeypatch.setattr(routes, "stream_llm_response_with_metadata", _initial_stream)
+    from app.services import direct_llm
+
+    monkeypatch.setattr(
+        direct_llm,
+        "generate_llm_response_with_metadata",
+        AsyncMock(
+            return_value=LLMGenerationResult(
+                text="Lỗi kết nối khi thử lại.",
+                observed_provider="gemini",
+                observed_model="gemini-2.5-flash",
+                observed=True,
+                status="network",
+            )
+        ),
+    )
+
+    resp = client.post(
+        "/chat/stream",
+        data={"message": "Tính đến ngày 06/12/2026 có quyền lợi gì?", "csrf_token": "valid-csrf", "session_id": "sess-retry-fail"},
+    )
+    events = _parse_ndjson(resp.text)
+    err = next(e for e in events if e["type"] == "error")
+    assert err["status"] == 503
+    assert log.await_count == 1
+    assert log.await_args.kwargs["request_status"] == "technical_error"
+    assert log.await_args.kwargs["technical_error"]["stage"] == "answer_generation_retry"
+
+
+def test_chat_stream_retries_once_on_max_tokens_truncation(
+    stream_client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, log, _cache = stream_client
+    monkeypatch.setattr(routes, "check_input_guardrails", AsyncMock(return_value=(True, "")))
+    monkeypatch.setattr(routes, "check_output_guardrails", AsyncMock(return_value=(True, "")))
+    monkeypatch.setattr(
+        routes,
+        "retrieve_stream_contexts",
+        AsyncMock(return_value=(["[45/2019/QH14, Điều 25]\nThời gian thử việc tối đa 60 ngày."], "thử việc", {}, None)),
+    )
+
+    async def _truncated_stream(*_args, **_kwargs):
+        yield "Câu trả lời bị cắt giữa chừng"
+        yield LLMGenerationResult(
+            text="Câu trả lời bị cắt giữa chừng",
+            observed_provider="gemini",
+            observed_model="gemini-2.5-flash",
+            observed=True,
+            status="success",
+            finish_reason="MAX_TOKENS",
+        )
+
+    monkeypatch.setattr(routes, "stream_llm_response_with_metadata", _truncated_stream)
+    from app.services import direct_llm
+
+    retry_mock = AsyncMock(
+        return_value=LLMGenerationResult(
+            text="Theo Điều 25 [45/2019/QH14, Điều 25], thời gian thử việc tối đa 60 ngày.",
+            observed_provider="gemini",
+            observed_model="gemini-2.5-flash",
+            observed=True,
+            status="success",
+            finish_reason="STOP",
+        )
+    )
+    monkeypatch.setattr(direct_llm, "generate_llm_response_with_metadata", retry_mock)
+
+    resp = client.post(
+        "/chat/stream",
+        data={"message": "Thời gian thử việc tối đa là bao lâu?", "csrf_token": "valid-csrf", "session_id": "sess-trunc"},
+    )
+    events = _parse_ndjson(resp.text)
+    complete = next(e for e in events if e["type"] == "complete")
+    assert retry_mock.await_count == 1
+    assert retry_mock.await_args.kwargs["max_output_tokens"] == routes.settings.LLM_MAX_OUTPUT_TOKENS * 2
+    assert "tối đa 60 ngày" in complete["html"]
+    assert log.await_args.kwargs["request_status"] == "ok"
+
+
+def test_chat_stream_keeps_truncated_notice_when_retry_fails_and_closes_disconnected_stream(
+    stream_client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from starlette.requests import Request
+    from app.services import direct_llm
+    from app.services.rag_pipeline import ANSWER_TRUNCATED_NOTICE
+
+    client, log, _cache = stream_client
+    monkeypatch.setattr(routes, "check_input_guardrails", AsyncMock(return_value=(True, "")))
+    monkeypatch.setattr(routes, "check_output_guardrails", AsyncMock(return_value=(True, "")))
+    monkeypatch.setattr(
+        routes,
+        "retrieve_stream_contexts",
+        AsyncMock(return_value=(["[45/2019/QH14, Điều 25]\nThời gian thử việc tối đa 60 ngày."], "thử việc", {}, None)),
+    )
+
+    async def truncated_stream(*_args, **_kwargs):
+        yield "Theo Điều 25 [45/2019/QH14, Điều 25], phần đầu"
+        yield LLMGenerationResult(
+            text="Theo Điều 25 [45/2019/QH14, Điều 25], phần đầu",
+            observed_provider="gemini",
+            observed_model="gemini-2.5-flash",
+            observed=True,
+            status="success",
+            finish_reason="MAX_TOKENS",
+        )
+
+    monkeypatch.setattr(routes, "stream_llm_response_with_metadata", truncated_stream)
+    monkeypatch.setattr(
+        direct_llm,
+        "generate_llm_response_with_metadata",
+        AsyncMock(
+            return_value=LLMGenerationResult(
+                text="",
+                observed_provider="gemini",
+                observed_model="gemini-2.5-flash",
+                observed=True,
+                status="network",
+            )
+        ),
+    )
+
+    resp = client.post(
+        "/chat/stream",
+        data={"message": "Thời gian thử việc?", "csrf_token": "valid-csrf", "session_id": "sess-trunc-fail"},
+    )
+    events = _parse_ndjson(resp.text)
+    complete = next(e for e in events if e["type"] == "complete")
+    assert ANSWER_TRUNCATED_NOTICE.strip() in complete["html"]
+
+    # Also verify upstream async stream closes immediately on client disconnect
+    closed = {"done": False}
+
+    async def disconnecting_stream(*_args, **_kwargs):
+        try:
+            yield "delta-1"
+            yield "delta-2"
+        finally:
+            closed["done"] = True
+
+    monkeypatch.setattr(routes, "stream_llm_response_with_metadata", disconnecting_stream)
+    monkeypatch.setattr(Request, "is_disconnected", AsyncMock(side_effect=[True]))
+    disc_resp = client.post(
+        "/chat/stream",
+        data={"message": "Ngắt kết nối", "csrf_token": "valid-csrf", "session_id": "sess-disc-2"},
+    )
+    assert disc_resp.status_code == 200
+    assert closed["done"] is True
+
+
+
 

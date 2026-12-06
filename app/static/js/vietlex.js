@@ -30,7 +30,7 @@
   }
 
   function renderInlineMarkdown(text, parent) {
-    const linkPattern = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g;
+    const linkPattern = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|\/(?![\/\\])[^\s)]+)\)/g;
     let last = 0;
     for (const match of String(text || '').matchAll(linkPattern)) {
       appendSafeFormattedText(text.slice(last, match.index), parent);
@@ -150,7 +150,7 @@
           previewNodes.push(userPreview,assistantPreview);
         };
         const reader=response.body.getReader();const decoder=new TextDecoder();let buffer='';
-        let streamErrored=false;
+        let streamErrored=false,streamDone=false;
         const processLine=async rawLine=>{
           const trimmed=rawLine.trim();if(!trimmed||!isCurrent())return;
           let evt;try{evt=JSON.parse(trimmed);}catch{return;}
@@ -174,12 +174,15 @@
         };
         while(true){
           const {value,done}=await reader.read();
+          if(done)streamDone=true;
           buffer+=decoder.decode(value||new Uint8Array(),{stream:!done});
           const lines=buffer.split('\n');buffer=lines.pop()||'';
-          for(const line of lines){await processLine(line);}
+          for(const line of lines){await processLine(line);if(streamErrored)break;}
           if(done||streamErrored)break;
         }
-        if(!streamErrored&&buffer.trim())await processLine(buffer);
+        if(!streamErrored&&!completed&&buffer.trim())await processLine(buffer);
+        if(streamErrored&&!streamDone){try{await reader.cancel?.();}catch{}}
+        else if(!completed&&!streamErrored&&!aborted&&isCurrent()){clearPreviews();appendChatErrorCard(503,'Luồng trả lời đã đóng trước khi hoàn tất kiểm chứng.',null);}
       }else{
         const body=await response.text();if(!isCurrent())return;
         if(response.ok){

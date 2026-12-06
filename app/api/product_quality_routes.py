@@ -146,8 +146,12 @@ async def feedback_triage(request: Request, trace_id: str, category: Category = 
                 request_id=request.headers.get("x-request-id"),
                 metadata={"status": status, "category": category},
             )
-        except Exception:
-            pass
+        except Exception as error:
+            import logging
+            logging.getLogger(__name__).warning(
+                "feedback_triage_admin_audit_failed",
+                extra={"trace_id": trace_id, "error_type": type(error).__name__},
+            )
     redirect_to = f"/admin/feedback?triage_status={return_status}" if return_status else "/admin/feedback"
     return RedirectResponse(redirect_to, status_code=303, headers={"Cache-Control": "no-store"})
 
