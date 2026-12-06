@@ -270,3 +270,32 @@ async def test_selected_answer_cannot_claim_ok_with_unanswered_parts(monkeypatch
     result = await analysis.generate_selected_evidence_answer(
         "Q", [{"evidence_id": "a", "excerpt": "A"}])
     assert result["status"] == "invalid_structured_response"
+
+
+@pytest.mark.asyncio
+async def test_contract_review_accepts_850_words_within_research_budget(monkeypatch) -> None:
+    from app.services import research_analysis as analysis
+
+    generate = AsyncMock(
+        return_value=SimpleNamespace(
+            status="success",
+            text='{"findings":[]}',
+            observed_provider="test",
+            observed_model="test",
+        )
+    )
+    monkeypatch.setattr(analysis, "_generate", generate)
+    clauses = [{"clause_id": "c-1", "title": "Điều 1", "text": " ".join(["hợp đồng"] * 120)}]
+    evidences = [
+        {"evidence_id": f"law-{i}", "citation": f"Luật {i}", "excerpt": " ".join(["căn cứ"] * 240)}
+        for i in range(3)
+    ]
+
+    await analysis.generate_contract_review(clauses, evidences)
+    generate.assert_awaited_once()
+
+    with pytest.raises(ValueError, match="evidence_scope_too_large"):
+        await analysis.generate_contract_review(
+            clauses,
+            [{"evidence_id": "big", "citation": "L", "excerpt": "từ " * 4001}],
+        )

@@ -103,7 +103,7 @@ class VertexPrimaryGuardrailModel(BaseChatModel):
     ) -> ChatResult:
         result = await generate_llm_response_with_metadata(
             self._prompt(messages),
-            max_output_tokens=64,
+            max_output_tokens=256,
             thinking_level="MINIMAL",
             use_case=LLMUseCase.GUARDRAIL,
         )

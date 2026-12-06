@@ -18,7 +18,7 @@ settings = get_settings()
 
 
 @router.post("/workspaces/{workspace_id}/analyses/redline")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 async def document_redline(
     request: Request,
     workspace_id: str,

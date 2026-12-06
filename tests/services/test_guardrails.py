@@ -84,7 +84,7 @@ async def test_guardrail_model_uses_vertex_primary_chain_with_minimal_thinking(
     assert result.generations[0].message.content == "no"
     assert captured["prompt"] == "Câu hỏi pháp luật"
     assert captured["thinking_level"] == "MINIMAL"
-    assert captured["max_output_tokens"] == 64
+    assert captured["max_output_tokens"] == 256
     assert result.llm_output["provider"] == "google_vertex_ai"
 
 

@@ -270,3 +270,40 @@ def test_long_clause_single_word_edit_preserves_word_level_inline_tokens_and_doc
         )
     extracted = extract_workspace_document("none.docx", "", buf_none.getvalue())
     assert extracted.clauses[0].text == "Điều khoản không số"
+
+
+def test_docx_long_numbered_paragraphs_split_into_separate_clauses_without_splitting_citations() -> None:
+    numbering_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:abstractNum w:abstractNumId="1">
+    <w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="Điều %1."/></w:lvl>
+  </w:abstractNum>
+  <w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num>
+</w:numbering>"""
+    p1 = "Phạm vi công việc. " + ("Bên nhận việc thực hiện đầy đủ các nhiệm vụ được giao theo phân công. " * 4)
+    p2 = "Tiền lương thử việc. " + ("Mức lương thử việc tối thiểu bằng tám mươi lăm phần trăm mức lương chính thức. " * 4)
+    p3 = "Điều 25 Bộ luật Lao động quy định thời gian thử việc không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn kỹ thuật từ cao đẳng trở lên và áp dụng thống nhất."
+    assert len(p1) > 220 and len(p2) > 240 and len(p3) > 180
+    document_xml = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>{p1}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>{p2}</w:t></w:r></w:p>
+    <w:p><w:r><w:t>{p3}</w:t></w:r></w:p>
+  </w:body>
+</w:document>"""
+    buf = BytesIO()
+    with ZipFile(buf, "w", ZIP_DEFLATED) as zf:
+        zf.writestr("word/numbering.xml", numbering_xml)
+        zf.writestr("word/document.xml", document_xml)
+    extracted = extract_workspace_document(
+        "long-numbered.docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        buf.getvalue(),
+    )
+    assert len(extracted.clauses) == 2
+    assert extracted.clauses[0].title.startswith("Điều 1.")
+    assert extracted.clauses[1].title.startswith("Điều 2.")
+    assert len(extracted.clauses[0].title) <= 180
+    assert len(extracted.clauses[1].title) <= 180
+    assert "Điều 25 Bộ luật Lao động" in extracted.clauses[1].text

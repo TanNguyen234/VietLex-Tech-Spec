@@ -31,6 +31,16 @@ def _fits_contract_review(
     )
 
 
+def _review_word_budget(settings) -> int:
+    return int(
+        getattr(
+            settings,
+            "RESEARCH_CONTEXT_MAX_WORDS",
+            getattr(settings, "LLM_CONTEXT_MAX_TOKENS", 4000),
+        )
+    )
+
+
 def _fingerprint(document: dict, evidence: list[dict]) -> str:
     payload = {
         "document_id": document.get("document_id"),
@@ -53,7 +63,7 @@ def _fingerprint(document: dict, evidence: list[dict]) -> str:
         ],
     }
     payload["plan_version"] = PLAN_VERSION
-    payload["context_budget"] = get_settings().LLM_CONTEXT_MAX_TOKENS
+    payload["context_budget"] = _review_word_budget(get_settings())
     return hashlib.sha256(
         json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()
     ).hexdigest()
@@ -66,7 +76,7 @@ def plan_full_document_review(document: dict, legal_evidence: list[dict]) -> dic
         raise ValueError("invalid_document_clauses")
     if len(legal_evidence) > 10:
         raise ValueError("evidence_scope_too_large")
-    budget = get_settings().LLM_CONTEXT_MAX_TOKENS
+    budget = _review_word_budget(get_settings())
     batches: list[dict] = []
     skipped: list[dict] = []
     current: list[dict] = []

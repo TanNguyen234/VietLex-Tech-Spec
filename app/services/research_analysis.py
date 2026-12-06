@@ -366,7 +366,7 @@ async def generate_contract_review(
     ]
     if (
         sum(len(block.split()) for block in blocks)
-        > get_settings().LLM_CONTEXT_MAX_TOKENS
+        > get_settings().RESEARCH_CONTEXT_MAX_WORDS
         or sum(map(len, blocks)) > 20_000
     ):
         raise ValueError("evidence_scope_too_large")

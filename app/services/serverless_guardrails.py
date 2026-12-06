@@ -46,7 +46,7 @@ async def _decision(stage: str, prompt: str) -> str:
         try:
             result = await asyncio.wait_for(
                 generate_llm_response_with_metadata(
-                    prompt, max_output_tokens=64, thinking_level="MINIMAL",
+                    prompt, max_output_tokens=256, thinking_level="MINIMAL",
                     use_case=LLMUseCase.GUARDRAIL,
                     max_retries=0, allow_fallback=allow_fallback,
                 ),

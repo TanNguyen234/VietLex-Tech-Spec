@@ -109,8 +109,8 @@ def test_docx_citations_link_to_snapshots_and_safe_original_url():
     assert len(bookmarks) == 1
     links = document.findall('.//w:hyperlink', ns)
     assert any(link.get(w+'anchor') == bookmarks[0].get(w+'name') for link in links)
-    assert [r.get('Target') for r in relationships] == ['https://vbpl.vn/test?a=1&b=2#article-1']
-    assert all(r.get('TargetMode') == 'External' for r in relationships)
+    assert [r.get('Target') for r in relationships if r.get('Type', '').endswith('/hyperlink')] == ['https://vbpl.vn/test?a=1&b=2#article-1']
+    assert all(r.get('TargetMode') == 'External' for r in relationships if r.get('Type', '').endswith('/hyperlink'))
     assert '[missing]' in ''.join(document.itertext())
     assert 'Snapshot' in ''.join(document.itertext())
 
@@ -126,7 +126,7 @@ def test_docx_unsafe_urls_and_duplicate_ids_do_not_create_ambiguous_links():
         document = ET.fromstring(archive.read('word/document.xml'))
         relationships = ET.fromstring(archive.read('word/_rels/document.xml.rels'))
     ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
-    assert not list(relationships)
+    assert not [r for r in relationships if r.get('Type', '').endswith('/hyperlink')]
     assert not document.findall('.//w:hyperlink', ns)
     assert 'Second snapshot' in ''.join(document.itertext())
 
@@ -184,3 +184,44 @@ def test_report_preview_renders_markdown_tables_and_numeric_citations_safely():
     assert 'href="#report-source-e-1"' in html
     assert '[9]' in html
     assert 'href="#report-source-9"' not in html
+
+
+def test_docx_includes_styles_xml_heading_styles_and_markdown_tables():
+    from xml.etree import ElementTree as ET
+    from app.services.report_deliverables import report_docx
+
+    analysis = _analysis()
+    analysis['markdown'] = (
+        "# Bản Ghi Nhớ Nghiên Cứu Pháp Lý\n\n"
+        "## 1. Vấn đề pháp lý\n\n"
+        "### Tiểu mục đối chiếu\n\n"
+        "| Hành vi | Mức phạt |\n"
+        "| --- | --- |\n"
+        "| Vượt đèn đỏ ô tô | 18-20 triệu [e-1] |"
+    )
+    with ZipFile(BytesIO(report_docx(analysis))) as archive:
+        names = set(archive.namelist())
+        assert "word/styles.xml" in names
+        styles_xml = ET.fromstring(archive.read("word/styles.xml"))
+        content_types = ET.fromstring(archive.read("[Content_Types].xml"))
+        rels = ET.fromstring(archive.read("word/_rels/document.xml.rels"))
+        document = ET.fromstring(archive.read("word/document.xml"))
+
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    w = "{" + ns["w"] + "}"
+    style_ids = {el.get(w + "styleId") for el in styles_xml.findall(".//w:style", ns)}
+    assert {"Normal", "Heading1", "Heading2", "Heading3"} <= style_ids
+    assert any(
+        el.get("PartName") == "/word/styles.xml"
+        for el in content_types
+    )
+    assert any(
+        r.get("Target") == "styles.xml" and r.get("Type", "").endswith("/styles")
+        for r in rels
+    )
+    pstyles = {el.get(w + "val") for el in document.findall(".//w:pStyle", ns)}
+    assert {"Heading1", "Heading2", "Heading3"} <= pstyles
+    tables = document.findall(".//w:tbl", ns)
+    assert len(tables) == 1
+    assert len(tables[0].findall(".//w:tr", ns)) == 2
+    assert "18-20 triệu" in "".join(tables[0].itertext())

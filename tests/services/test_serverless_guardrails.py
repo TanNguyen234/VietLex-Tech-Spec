@@ -28,7 +28,7 @@ async def test_input_requires_explicit_decision(guard, decision, safe):
     service, generation = guard
     generation.return_value.text = decision
     assert (await service.check_input_guardrails('Điều kiện hợp đồng?'))[0] is safe
-    assert generation.await_args.kwargs['max_output_tokens'] == 64
+    assert generation.await_args.kwargs['max_output_tokens'] == 256
     assert generation.await_args.kwargs['use_case'].value == 'guardrail'
 
 

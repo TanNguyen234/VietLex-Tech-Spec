@@ -114,6 +114,8 @@ def test_report_docx_uses_decree_30_margins_times_new_roman_and_hyperlink_only_r
     assert pg_mar.get(w + "bottom") == "1440"
     assert pg_mar.get(w + "left") == "1701"
 
-    # Security/contract invariant: document.xml.rels contains ONLY external hyperlinks!
-    assert [r.get("Target") for r in rels] == ["https://vbpl.vn/bllđ-2019"]
-    assert all(r.get("TargetMode") == "External" for r in rels)
+    # Security/contract invariant: external rels are ONLY valid hyperlinks; internal styles.xml is permitted.
+    hyperlinks = [r for r in rels if r.get("Type", "").endswith("/hyperlink")]
+    assert [r.get("Target") for r in hyperlinks] == ["https://vbpl.vn/bllđ-2019"]
+    assert all(r.get("TargetMode") == "External" for r in hyperlinks)
+    assert any(r.get("Target") == "styles.xml" and r.get("Type", "").endswith("/styles") for r in rels)

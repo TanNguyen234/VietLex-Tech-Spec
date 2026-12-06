@@ -82,3 +82,22 @@ def test_stored_progress_survives_unrelated_analysis_history(monkeypatch) -> Non
 
     assert aggregate["coverage"]["reviewed_clauses"] == 1
     assert aggregate["status"] == "review_incomplete"
+
+
+def test_plan_accepts_three_pinned_legal_evidences_within_research_budget() -> None:
+    doc = {
+        "document_id": "doc-big",
+        "clauses": [
+            {"clause_id": "c-1", "title": "Điều 1", "text": " ".join(["hợp đồng"] * 75)},
+            {"clause_id": "c-2", "title": "Điều 2", "text": " ".join(["thanh toán"] * 75)},
+        ],
+    }
+    evidences = [
+        {"evidence_id": f"law-{i}", "citation": f"Luật {i}", "excerpt": " ".join(["quy định"] * 240)}
+        for i in range(3)
+    ]
+    plan = plan_full_document_review(doc, evidences)
+
+    assert plan["status"] == "ready"
+    assert plan["skipped"] == []
+    assert plan["batches"] == [{"batch_id": "batch-1", "clause_ids": ["c-1", "c-2"]}]

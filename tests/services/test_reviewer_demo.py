@@ -277,3 +277,33 @@ async def test_denial_counters_are_bounded_and_contain_no_subject(monkeypatch):
     assert snapshot['denied']['demo_login_required'] == before + 1
     assert snapshot['scope'] == 'process_since_start'
     assert 'private-peer' not in str(snapshot)
+
+
+@pytest.mark.asyncio
+async def test_research_synthesize_consumes_ai_quota_and_blocks_when_ai_exhausted(monkeypatch):
+    import app.services.reviewer_demo as demo
+
+    monkeypatch.setattr(demo, "resolve_auth_session", AsyncMock(return_value={"_id": "u", "email_verified": True}))
+    reserve = AsyncMock(return_value=True)
+    monkeypatch.setattr(demo, "reserve_demo_budget", reserve)
+    downstream = AsyncMock()
+    msg = {"type": "http.request", "body": b"csrf_token=x", "more_body": False}
+    await demo.ReviewerDemoMiddleware(downstream, settings=settings())(
+        {"type": "http", "method": "POST", "path": "/workspaces/w-1/research/synthesize", "headers": []},
+        AsyncMock(return_value=msg),
+        AsyncMock(),
+    )
+    downstream.assert_awaited_once()
+    assert reserve.await_args_list[0].args == ("u", "ai", 3, 60)
+    assert reserve.await_args_list[1].args == ("u", "ai", 20, 100)
+
+    monkeypatch.setattr(demo, "reserve_demo_budget", AsyncMock(return_value=False))
+    send = AsyncMock()
+    blocked_downstream = AsyncMock()
+    await demo.ReviewerDemoMiddleware(blocked_downstream, settings=settings())(
+        {"type": "http", "method": "POST", "path": "/workspaces/w-1/research/synthesize", "headers": []},
+        AsyncMock(),
+        send,
+    )
+    blocked_downstream.assert_not_awaited()
+    assert send.await_args_list[0].args[0]["status"] == 429

@@ -244,6 +244,7 @@ class Settings(BaseSettings):
     PUBLIC_RAGAS_CLIENT_DAILY_LIMIT: int = Field(default=3, ge=1, le=20)
     PUBLIC_RAGAS_GLOBAL_DAILY_LIMIT: int = Field(default=20, ge=1, le=1_000)
     CHAT_RATE_LIMIT: str = "6/minute"
+    WORKSPACE_ANALYSIS_RATE_LIMIT: str = "20/minute"
     PUBLIC_EVALUATION_RATE_LIMIT: str = "6/minute"
     PUBLIC_PROGRESS_RATE_LIMIT: str = "180/minute"
     SESSION_RATE_LIMIT: str = "30/minute"

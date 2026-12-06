@@ -455,7 +455,7 @@ async def workspace_document_clause_pin(
 
 
 @router.post("/workspaces/{workspace_id}/documents/{document_id}/review")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 @capture_provider_usage
 async def workspace_contract_review(
     request: Request,
@@ -888,7 +888,7 @@ async def workspace_unpin_evidence(
 
 
 @router.post("/workspaces/{workspace_id}/analyses/selected")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 async def selected_evidence_analysis(
     request: Request,
     workspace_id: str,
@@ -982,7 +982,7 @@ async def _structured_response(
 
 
 @router.post("/workspaces/{workspace_id}/analyses/compare")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 async def compare_evidence(
     request: Request,
     workspace_id: str,
@@ -1015,7 +1015,7 @@ async def compare_evidence(
 
 
 @router.post("/workspaces/{workspace_id}/analyses/obligations")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 async def obligation_matrix(
     request: Request,
     workspace_id: str,

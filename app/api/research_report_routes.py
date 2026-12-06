@@ -88,7 +88,7 @@ def _workspace_document_ids(evidence: list[dict]) -> list[str]:
 
 
 @router.post("/workspaces/{workspace_id}/analyses/report")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 @capture_provider_usage
 async def research_report(
     request: Request,
@@ -187,7 +187,7 @@ async def research_report(
 
 
 @router.post("/workspaces/{workspace_id}/research/synthesize")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 @capture_provider_usage
 async def deep_research_synthesize(
     request: Request,

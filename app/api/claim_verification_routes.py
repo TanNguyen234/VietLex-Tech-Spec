@@ -32,7 +32,7 @@ def _workspace_document_ids(evidence: list[dict]) -> list[str]:
 
 
 @router.post("/workspaces/{workspace_id}/analyses/claims")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 @capture_provider_usage
 async def claim_verification(
     request: Request,

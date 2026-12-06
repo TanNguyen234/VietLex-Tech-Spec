@@ -290,3 +290,9 @@ def test_legacy_free_pipeline_switch_is_boolean() -> None:
     )
     with pytest.raises(ValidationError):
         Settings(_env_file=None, USE_LEGACY_FREE_PIPELINE="unknown")
+
+
+def test_workspace_analysis_rate_limit_is_separated_from_chat_rate_limit() -> None:
+    settings = Settings(_env_file=None)
+    assert settings.CHAT_RATE_LIMIT == "6/minute"
+    assert settings.WORKSPACE_ANALYSIS_RATE_LIMIT == "20/minute"

@@ -82,7 +82,7 @@ async def full_document_review_plan(
 
 
 @router.post("/workspaces/{workspace_id}/analyses/full-review")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 @capture_provider_usage
 async def run_full_document_review(
     request: Request,

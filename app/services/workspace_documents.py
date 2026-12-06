@@ -20,7 +20,12 @@ MAX_PDF_PAGES = 200
 MAX_DOCX_ENTRIES = 500
 MAX_DOCX_UNCOMPRESSED_BYTES = 20_000_000
 _WORD_NAMESPACE = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-_HEADING = re.compile(
+_HEADING_PREFIX = re.compile(
+    r"^(?P<label>(?:(?:điều|dieu)\s+\d+[\w.-]*|(?:chương|mục|phần)\s+[\wIVXLCDM.-]+))"
+    r"(?:(?P<sep>\s*[:.\-–—]\s*)(?P<rest>[^\n]*))?$",
+    re.IGNORECASE,
+)
+_HEADING_UNPUNCTUATED = re.compile(
     r"^(?P<title>(?:(?:điều|dieu)\s+\d+[\w.-]*|(?:chương|mục|phần)\s+[\wIVXLCDM.-]+)(?:[^\n]{0,180})?)$",
     re.IGNORECASE,
 )
@@ -101,6 +106,27 @@ def _clean_text(text: str) -> str:
     return "\n".join(line.strip() for line in text.replace("\r", "").split("\n")).strip()
 
 
+def _extract_heading_title(raw_line: str) -> str | None:
+    if match := _HEADING_PREFIX.match(raw_line):
+        label = match.group("label").strip()
+        sep = match.group("sep") or ""
+        rest = (match.group("rest") or "").strip()
+        if not rest:
+            if len(raw_line) > 180:
+                return None
+            return raw_line[:180]
+        if sep:
+            first_part = re.split(r"(?<=[.!?])\s+", rest, maxsplit=1)[0].strip()
+            candidate = f"{label}{sep}{first_part}"
+            if len(candidate) <= 180:
+                return candidate
+            clipped = candidate[:180].rsplit(" ", 1)[0].strip()
+            return (clipped or candidate[:180])[:240]
+    if len(raw_line) <= 180 and (short := _HEADING_UNPUNCTUATED.fullmatch(raw_line)):
+        return short.group("title")[:240]
+    return None
+
+
 def _split_sections(
     text: str,
     *,
@@ -112,10 +138,10 @@ def _split_sections(
     title = f"Trang {page}" if page else "Mở đầu"
     lines: list[str] = []
     for raw_line in _clean_text(text).splitlines():
-        if match := _HEADING.fullmatch(raw_line):
+        if heading_title := _extract_heading_title(raw_line):
             if any(lines):
                 sections.append((title, lines))
-            title = match.group("title")[:240]
+            title = heading_title[:240]
             lines = [raw_line]
         elif raw_line or lines:
             lines.append(raw_line)

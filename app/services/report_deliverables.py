@@ -58,6 +58,21 @@ def report_review_notice(analysis: dict) -> str:
     return "Bản nháp chưa xác minh. " + reason + " Cần đối chiếu bản gốc trước khi sử dụng."
 
 
+_TABLE_LINE_RE = re.compile(r"^\s*\|.+\|\s*$")
+_TABLE_SEPARATOR_RE = re.compile(
+    r"^\s*\|\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)*\s*\|\s*$"
+)
+
+
+def _split_table_cells(raw_line: str) -> list[str]:
+    stripped = raw_line.strip()
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        stripped = stripped[:-1]
+    return [cell.strip() for cell in stripped.split("|")]
+
+
 def report_preview(analysis: dict) -> str:
     """Render the report's headings, lists, pipe tables and source references; no active HTML."""
     source_list = report_sources(analysis)
@@ -101,21 +116,11 @@ def report_preview(analysis: dict) -> str:
 
         return re.sub(r"\[([A-Za-z0-9, -]+)\](?!\()", references, value)
 
-    def split_pipe_row(raw_line: str) -> list[str]:
-        stripped = raw_line.strip()
-        if stripped.startswith("|"):
-            stripped = stripped[1:]
-        if stripped.endswith("|"):
-            stripped = stripped[:-1]
-        return [cell.strip() for cell in stripped.split("|")]
-
     def is_table_line(raw: str) -> bool:
-        return bool(re.match(r"^\s*\|.+\|\s*$", raw))
+        return bool(_TABLE_LINE_RE.match(raw))
 
     def is_separator_line(raw: str) -> bool:
-        return bool(
-            re.match(r"^\s*\|\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)*\s*\|\s*$", raw)
-        )
+        return bool(_TABLE_SEPARATOR_RE.match(raw))
 
     notice = report_review_notice(analysis)
     blocks = ['<p class="legal-warning">' + html_escape(notice) + "</p>"] if notice else []
@@ -132,13 +137,13 @@ def report_preview(analysis: dict) -> str:
             if in_list:
                 blocks.append("</ul>")
                 in_list = False
-            headers = split_pipe_row(line)
+            headers = _split_table_cells(line)
             blocks.append('<div class="report-table-wrap"><table class="report-table"><thead><tr>')
             blocks.append("".join(f"<th>{inline(cell)}</th>" for cell in headers))
             blocks.append("</tr></thead><tbody>")
             i += 2
             while i < len(body_lines) and is_table_line(body_lines[i]):
-                row_cells = split_pipe_row(body_lines[i])
+                row_cells = _split_table_cells(body_lines[i])
                 blocks.append(
                     "<tr>" + "".join(f"<td>{inline(cell)}</td>" for cell in row_cells) + "</tr>"
                 )
@@ -423,20 +428,21 @@ def report_docx(analysis: dict) -> bytes:
         if heading_match := re.match(r"^(#{1,3})\s+(.+)$", line):
             level = len(heading_match.group(1))
             heading_text = heading_match.group(2).strip()
+            style_id = f"Heading{level}"
             if level == 1:
                 p_pr = (
-                    '<w:pPr><w:jc w:val="center"/><w:spacing w:before="240" w:after="180"/>'
+                    f'<w:pPr><w:pStyle w:val="{style_id}"/><w:jc w:val="center"/><w:spacing w:before="240" w:after="180"/>'
                     '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="6" w:color="946B3D"/></w:pBdr></w:pPr>'
                 )
                 sz = 32
             elif level == 2:
                 p_pr = (
-                    '<w:pPr><w:spacing w:before="220" w:after="100"/>'
+                    f'<w:pPr><w:pStyle w:val="{style_id}"/><w:spacing w:before="220" w:after="100"/>'
                     '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="DCDED4"/></w:pBdr></w:pPr>'
                 )
                 sz = 28
             else:
-                p_pr = '<w:pPr><w:spacing w:before="160" w:after="80"/></w:pPr>'
+                p_pr = f'<w:pPr><w:pStyle w:val="{style_id}"/><w:spacing w:before="160" w:after="80"/></w:pPr>'
                 sz = 26
             return (
                 f"<w:p>{p_pr}"
@@ -466,15 +472,81 @@ def report_docx(analysis: dict) -> bytes:
         p_pr = '<w:pPr><w:jc w:val="both"/><w:spacing w:after="120" w:line="312" w:lineRule="auto"/></w:pPr>'
         return f"<w:p>{p_pr}{_inline_runs(line, citations=citations)}</w:p>"
 
-    notice = report_review_notice(analysis)
-    paragraphs = [
-        item
-        for item in (
-            ([paragraph(notice, is_notice=True)] if notice else [])
-            + [paragraph(line, citations=True) for line in report_body(analysis).splitlines()]
+    def docx_table(header_cells: list[str], body_rows: list[list[str]]) -> str:
+        col_count = max(1, len(header_cells))
+        col_width = max(1200, 9071 // col_count)
+        tbl_pr = (
+            "<w:tblPr>"
+            '<w:tblW w:w="9071" w:type="dxa"/>'
+            "<w:tblBorders>"
+            '<w:top w:val="single" w:sz="6" w:space="0" w:color="C9CDC2"/>'
+            '<w:left w:val="single" w:sz="6" w:space="0" w:color="C9CDC2"/>'
+            '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="C9CDC2"/>'
+            '<w:right w:val="single" w:sz="6" w:space="0" w:color="C9CDC2"/>'
+            '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="DCDED4"/>'
+            '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="DCDED4"/>'
+            "</w:tblBorders>"
+            "</w:tblPr>"
         )
-        if item
-    ]
+        grid = "<w:tblGrid>" + "".join(f'<w:gridCol w:w="{col_width}"/>' for _ in range(col_count)) + "</w:tblGrid>"
+
+        def render_row(cells: list[str], *, is_header: bool) -> str:
+            tcs = []
+            for col_idx in range(col_count):
+                raw_cell = cells[col_idx] if col_idx < len(cells) else ""
+                cell_lines = [part.strip() for part in re.split(r"<br\s*/?>", raw_cell, flags=re.IGNORECASE)]
+                cell_ps = "".join(
+                    '<w:p><w:pPr><w:spacing w:before="60" w:after="60" w:line="276" w:lineRule="auto"/></w:pPr>'
+                    + _inline_runs(part, citations=True, bold=is_header, size_half_pt=22, color="163B3A" if is_header else None)
+                    + "</w:p>"
+                    for part in (cell_lines or [""])
+                )
+                shd = '<w:shd w:val="clear" w:color="auto" w:fill="F1F3EE"/>' if is_header else ""
+                tcs.append(
+                    f'<w:tc><w:tcPr><w:tcW w:w="{col_width}" w:type="dxa"/>{shd}</w:tcPr>{cell_ps}</w:tc>'
+                )
+            return "<w:tr>" + "".join(tcs) + "</w:tr>"
+
+        rows_xml = [render_row(header_cells, is_header=True)] + [
+            render_row(row, is_header=False) for row in body_rows
+        ]
+        return f"<w:tbl>{tbl_pr}{grid}{''.join(rows_xml)}</w:tbl>"
+
+    def markdown_blocks(text: str) -> list[str]:
+        blocks: list[str] = []
+        raw_lines = text.splitlines()
+        idx = 0
+        while idx < len(raw_lines):
+            line = raw_lines[idx]
+            if (
+                line.lstrip().startswith("|")
+                and idx + 1 < len(raw_lines)
+                and _TABLE_SEPARATOR_RE.match(raw_lines[idx + 1])
+            ):
+                header_cells = _split_table_cells(line)
+                idx += 2
+                rows: list[list[str]] = []
+                while idx < len(raw_lines) and raw_lines[idx].lstrip().startswith("|"):
+                    row_line = raw_lines[idx]
+                    if not row_line.rstrip().endswith("|") and not any(
+                        tail.strip() for tail in raw_lines[idx + 1 :]
+                    ):
+                        idx += 1
+                        break
+                    rows.append(_split_table_cells(row_line))
+                    idx += 1
+                blocks.append(docx_table(header_cells, rows))
+                continue
+            if block := paragraph(line, citations=True):
+                blocks.append(block)
+            idx += 1
+        return blocks
+
+    notice = report_review_notice(analysis)
+    paragraphs = (
+        ([paragraph(notice, is_notice=True)] if notice else [])
+        + markdown_blocks(report_body(analysis))
+    )
     paragraphs.append(paragraph("## Nguồn căn cứ (bản chụp đã lưu)"))
     for index, source in enumerate(sources):
         heading = run(
@@ -527,6 +599,33 @@ def report_docx(analysis: dict) -> bytes:
         + sect_pr
         + "</w:body></w:document>"
     )
+    styles_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">'
+        '<w:name w:val="Normal"/>'
+        '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>'
+        "</w:style>"
+        '<w:style w:type="paragraph" w:styleId="Heading1">'
+        '<w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>'
+        '<w:rPr><w:b/><w:color w:val="163B3A"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr>'
+        "</w:style>"
+        '<w:style w:type="paragraph" w:styleId="Heading2">'
+        '<w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>'
+        '<w:rPr><w:b/><w:color w:val="163B3A"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>'
+        "</w:style>"
+        '<w:style w:type="paragraph" w:styleId="Heading3">'
+        '<w:name w:val="heading 3"/><w:basedOn w:val="Normal"/>'
+        '<w:rPr><w:b/><w:color w:val="163B3A"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>'
+        "</w:style>"
+        "</w:styles>"
+    )
+    relationships_with_styles = [
+        '<Relationship Id="rIdStyles" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
+        'Target="styles.xml"/>',
+        *relationships,
+    ]
     output = BytesIO()
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         archive.writestr(
@@ -535,6 +634,7 @@ def report_docx(analysis: dict) -> bytes:
             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             '<Default Extension="xml" ContentType="application/xml"/>'
             '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
             "</Types>",
         )
         archive.writestr(
@@ -544,10 +644,11 @@ def report_docx(analysis: dict) -> bytes:
             "</Relationships>",
         )
         archive.writestr("word/document.xml", document)
+        archive.writestr("word/styles.xml", styles_xml)
         archive.writestr(
             "word/_rels/document.xml.rels",
             '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            + "".join(relationships)
+            + "".join(relationships_with_styles)
             + "</Relationships>",
         )
     return output.getvalue()

@@ -21,7 +21,7 @@ settings = get_settings()
 
 
 @router.post("/workspaces/{workspace_id}/analyses/retained-source")
-@limiter.limit(settings.CHAT_RATE_LIMIT)
+@limiter.limit(settings.WORKSPACE_ANALYSIS_RATE_LIMIT)
 @capture_provider_usage
 async def retained_source_answer(
     request: Request,
