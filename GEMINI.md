@@ -18,5 +18,4 @@ its MCP tools are available and its graph covers the current source state:
 
 If CRG is unavailable, stale, or missing the relevant file, use `rg` and
 bounded source reads. Do not claim that a graph auto-updated unless the tool
-actually reports the updated state. Do not install or activate non-Codex hooks
-as Codex lifecycle hooks.
+actually reports the updated state.
