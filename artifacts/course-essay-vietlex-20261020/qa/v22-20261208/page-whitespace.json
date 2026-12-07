@@ -1,0 +1,62 @@
+[
+  {
+    "page": 8,
+    "file": "page-008.png",
+    "bottom_blank_ratio": 0.6325,
+    "total_blank_ratio": 0.8879
+  },
+  {
+    "page": 13,
+    "file": "page-013.png",
+    "bottom_blank_ratio": 0.7307,
+    "total_blank_ratio": 0.9696
+  },
+  {
+    "page": 21,
+    "file": "page-021.png",
+    "bottom_blank_ratio": 0.7349,
+    "total_blank_ratio": 0.9583
+  },
+  {
+    "page": 63,
+    "file": "page-063.png",
+    "bottom_blank_ratio": 0.6494,
+    "total_blank_ratio": 0.9481
+  },
+  {
+    "page": 81,
+    "file": "page-081.png",
+    "bottom_blank_ratio": 0.7391,
+    "total_blank_ratio": 0.9347
+  },
+  {
+    "page": 87,
+    "file": "page-087.png",
+    "bottom_blank_ratio": 0.5694,
+    "total_blank_ratio": 0.9022
+  },
+  {
+    "page": 91,
+    "file": "page-091.png",
+    "bottom_blank_ratio": 0.6522,
+    "total_blank_ratio": 0.8791
+  },
+  {
+    "page": 112,
+    "file": "page-112.png",
+    "bottom_blank_ratio": 0.9215,
+    "total_blank_ratio": 0.983
+  },
+  {
+    "page": 116,
+    "file": "page-116.png",
+    "bottom_blank_ratio": 0.5947,
+    "total_blank_ratio": 0.9295
+  },
+  {
+    "page": 119,
+    "file": "page-119.png",
+    "bottom_blank_ratio": 0.763,
+    "total_blank_ratio": 0.9545
+  }
+]

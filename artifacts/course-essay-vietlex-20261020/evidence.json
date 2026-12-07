@@ -272,7 +272,7 @@
     "reviewed_at": "2026-11-19T13:40:00+07:00",
     "claim": "RRF hợp nhất thứ hạng từ nhiều hệ truy hồi và thường tốt hơn từng hệ đơn lẻ; cơ sở cho bước hợp nhất kết quả đa chiến lược của VietLex.",
     "support_location": "Abstract, PDF bản tác giả trang 1 (đã nối các chữ bị ngắt dòng 'com- bining' và 'sys- tem').",
-    "support_excerpt": "Reciprocal Rank Fusion (RRF), a simple method for combining the document rankings from multiple IR systems, consistently yields better results than any individual system, and better results than the standard method Condorcet Fuse.",
+    "support_excerpt": "We found that RRF, when used to combine the results of IR methods (including learning to rank), almost invariably improved on the best of the combined results.",
     "tags": [
       "primary"
     ],
@@ -896,7 +896,7 @@
     "reviewed_at": "2026-11-19T13:40:00+07:00",
     "claim": "BM25 là hàm xếp hạng xuất phát từ khung xác suất liên quan (PRF); cơ sở lý thuyết cho nhánh truy hồi từ khóa BM25 của VietLex.",
     "support_location": "Abstract, PDF bản tác giả trang 3 (đã nối 'algo- rithms'). Front matter trang 1 ghi Vol. 3, No. 4 (2009) 333–389.",
-    "support_excerpt": "The Probabilistic Relevance Framework (PRF) is a formal framework for document retrieval, grounded in work done in the 1970–1980s, which led to the development of one of the most successful text-retrieval algorithms, BM25.",
+    "support_excerpt": "The following development, using Harter’s ideas in the context of the PRF, was originally proposed in part in [45] and in full (up to and including BM25) in [46].",
     "tags": [
       "primary"
     ],
@@ -1042,14 +1042,14 @@
     "id": "CURATION-4TIER",
     "title": "Tuyển chọn 4 tầng từ 518.255 hồ sơ xuống 6.541 văn bản / 224.999 điểm đồng bộ 1:1:1 giữa Supabase và Qdrant.",
     "authors": [
-      "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
+      "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
     ],
     "year": 2026,
     "source_file": "D:\\Download\\ProfessionalLegalRAG\\data\\ingestion\\curated_v4_verify_receipt.json",
     "source_sha256": "a16bada7f4f76421ad3c65065758ae9bf69cbb7985aaaa5d6775b95f764897a5",
     "review_status": "reviewed",
-    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
-    "reviewed_at": "2026-11-22T00:00:00Z",
+    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+    "reviewed_at": "2026-12-08T00:00:00Z",
     "support_location": "curated_v4_verify_receipt.json (parity & tier summary)",
     "support_excerpt": "Tuyển chọn 4 tầng từ 518.255 hồ sơ xuống 6.541 văn bản / 224.999 điểm đồng bộ 1:1:1 giữa Supabase và Qdrant.",
     "claim": "Tuyển chọn 4 tầng từ 518.255 hồ sơ xuống 6.541 văn bản / 224.999 điểm đồng bộ 1:1:1 giữa Supabase và Qdrant."
@@ -1058,14 +1058,14 @@
     "id": "OFFLINE-TESTS-2614",
     "title": "Bộ kiểm thử tự động ngoại tuyến sau bản sửa cuối ngày 22/11/2026 đạt 2.614/2.614 bài test (2.578 Python pytest + 36 Node CJS UI, 0 lỗi).",
     "authors": [
-      "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
+      "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
     ],
     "year": 2026,
     "source_file": "qa/v19-20261122/pytest-offline.log",
     "source_sha256": "bc68bf25f2d2e0b006fffbb8787369cfa2991861c38efa84550d929aced52e0b",
     "review_status": "reviewed",
-    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
-    "reviewed_at": "2026-11-22T00:00:00Z",
+    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+    "reviewed_at": "2026-12-08T00:00:00Z",
     "support_location": "qa/v19-20261122/pytest-offline.log + qa/v19-20261122/node-ui-tests.log",
     "support_excerpt": "Bộ kiểm thử tự động ngoại tuyến sau bản sửa cuối ngày 22/11/2026 đạt 2.614/2.614 bài test (2.578 Python pytest + 36 Node CJS UI, 0 lỗi).",
     "claim": "Bộ kiểm thử tự động ngoại tuyến sau bản sửa cuối ngày 22/11/2026 đạt 2.614/2.614 bài test (2.578 Python pytest + 36 Node CJS UI, 0 lỗi)."
@@ -1074,14 +1074,14 @@
     "id": "BENCHMARK-31Q",
     "title": "Đánh giá 31 câu hỏi chuẩn ngày 18/11/2026 đạt 30/31 câu (tăng từ 13/31 câu ở mốc ban đầu 17/11), trung vị TTFT 13,66s và tổng 36,00s.",
     "authors": [
-      "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
+      "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
     ],
     "year": 2026,
     "source_file": "D:\\Download\\ProfessionalLegalRAG\\docs\\evaluation\\runs\\v4-fullstack-upgrade-20261118\\REPORT.md",
     "source_sha256": "db0336d9cd91193709e256b9c7e032a4141c0c69a67a3962d7ae33c773395add",
     "review_status": "reviewed",
-    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
-    "reviewed_at": "2026-11-22T00:00:00Z",
+    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+    "reviewed_at": "2026-12-08T00:00:00Z",
     "support_location": "REPORT.md §1–§2",
     "support_excerpt": "Đánh giá 31 câu hỏi chuẩn ngày 18/11/2026 đạt 30/31 câu (tăng từ 13/31 câu ở mốc ban đầu 17/11), trung vị TTFT 13,66s và tổng 36,00s.",
     "claim": "Đánh giá 31 câu hỏi chuẩn ngày 18/11/2026 đạt 30/31 câu (tăng từ 13/31 câu ở mốc ban đầu 17/11), trung vị TTFT 13,66s và tổng 36,00s."
@@ -1090,14 +1090,14 @@
     "id": "RAGAS-GOLDEN50",
     "title": "Trên Golden-50 ngày 18/11/2026, độ trễ P50 giảm 6,35 lần (56,95s xuống 8,96s) trong khi Ragas faithfulness giảm từ 0,8333 xuống 0,7115.",
     "authors": [
-      "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
+      "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
     ],
     "year": 2026,
     "source_file": "D:\\Download\\ProfessionalLegalRAG\\docs\\evaluation\\runs\\ragas-golden50-v4-remediated-20261118\\REPORT.md",
     "source_sha256": "b86770dc0cc889a9fbbcb1dd603ab8e3ed876868569c5827ecab1c62903f8986",
     "review_status": "reviewed",
-    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
-    "reviewed_at": "2026-11-22T00:00:00Z",
+    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+    "reviewed_at": "2026-12-08T00:00:00Z",
     "support_location": "REPORT.md json summary",
     "support_excerpt": "Trên Golden-50 ngày 18/11/2026, độ trễ P50 giảm 6,35 lần (56,95s xuống 8,96s) trong khi Ragas faithfulness giảm từ 0,8333 xuống 0,7115.",
     "claim": "Trên Golden-50 ngày 18/11/2026, độ trễ P50 giảm 6,35 lần (56,95s xuống 8,96s) trong khi Ragas faithfulness giảm từ 0,8333 xuống 0,7115."
@@ -1106,14 +1106,14 @@
     "id": "LIVE-UI-30-SCREENS",
     "title": "Kiểm thử trình duyệt Chrome trực tiếp ngày 22/11/2026 xác minh 30/30 màn hình hợp lệ, 5/5 kịch bản đời thường U01–U05 đạt 6/6, chấm Ragas 5 chỉ số qua vertex_ai (accuracy=1,0000), BF-19-01..03 và mongo_delta=0 trên 851 tài liệu.",
     "authors": [
-      "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
+      "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)"
     ],
     "year": 2026,
     "source_file": "qa/live-20261122/manifest.json",
-    "source_sha256": "c342ea8986d86edf6cc142fa54ed87043ccbd86d177bcf6c1d5e4948db7cc64e",
+    "source_sha256": "99ce6a07782ea82300d075ec19eeb79e39f6a7a4859cd77f497b5e372397e4d8",
     "review_status": "reviewed",
-    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
-    "reviewed_at": "2026-11-22T00:00:00Z",
+    "reviewed_by": "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+    "reviewed_at": "2026-12-08T00:00:00Z",
     "support_location": "manifest.json + qa/live-20261122/REPORT.md + BUGFIX_LOG.md + pass2_summary.json",
     "support_excerpt": "Kiểm thử trình duyệt Chrome trực tiếp ngày 22/11/2026 xác minh 30/30 màn hình hợp lệ, 5/5 kịch bản đời thường U01–U05 đạt 6/6, chấm Ragas 5 chỉ số qua vertex_ai (accuracy=1,0000), BF-19-01..03 và mongo_delta=0 trên 851 tài liệu.",
     "claim": "Kiểm thử trình duyệt Chrome trực tiếp ngày 22/11/2026 xác minh 30/30 màn hình hợp lệ, 5/5 kịch bản đời thường U01–U05 đạt 6/6, chấm Ragas 5 chỉ số qua vertex_ai (accuracy=1,0000), BF-19-01..03 và mongo_delta=0 trên 851 tài liệu."

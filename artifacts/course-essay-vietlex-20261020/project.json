@@ -3,7 +3,7 @@
   "project_title": "XÂY DỰNG HỆ THỐNG TRA CỨU VÀ NGHIÊN CỨU PHÁP LUẬT VIỆT NAM ỨNG DỤNG RAG ĐA CHIẾN LƯỢC VÀ KIỂM CHỨNG BẰNG CHỨNG",
   "document_type": "ĐỒ ÁN CHUYÊN NGÀNH CÔNG NGHỆ PHẦN MỀM",
   "course_name": "",
-  "supervisor_name": "ThS. Định Thị Hồng Loan",
+  "supervisor_name": "ThS. Đinh Thị Hồng Loan",
   "supervisor_authority": "USER_INSTRUCTION",
   "institution_profile": "hcmunre_dacn_2026_2027",
   "profile_variant": "report",
@@ -20,30 +20,30 @@
     "D:\\Projects\\strongwine_2\\Wine-website\\docs\\Tieu-luan-Phat-trien-phan-mem-huong-doi-tuong-StrongWine-ban-hoan-chinh-final.docx (full-report depth and visual reference only; project facts, instructor comments, headings/counts and assets are not copied as fixed requirements)",
     "C:\\Users\\VI TINH THANH AN\\Documents\\Huong dan trinh bay Báo cáo ĐACN_2026-2027.docx"
   ],
-  "output_docx": "output/VietLex_20261122_v20_final.docx",
+  "output_docx": "output/VietLex_20261208_v22_final.docx",
   "structure_parity_matrix_file": "structure-parity.csv",
   "asset_parity_matrix_file": "asset-parity.csv",
   "visual_inventory_review": {
     "status": "PASS",
-    "reviewer": "Antigravity QA Reviewer (cho ThS. Định Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
-    "date": "2026-11-22",
-    "document_sha256": "1be72d68b4d43c25afc25d52054919e53bad60ce312ae43d5a4c2e0fc4538fd7",
-    "evidence_file": "qa/v17-20261122/visual-review.json"
+    "reviewer": "Antigravity QA Reviewer (cho ThS. Đinh Thị Hồng Loan và SV Nguyễn Thành Duy Tân duyệt)",
+    "date": "2026-12-08",
+    "document_sha256": "b524db44db1395b08232a76c1b726a63c52b8739d2d10db20ced3245bac63ca7",
+    "evidence_file": "qa/v22-20261208/visual-review.json"
   },
   "requirements_matrix_file": "requirements-matrix.csv",
   "claim_evidence_file": "claim-evidence.csv",
   "evidence_registry_file": "evidence.json",
   "integrity_warning_dispositions_file": "integrity-warning-dispositions.csv",
   "qa_reports": {
-    "profile_validation": "qa/v17-20261122/validate-final.json",
-    "word_verify": "qa/v17-20261122/verify-final.json",
-    "integrity_audit": "qa/v17-20261122/integrity-audit-final.json",
-    "integrity_provenance": "qa/v17-20261122/provenance-final.json",
-    "document_inventory": "qa/v17-20261122/inspect-final.json",
-    "visual_diff": "qa/v17-20261122/visual-review.json",
-    "native_word_fields": "qa/v17-20261122/verify-final.json",
-    "word_render": "qa/v17-20261122/verify-final.json",
-    "readiness": "qa/v17-20261122/readiness.json"
+    "profile_validation": "qa/v22-20261208/validate-final.json",
+    "word_verify": "qa/v22-20261208/verify-final.json",
+    "integrity_audit": "qa/v22-20261208/integrity-audit-final.json",
+    "integrity_provenance": "qa/v22-20261208/provenance-final.json",
+    "document_inventory": "qa/v22-20261208/inspect-final.json",
+    "visual_diff": "qa/v22-20261208/visual-review.json",
+    "native_word_fields": "qa/v22-20261208/verify-final.json",
+    "word_render": "qa/v22-20261208/verify-final.json",
+    "readiness": "qa/v22-20261208/readiness.json"
   },
   "required_acceptance_checks": [
     "assignment_and_rubric_checked",
@@ -115,6 +115,6 @@
   },
   "diagram_plan_file": "diagram-plan-v16.csv",
   "source_snapshot_file": "qa/source-snapshot-v14.json",
-  "output_docx_sha256": "1be72d68b4d43c25afc25d52054919e53bad60ce312ae43d5a4c2e0fc4538fd7",
+  "output_docx_sha256": "b524db44db1395b08232a76c1b726a63c52b8739d2d10db20ced3245bac63ca7",
   "content_review_plan_file": "content-review-plan.json"
 }

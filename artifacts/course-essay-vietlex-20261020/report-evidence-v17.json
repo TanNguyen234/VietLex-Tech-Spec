@@ -272,7 +272,7 @@
     "reviewed_at": "2026-11-19T13:40:00+07:00",
     "claim": "RRF hợp nhất thứ hạng từ nhiều hệ truy hồi và thường tốt hơn từng hệ đơn lẻ; cơ sở cho bước hợp nhất kết quả đa chiến lược của VietLex.",
     "support_location": "Abstract, PDF bản tác giả trang 1 (đã nối các chữ bị ngắt dòng 'com- bining' và 'sys- tem').",
-    "support_excerpt": "Reciprocal Rank Fusion (RRF), a simple method for combining the document rankings from multiple IR systems, consistently yields better results than any individual system, and better results than the standard method Condorcet Fuse.",
+    "support_excerpt": "We found that RRF, when used to combine the results of IR methods (including learning to rank), almost invariably improved on the best of the combined results.",
     "tags": [
       "primary"
     ],
@@ -896,7 +896,7 @@
     "reviewed_at": "2026-11-19T13:40:00+07:00",
     "claim": "BM25 là hàm xếp hạng xuất phát từ khung xác suất liên quan (PRF); cơ sở lý thuyết cho nhánh truy hồi từ khóa BM25 của VietLex.",
     "support_location": "Abstract, PDF bản tác giả trang 3 (đã nối 'algo- rithms'). Front matter trang 1 ghi Vol. 3, No. 4 (2009) 333–389.",
-    "support_excerpt": "The Probabilistic Relevance Framework (PRF) is a formal framework for document retrieval, grounded in work done in the 1970–1980s, which led to the development of one of the most successful text-retrieval algorithms, BM25.",
+    "support_excerpt": "The following development, using Harter’s ideas in the context of the PRF, was originally proposed in part in [45] and in full (up to and including BM25) in [46].",
     "tags": [
       "primary"
     ],

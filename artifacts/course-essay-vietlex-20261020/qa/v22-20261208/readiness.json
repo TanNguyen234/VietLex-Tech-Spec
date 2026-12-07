@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "project_dir": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020",
+  "output_docx": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\output\\VietLex_20261208_v22_final.docx",
+  "document_sha256": "b524db44db1395b08232a76c1b726a63c52b8739d2d10db20ced3245bac63ca7",
+  "status": "PASS",
+  "gates": {
+    "word_delivery": {
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "output_docx",
+          "status": "PASS",
+          "detail": "Found DOCX with SHA-256 b524db44db1395b08232a76c1b726a63c52b8739d2d10db20ced3245bac63ca7."
+        },
+        {
+          "check": "verify.delivery_status",
+          "status": "PASS",
+          "detail": "WordAssistant reports delivery PASS."
+        },
+        {
+          "check": "verify_status_consistency",
+          "status": "PASS",
+          "detail": "Verify overall and delivery statuses are consistent."
+        },
+        {
+          "check": "verify.render_status",
+          "status": "PASS",
+          "detail": "render_status passed."
+        },
+        {
+          "check": "verify.visual_status",
+          "status": "PASS",
+          "detail": "visual_status passed."
+        },
+        {
+          "check": "selected_profile_validation",
+          "status": "PASS",
+          "detail": "Selected profile validation passed."
+        },
+        {
+          "check": "validate.valid",
+          "status": "PASS",
+          "detail": "Saved validate report passed for the selected profile, variant, and DOCX."
+        },
+        {
+          "check": "verify_document_hash",
+          "status": "PASS",
+          "detail": "Verify render is bound to the current DOCX hash."
+        }
+      ]
+    },
+    "content_and_sources": {
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "rubric",
+          "status": "PASS",
+          "detail": "Rubric is present: D:\\Download\\WordAssistant\\use_cases\\hcmunre_dacn_2026_2027\\assets\\huong_dan_trinh_bay_dacn_2026_2027.docx"
+        },
+        {
+          "check": "assignment",
+          "status": "PASS",
+          "detail": "A recorded assignment summary is present."
+        },
+        {
+          "check": "requirement_row_2",
+          "status": "PASS",
+          "detail": "Requirement has existing evidence files and a verification record."
+        },
+        {
+          "check": "requirement_row_3",
+          "status": "PASS",
+          "detail": "Requirement has existing evidence files and a verification record."
+        },
+        {
+          "check": "official_rubric_in_docx",
+          "status": "PASS",
+          "detail": "Official rubric appendix was not requested for this project."
+        },
+        {
+          "check": "cover_metadata",
+          "status": "PASS",
+          "detail": "All cover identity fields have a verified authority or an explicit placeholder/non-applicability record."
+        },
+        {
+          "check": "project_structure_inventory",
+          "status": "PASS",
+          "detail": "All 81 project-planned headings have reviewed, evidence-backed mappings."
+        },
+        {
+          "check": "project_structure_in_docx",
+          "status": "PASS",
+          "detail": "All 81 project-inventoried headings appear in the final DOCX at the planned levels and order."
+        },
+        {
+          "check": "project_toc_parity",
+          "status": "PASS",
+          "detail": "All 81 required TOC entries appear at the planned levels and order."
+        },
+        {
+          "check": "project_runtime_capture_provenance",
+          "status": "PASS",
+          "detail": "All 26 runtime screenshots are route-matched, captured after visible UI click-through, and hash-bound to their image files."
+        },
+        {
+          "check": "project_visual_inventory",
+          "status": "PASS",
+          "detail": "All 121 required captions for the 124 planned visual assets appear in the final DOCX."
+        },
+        {
+          "check": "project_visual_media",
+          "status": "PASS",
+          "detail": "All 86 embedded images are accounted for by the planned assets and attached to the expected caption sequence."
+        },
+        {
+          "check": "claim_row_2",
+          "status": "PASS",
+          "detail": "Claim CITE-vn_nd30_2020 maps to reviewed source sources/vn_nd30_2020_congbao-283-284.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_3",
+          "status": "PASS",
+          "detail": "Claim CITE-vn-blds-2015 maps to reviewed source sources/vn-blds-2015_blds-91-2015-qh13.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_4",
+          "status": "PASS",
+          "detail": "Claim CITE-vn-blld-2019 maps to reviewed source sources/vn-blld-2019_congbao-993-994.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_5",
+          "status": "PASS",
+          "detail": "Claim CITE-vn_bhvbqppl2015 maps to reviewed source sources/vn_bhvbqppl2015_congbao-867-868.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_6",
+          "status": "PASS",
+          "detail": "Claim CITE-vn-dn-2020 maps to reviewed source sources/vn-dn-2020_congbao-713-714.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_7",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2022-acl-long-297 maps to reviewed source sources/doi-10-18653-v1-2022-acl-long-297.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_8",
+          "status": "PASS",
+          "detail": "Claim CITE-cormack-2009-rrf maps to reviewed source sources/cormack-2009-rrf_paper.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_9",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2024-eacl-demo-16 maps to reviewed source sources/doi-10-18653-v1-2024-eacl-demo-16.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_10",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2020-emnlp-main-550 maps to reviewed source sources/doi-10-18653-v1-2020-emnlp-main-550.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_11",
+          "status": "PASS",
+          "detail": "Claim CITE-khattab-2020-colbert maps to reviewed source sources/khattab-2020-colbert_abs.html with a current hash."
+        },
+        {
+          "check": "claim_row_12",
+          "status": "PASS",
+          "detail": "Claim CITE-lewis-2020-rag maps to reviewed source sources/lewis-2020-rag_page.html with a current hash."
+        },
+        {
+          "check": "claim_row_13",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2023-eacl-main-148 maps to reviewed source sources/doi-10-18653-v1-2023-eacl-main-148.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_14",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2026-findings-eacl-110 maps to reviewed source sources/doi-10-18653-v1-2026-findings-eacl-110.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_15",
+          "status": "PASS",
+          "detail": "Claim CITE-nogueira2019rerank maps to reviewed source sources/nogueira2019rerank_abs.html with a current hash."
+        },
+        {
+          "check": "claim_row_16",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2021-naacl-main-200 maps to reviewed source sources/doi-10-18653-v1-2021-naacl-main-200.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_17",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-d19-1410 maps to reviewed source sources/doi-10-18653-v1-d19-1410.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_18",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2025-nllp-1-3 maps to reviewed source sources/doi-10-18653-v1-2025-nllp-1-3.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_19",
+          "status": "PASS",
+          "detail": "Claim CITE-robertson-2009-bm25 maps to reviewed source sources/robertson-2009-bm25_paper.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_20",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2026-eacl-long-8 maps to reviewed source sources/doi-10-18653-v1-2026-eacl-long-8.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_21",
+          "status": "PASS",
+          "detail": "Claim CITE-doi-10-18653-v1-2024-nllp-1-14 maps to reviewed source sources/doi-10-18653-v1-2024-nllp-1-14.pdf with a current hash."
+        },
+        {
+          "check": "claim_row_22",
+          "status": "PASS",
+          "detail": "Claim PROJ-CURATION-4TIER maps to reviewed source D:\\Download\\ProfessionalLegalRAG\\data\\ingestion\\curated_v4_verify_receipt.json with a current hash."
+        },
+        {
+          "check": "claim_row_23",
+          "status": "PASS",
+          "detail": "Claim PROJ-OFFLINE-TESTS-2614 maps to reviewed source qa/v19-20261122/pytest-offline.log with a current hash."
+        },
+        {
+          "check": "claim_row_24",
+          "status": "PASS",
+          "detail": "Claim PROJ-BENCHMARK-31Q maps to reviewed source D:\\Download\\ProfessionalLegalRAG\\docs\\evaluation\\runs\\v4-fullstack-upgrade-20261118\\REPORT.md with a current hash."
+        },
+        {
+          "check": "claim_row_25",
+          "status": "PASS",
+          "detail": "Claim PROJ-RAGAS-GOLDEN50 maps to reviewed source D:\\Download\\ProfessionalLegalRAG\\docs\\evaluation\\runs\\ragas-golden50-v4-remediated-20261118\\REPORT.md with a current hash."
+        },
+        {
+          "check": "claim_row_26",
+          "status": "PASS",
+          "detail": "Claim PROJ-LIVE-UI-30-SCREENS maps to reviewed source qa/live-20261122/manifest.json with a current hash."
+        },
+        {
+          "check": "acceptance_assignment_and_rubric_checked",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_cover_metadata_fields_verified",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_project_structure_inventory_reviewed",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_project_visual_inventory_reviewed",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_all_required_claims_mapped_to_reviewed_evidence",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_all_integrity_warnings_reviewed_and_dispositioned",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_source_routes_and_templates_checked",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_wireframes_and_runtime_captures_distinguished",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_figure_list_rebuilt_from_captions",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_word_fields_updated_and_saved",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_all_rendered_pages_visually_reviewed",
+          "status": "PASS",
+          "detail": "Required human review is recorded as complete."
+        },
+        {
+          "check": "acceptance_crosswalk",
+          "status": "PASS",
+          "detail": "All 10 acceptance criteria cover the required categories and are reviewed against DOCX SHA-256 b524db44db1395b08232a76c1b726a63c52b8739d2d10db20ced3245bac63ca7."
+        },
+        {
+          "check": "integrity_document_hash",
+          "status": "PASS",
+          "detail": "Integrity audit is bound to the current DOCX hash."
+        },
+        {
+          "check": "integrity_gate_statuses",
+          "status": "PASS",
+          "detail": "Every integrity gate has a recognized status."
+        },
+        {
+          "check": "integrity_registry_hash",
+          "status": "PASS",
+          "detail": "Integrity audit is bound to the current evidence registry."
+        },
+        {
+          "check": "integrity_source_evidence",
+          "status": "PASS",
+          "detail": "Integrity source_evidence passed and covers 20 unique in-text citation numbers."
+        },
+        {
+          "check": "integrity_hard_gates",
+          "status": "PASS",
+          "detail": "No integrity gate is marked FAIL."
+        },
+        {
+          "check": "integrity_report_consistency",
+          "status": "PASS",
+          "detail": "Overall audit status matches its warning gates."
+        },
+        {
+          "check": "integrity_warning_dispositions",
+          "status": "PASS",
+          "detail": "Every integrity warning has a recorded human disposition."
+        },
+        {
+          "check": "project_content_review",
+          "status": "PASS",
+          "detail": "Subject-specific models and argument/prose reviews are bound to this DOCX."
+        }
+      ]
+    },
+    "submission_readiness": {
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "word_delivery",
+          "status": "PASS",
+          "detail": "See word_delivery checks."
+        },
+        {
+          "check": "content_and_sources",
+          "status": "PASS",
+          "detail": "See content_and_sources checks."
+        }
+      ]
+    }
+  }
+}

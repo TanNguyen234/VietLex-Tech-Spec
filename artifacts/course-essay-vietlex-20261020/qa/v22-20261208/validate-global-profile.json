@@ -1,0 +1,28 @@
+{
+  "file": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\output\\VietLex_20261208_v22_final.docx",
+  "profile": "hcmunre_dacn_2026_2027",
+  "variant": "report",
+  "valid": false,
+  "issues": [
+    {
+      "severity": "error",
+      "code": "missing_cover_document_type",
+      "message": "Required cover document type line 'BÁO CÁO ĐỒ ÁN CHUYÊN NGÀNH' is missing."
+    },
+    {
+      "severity": "error",
+      "code": "cover_logo_dimension_mismatch",
+      "message": "Cover logo at paragraph 2 dimensions (4.50 x 4.50 cm) do not match expected standard (3.59 x 3.59 cm, ~3.6 cm square) from presentation guide."
+    },
+    {
+      "severity": "error",
+      "code": "cover_logo_dimension_mismatch",
+      "message": "Cover logo at paragraph 14 dimensions (4.50 x 4.50 cm) do not match expected standard (3.59 x 3.59 cm, ~3.6 cm square) from presentation guide."
+    },
+    {
+      "severity": "error",
+      "code": "missing_front_matter",
+      "message": "Missing required front-matter section: 'reviewer_review' ('NHẬN XÉT CỦA NGƯỜI PHẢN BIỆN')."
+    }
+  ]
+}

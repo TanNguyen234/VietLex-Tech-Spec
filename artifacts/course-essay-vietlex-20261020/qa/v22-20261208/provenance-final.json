@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "manifest_kind": "WORDASSISTANT_ACADEMIC_PROVENANCE",
+  "generated_at_utc": "2026-12-07T19:01:55.528406+00:00",
+  "document": {
+    "path": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\output\\VietLex_20261208_v22_final.docx",
+    "sha256": "b524db44db1395b08232a76c1b726a63c52b8739d2d10db20ced3245bac63ca7",
+    "size_bytes": 8357795,
+    "modified_at_utc": "2026-12-07T19:00:01.855106+00:00"
+  },
+  "producer": {
+    "name": "wordassistant",
+    "version": "2.0.0",
+    "integrity_schema_version": "1.0"
+  },
+  "source_registry": {
+    "evidence": {
+      "path": "D:\\Download\\ProfessionalLegalRAG\\artifacts\\course-essay-vietlex-20261020\\report-evidence-v17.json",
+      "exists": true,
+      "sha256": "1d0b8a65ecee3fc2257619cdac0a051bc71c2c86b622de039f217804e516d536",
+      "record_count": 20,
+      "record_ids": [
+        "cormack-2009-rrf",
+        "doi-10-18653-v1-2020-emnlp-main-550",
+        "doi-10-18653-v1-2021-naacl-main-200",
+        "doi-10-18653-v1-2022-acl-long-297",
+        "doi-10-18653-v1-2023-eacl-main-148",
+        "doi-10-18653-v1-2024-eacl-demo-16",
+        "doi-10-18653-v1-2024-nllp-1-14",
+        "doi-10-18653-v1-2025-nllp-1-3",
+        "doi-10-18653-v1-2026-eacl-long-8",
+        "doi-10-18653-v1-2026-findings-eacl-110",
+        "doi-10-18653-v1-d19-1410",
+        "khattab-2020-colbert",
+        "lewis-2020-rag",
+        "nogueira2019rerank",
+        "robertson-2009-bm25",
+        "vn-blds-2015",
+        "vn-blld-2019",
+        "vn-dn-2020",
+        "vn_bhvbqppl2015",
+        "vn_nd30_2020"
+      ]
+    },
+    "record_count": 20,
+    "metadata": {}
+  },
+  "profile": {
+    "profile_id": "hcmunre_dacn_2026_2027",
+    "profile_version": 2,
+    "minimum_references": 10,
+    "prefer_primary_source": true,
+    "require_reviewed_sources": true,
+    "long_quote_words": 40,
+    "quote_citation_words": 8,
+    "repeated_opening_words": 3,
+    "repeated_opening_minimum": 4,
+    "ngram_size": 5,
+    "repeated_ngram_minimum": 4,
+    "review_punctuation": [
+      "em_dash",
+      "left_curly_double_quote",
+      "right_curly_double_quote",
+      "left_curly_single_quote",
+      "right_curly_single_quote",
+      "ellipsis",
+      "non_breaking_space"
+    ]
+  },
+  "disclosure": {
+    "declared": false,
+    "source": "not_found",
+    "statement": null
+  },
+  "audit_summary": {
+    "status": "WARN",
+    "gate_counts": {
+      "PASS": 8,
+      "WARN": 5,
+      "FAIL": 0,
+      "SKIPPED": 0
+    },
+    "document_sha256": "b524db44db1395b08232a76c1b726a63c52b8739d2d10db20ced3245bac63ca7",
+    "ai_detection_performed": false,
+    "detector_evasion_assistance": false
+  }
+}
