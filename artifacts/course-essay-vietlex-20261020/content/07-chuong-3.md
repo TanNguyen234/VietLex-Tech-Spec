@@ -8,7 +8,7 @@ title: "CHƯƠNG 3: CÀI ĐẶT THỬ NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ"
 
 ## Môi trường cài đặt và cấu hình thử nghiệm
 
-Toàn bộ các phép thử tự động ngoại tuyến, kiểm thử giao diện trực tiếp trên trình duyệt hiển thị và các đợt đo lường chuẩn được thực thi trên cùng phiên bản mã nguồn ngày 22/11/2026 gồm bản sửa ổn định gần nhất kèm đầy đủ các bài kiểm thử hồi quy theo quy trình phát triển hướng kiểm thử **TDD** từ hai đợt kiểm tra ngày 19/11 và 22/11/2026. Bảng 3.1 liệt kê cấu hình phần cứng, phần mềm và kho dữ liệu sử dụng trong suốt quá trình thử nghiệm.
+Toàn bộ các phép thử tự động ngoại tuyến, kiểm thử giao diện trên trình duyệt thật và các đợt đo lường chuẩn được thực thi trên cùng phiên bản mã nguồn ngày 22/11/2026. Phiên bản này đã tích hợp đầy đủ các bài kiểm thử hồi quy theo quy trình phát triển hướng kiểm thử **TDD** từ hai đợt kiểm tra ngày 19/11 và 22/11/2026. Bảng 3.1 liệt kê cấu hình phần cứng, phần mềm và kho dữ liệu sử dụng trong suốt quá trình thử nghiệm.
 
 :::table
 caption: Bảng 3.1. Môi trường cài đặt và cấu hình thử nghiệm hệ thống VietLex
@@ -26,7 +26,7 @@ col_widths_ratio: [0.30, 0.70]
 
 ## Kết quả kiểm thử tự động ngoại tuyến
 
-Để bảo đảm mọi chỉnh sửa ở giao diện hay đường ống xử lý đều không làm hỏng các tính năng cũ, hệ thống duy trì song song bộ kiểm thử tự động máy chủ Python (`pytest`) kèm lớp khóa kết nối mạng ngoài (`socket guard`[^fn8]) và bộ kiểm thử kịch bản giao diện chạy trên nền tảng Node CJS, hoàn toàn không tốn chi phí gọi mô hình trả phí. Bảng 3.2 đối chiếu số liệu qua ba mốc: lượt đo chuẩn ngày 18/11, lượt sau 6 bản sửa ngày 19/11 và lượt chạy hoàn chỉnh sau 3 bản sửa mới nhất ngày 22/11/2026.
+Để giữ các thay đổi ở giao diện và chuỗi xử lý không làm hỏng tính năng cũ, hệ thống duy trì song song hai bộ kiểm thử tự động ngoại tuyến: bộ kiểm thử máy chủ Python (`pytest`) kèm lớp khóa kết nối mạng ngoài (`socket guard`[^fn8]) và bộ kiểm thử giao diện chạy trên Node CJS mà không tốn chi phí gọi mô hình trả phí. Bảng 3.2 đối chiếu số liệu qua ba mốc gồm lượt đo chuẩn ngày 18/11, lượt sau `6` bản sửa ngày 19/11 và lượt chạy hoàn chỉnh sau `3` bản sửa ngày 22/11/2026.
 
 :::table
 caption: Bảng 3.2. Kết quả bộ kiểm thử tự động ngoại tuyến qua các đợt cập nhật và sửa lỗi TDD
@@ -62,7 +62,7 @@ col_widths_ratio: [0.30, 0.22, 0.20, 0.28]
 
 ## Kiểm thử chức năng, phân quyền theo vai trò và giao diện trực tiếp
 
-Phiên kiểm thử đảm bảo chất lượng phần mềm (**QA**) trên trình duyệt Google Chrome hiển thị được thực hiện lại vào ngày 22/11/2026 theo đúng thao tác nhấp chuột tuần tự của người dùng thật xuyên suốt ba vai trò: khách ẩn danh, người dùng đã đăng nhập (`user`) và quản trị viên (`admin`). Toàn bộ bộ chứng cứ trực quan gồm **30 màn hình** (19 màn hình tương tác và màn hình mới chụp trực tiếp ngày 22/11/2026 cùng 11 màn hình tĩnh không thay đổi giao diện kế thừa từ 19/11/2026), đã được kiểm định đối soát toàn vẹn mã băm tệp `30/30` hợp lệ không có lỗi trình duyệt.
+Phiên kiểm thử đảm bảo chất lượng phần mềm (**QA**) trên trình duyệt Google Chrome hiển thị được thực hiện lại vào ngày 22/11/2026 theo thao tác nhấp chuột tuần tự của người dùng thật xuyên suốt ba vai trò: khách ẩn danh, người dùng đã đăng nhập (`user`) và quản trị viên (`admin`). Toàn bộ bộ chứng cứ trong manifest QA gồm **30 ảnh chụp màn hình** (`19` màn hình tương tác và màn hình mới chụp trực tiếp ngày 22/11/2026 cùng `11` màn hình tĩnh kế thừa từ ngày 19/11/2026), tất cả `30/30` tệp đều kiểm khớp mã băm hợp lệ và không ghi nhận lỗi trình duyệt (26 ảnh đại diện được chèn minh họa từ Hình 3.1 đến Hình 3.26).
 
 ### Tổng hợp độ phủ chức năng, phân quyền và bảo toàn dữ liệu
 
@@ -81,10 +81,10 @@ col_widths_ratio: [0.22, 0.14, 0.14, 0.50]
 | Hồ sơ nghiên cứu luật sư | `41` | `22` | Đạt: Tạo mới hồ sơ 3 bước rút gọn, ghim `2` trích đoạn Bộ luật Lao động 2019, tự động chọn sẵn `2/2` bằng chứng hợp lệ, giữ phông Noto Serif sạch dấu và dọn sạch hồ sơ khi kết thúc |
 | Tài khoản và cài đặt | `20` | `11` | Đạt: Đăng ký, đăng nhập có bảo vệ CSRF, khôi phục mật khẩu, trang cài đặt và đăng xuất; giữ cờ tắt gửi email thật khi kiểm thử |
 | Quản trị hệ thống và đánh giá Ragas | `7` | `4` | Đạt: Thanh bên quản trị 11 mục tiếng Việt bật tắt thu gọn mượt; chạy thử nghiệm và chấm đủ 5 chỉ số Ragas trực tiếp qua `vertex_ai` đạt `HTTP 200`; trang công bố đánh giá hoạt động ổn định |
-| Tổng cộng toàn hệ thống | `135` | `87` | Đạt `30/30` màn hình thực tế, `5/5` kịch bản đời thường, phân quyền RBAC hợp lệ và `mongo_delta = 0` trên `851` tài liệu |
+| Tổng cộng toàn hệ thống | `135` | `87` | Đạt `30/30` ảnh kiểm thử trong manifest (`26` ảnh minh họa), `5/5` kịch bản đời thường, phân quyền RBAC hợp lệ và `mongo_delta = 0` trên `851` tài liệu |
 :::
 
-Bảng 3.5 chi tiết hóa kết quả kiểm tra phân quyền theo vai trò (**RBAC**), tính đáp ứng đa kích thước màn hình (`Responsive`) trên cả khu vực công khai lẫn các trang quản trị vừa sửa đổi (`/admin`, `/admin/corpus`, `/admin/evaluations`), và kiểm toán bảo toàn dữ liệu nguyên trạng trên toàn bộ 10 collection của MongoDB Atlas `Legal-RAG`.
+Bảng 3.5 chi tiết hóa kết quả kiểm tra phân quyền theo vai trò (**RBAC**) và tính đáp ứng đa kích thước màn hình (`Responsive`) trên khu vực công khai lẫn các trang quản trị vừa cập nhật (`/admin`, `/admin/corpus`, `/admin/evaluations`). Đồng thời, bảng cũng ghi nhận kết quả kiểm toán bảo toàn dữ liệu trên toàn bộ `10` collection của MongoDB Atlas `Legal-RAG`.
 
 :::table
 caption: Bảng 3.5. Kết quả kiểm thử phân quyền RBAC, giao diện đáp ứng và bảo toàn dữ liệu ngày 22/11/2026
@@ -98,9 +98,9 @@ col_widths_ratio: [0.22, 0.28, 0.24, 0.26]
 | Bảo toàn dữ liệu MongoDB Atlas | Toàn bộ `10` collection tổng cộng `851` tài liệu (`users = 9`, `auth_sessions = 119`, `chat_sessions = 281`, `evaluation_logs = 326`, `research_workspaces = 7`, `raw_legal_documents = 93`, `admin_audit_logs = 16`, `account_tokens = 0`, `demo_usage = 0`, `test = 0`) | Đã xóa chính xác `4` bản ghi QA tạm (`auth_sessions = 1`, `evaluation_logs = 1`, `research_workspaces = 1`, `users = 1`); độ lệch cuối: `mongo_delta = 0` trên `10/10` collection | Đạt: Khối dọn dẹp hoạt động chuẩn xác, giữ nguyên hoàn toàn cơ sở dữ liệu sản xuất |
 :::
 
-### Ảnh chụp màn hình thực tế khu vực công khai, hỏi đáp và tra cứu (16 ảnh)
+### Ảnh chụp màn hình thực tế khu vực công khai, hỏi đáp và tra cứu (14 ảnh)
 
-Khu vực công khai và tra cứu được kiểm chứng qua 16 màn hình (Hình 3.1 đến Hình 3.16), bao gồm giao diện khởi tạo hỗ trợ đổi sáng tối, tiến trình phát luồng, năm kịch bản hỏi đáp đời thường (`U01`–`U05`), ngăn bằng chứng, **cửa sổ đọc tập trung mới bổ sung** (`Hình 3.5`), hai chế độ tìm kiếm văn bản, trình đọc ba cột, tra cứu sự kiện hiệu lực, phòng đánh giá chất lượng công khai và hai trang quy định pháp lý.
+Khu vực công khai và tra cứu được kiểm chứng trên `16` tuyến nghiệp vụ và minh họa qua `14` ảnh chụp màn hình chọn lọc (Hình 3.1 đến Hình 3.14). Bộ ảnh bao gồm giao diện khởi tạo hỗ trợ đổi sáng tối, tiến trình phát luồng, năm kịch bản hỏi đáp đời thường (`U01`–`U05`), ngăn bằng chứng, cửa sổ đọc tập trung mới bổ sung (`Hình 3.5`), hai chế độ tìm kiếm văn bản, trình đọc ba cột, tra cứu sự kiện hiệu lực và phòng đánh giá chất lượng công khai. Hai trang quy định pháp lý tĩnh (`/privacy` và `/terms`) chỉ chứa điều khoản ngắn nên được xác minh qua mã phản hồi `HTTP 200 OK` trên trình duyệt mà không chèn ảnh lặp lại.
 
 :::figure
 kind: screen
@@ -142,7 +142,7 @@ file: cap_05_chat_u02_muontien_zalo.png
 caption: "Hình 3.6. Ảnh màn hình kết quả hỏi đáp kịch bản U02 về cho bạn mượn tiền qua chuyển khoản và tin nhắn Zalo"
 :::
 
-Kịch bản `U02` (Hình 3.6) xử lý trong `12,31` giây qua 10 nguồn, giải thích chính xác giá trị chứng cứ của sao kê ngân hàng và dữ liệu tin nhắn điện tử theo Điều 94, Điều 95 Khoản 3, Điều 97 và Điều 192 Bộ luật Tố tụng dân sự (**BLTTDS**) 2015 [@vn-blds-2015]. Tuy vậy, báo cáo ghi nhận thẳng thắn một giới hạn ngữ nghĩa: cụm dân gian *"cho mượn"* khiến truy hồi ưu tiên kéo Điều 499 BLDS 2015 (hợp đồng mượn tài sản nói chung) thay vì nhóm vay tiền có hoàn trả (Điều 463–469), cần tiếp tục mở rộng từ điển đồng nghĩa đời thường ở phiên bản sau. Tiếp đó, kịch bản `U03` (Hình 3.7) ánh xạ *"nghỉ việc ngang"* sang *"đơn phương chấm dứt hợp đồng lao động"* trong `11,73` giây qua 11 nguồn để tách bạch trách nhiệm chốt sổ BHXH và trả đủ lương ngày công thực tế (Điều 35, 36, 40, 41 BLLĐ 2019 và Nghị định 12/2022/NĐ-CP). Kịch bản `U04` (Hình 3.8) chuyển *"phòng trọ"* và *"tiền cọc"* sang quan hệ đặt cọc thuê nhà ở (Điều 328, Điều 472 BLDS 2015 và Nghị định 100/2024/NĐ-CP) trong `11,50` giây. Đáng chú ý nhất, ở kịch bản `U05` (Hình 3.9), sau khi khắc phục lỗi **BF-19-01**, câu chào hỏi năng lực *"chào bạn, bạn làm được gì vậy?"* được chặn gọn tại tầng tiền xử lý, phản hồi thân thiện đúng vai trò VietLex với `0` trích dẫn nhầm văn bản.
+Kịch bản `U02` (Hình 3.6) xử lý trong `12,31` giây qua 10 nguồn, giải thích chính xác giá trị chứng cứ của sao kê ngân hàng và dữ liệu tin nhắn điện tử theo Điều 94, Điều 95 Khoản 3, Điều 97 và Điều 192 Bộ luật Tố tụng dân sự (**BLTTDS**) 2015. Tuy vậy, kết quả thực nghiệm cũng chỉ ra một giới hạn ngữ nghĩa: cụm dân gian *"cho mượn"* khiến truy hồi ưu tiên kéo Điều 499 BLDS 2015 (hợp đồng mượn tài sản nói chung) thay vì nhóm vay tiền có hoàn trả (Điều 463–469), cần tiếp tục mở rộng từ điển đồng nghĩa đời thường ở phiên bản sau. Tiếp đó, kịch bản `U03` (Hình 3.7) ánh xạ *"nghỉ việc ngang"* sang *"đơn phương chấm dứt hợp đồng lao động"* trong `11,73` giây qua 11 nguồn để tách bạch trách nhiệm chốt sổ BHXH và trả đủ lương ngày công thực tế (Điều 35, 36, 40, 41 BLLĐ 2019 và Nghị định 12/2022/NĐ-CP). Kịch bản `U04` (Hình 3.8) chuyển *"phòng trọ"* và *"tiền cọc"* sang quan hệ đặt cọc thuê nhà ở (Điều 328, Điều 472 BLDS 2015 và Nghị định 100/2024/NĐ-CP) trong `11,50` giây. Ở kịch bản `U05` (Hình 3.9), sau khi khắc phục lỗi **BF-19-01**, câu chào hỏi năng lực *"chào bạn, bạn làm được gì vậy?"* được chặn gọn tại tầng tiền xử lý, phản hồi đúng vai trò trợ lý với `0` trích dẫn nhầm văn bản.
 
 :::figure
 kind: screen
@@ -164,7 +164,7 @@ caption: "Hình 3.9. Ảnh màn hình kết quả kịch bản U05 kiểm tra ch
 
 :::figure
 kind: screen
-file: cap_09_search_metadata.png
+file: cap_09_search_metadata_v21.png
 caption: "Hình 3.10. Ảnh màn hình tra cứu văn bản theo số hiệu và siêu dữ liệu"
 :::
 
@@ -188,7 +188,7 @@ file: cap_12_legal_status.png
 caption: "Hình 3.13. Ảnh màn hình tra cứu sự kiện hiệu lực pháp lý theo mốc ngày"
 :::
 
-Các chức năng công khai còn lại hoạt động thông suốt trên Hình 3.13 (tra cứu sự kiện hiệu lực), Hình 3.14 (phòng công bố đánh giá chất lượng hiển thị cấu hình đo, độ trễ và các chỉ số Ragas công khai cập nhật), Hình 3.15 (trang quyền riêng tư) và Hình 3.16 (trang điều khoản sử dụng dịch vụ).
+Các chức năng công khai còn lại hoạt động thông suốt trên Hình 3.13 (tra cứu sự kiện hiệu lực) và Hình 3.14 (phòng công bố đánh giá chất lượng hiển thị cấu hình đo, độ trễ và các chỉ số Ragas công khai cập nhật). Hai trang thông tin pháp lý (`/privacy` và `/terms`) giữ văn bản điều khoản tiếng Việt rõ ràng, đạt phản hồi `HTTP 200 OK` không lỗi giao diện khi kiểm tra trực tiếp.
 
 :::figure
 kind: screen
@@ -196,108 +196,84 @@ file: cap_13_evaluation_lab.png
 caption: "Hình 3.14. Ảnh màn hình phòng công bố kết quả đánh giá chất lượng công khai"
 :::
 
+### Ảnh chụp màn hình thực tế khu vực tài khoản và hồ sơ nghiên cứu (4 ảnh)
+
+Bốn ảnh chọn lọc tiếp theo (Hình 3.15 đến Hình 3.18) minh họa khu vực tài khoản và không gian hồ sơ nghiên cứu. Trang đăng nhập chuẩn hai cột ở Hình 3.15 đại diện cho nhóm biểu mẫu xác thực có thẻ CSRF (hai tuyến khôi phục mật khẩu `/forgot-password` và đăng ký `/register` dùng chung bố cục tương tự đã kiểm thử đạt `HTTP 200 OK`). Tiếp theo là màn hình khởi tạo danh sách hồ sơ nghiên cứu (Hình 3.16), màn hình thao tác bên trong **quy trình ba bước rút gọn** (`01 / Nguồn & Tài liệu` -> `02 / Phân tích & Rà soát` -> `03 / Báo cáo & Xuất file`) ở Hình 3.17, và trang cài đặt tài khoản kèm bảng quản lý phiên đăng nhập ở Hình 3.18. Trong đợt kiểm thử ngày 22/11/2026, hồ sơ vừa tạo tự động ghim và chọn sẵn `2/2` bằng chứng Bộ luật Lao động 2019, đồng thời các tiêu đề bước đã hiển thị đúng dấu tiếng Việt nhờ phông chữ Noto Serif sau khi sửa **BF-19-03**.
+
 :::figure
 kind: screen
-file: cap_14_privacy.png
-caption: "Hình 3.15. Ảnh màn hình trang chính sách quyền riêng tư"
+file: cap_16_login_v21.png
+caption: "Hình 3.15. Ảnh màn hình trang đăng nhập hệ thống (đại diện nhóm biểu mẫu xác thực)"
 :::
 
 :::figure
 kind: screen
-file: cap_15_terms.png
-caption: "Hình 3.16. Ảnh màn hình trang điều khoản sử dụng dịch vụ"
-:::
-
-### Ảnh chụp màn hình thực tế khu vực tài khoản và hồ sơ nghiên cứu (6 ảnh)
-
-Sáu màn hình tiếp theo (Hình 3.17 đến Hình 3.22) xác minh luồng xác thực, khôi phục tài khoản, đăng ký mới, khởi tạo hồ sơ nghiên cứu và thao tác bên trong **quy trình ba bước rút gọn** (`01 / Nguồn & Tài liệu` -> `02 / Phân tích & Rà soát` -> `03 / Báo cáo & Xuất file`) trên Hình 3.21. Trong đợt kiểm thử ngày 22/11/2026, hồ sơ vừa tạo tự động ghim và chọn sẵn `2/2` bằng chứng Bộ luật Lao động 2019, đồng thời các tiêu đề bước đã hiển thị đúng dấu tiếng Việt nhờ phông chữ Noto Serif sau khi sửa **BF-19-03**.
-
-:::figure
-kind: screen
-file: cap_16_login.png
-caption: "Hình 3.17. Ảnh màn hình trang đăng nhập hệ thống"
-:::
-
-:::figure
-kind: screen
-file: cap_17_forgot_password.png
-caption: "Hình 3.18. Ảnh màn hình trang yêu cầu khôi phục mật khẩu"
-:::
-
-:::figure
-kind: screen
-file: cap_18_register.png
-caption: "Hình 3.19. Ảnh màn hình trang đăng ký tài khoản mới"
-:::
-
-:::figure
-kind: screen
-file: cap_19_workspaces_list.png
-caption: "Hình 3.20. Ảnh màn hình danh sách hồ sơ nghiên cứu của người dùng đã đăng nhập"
+file: cap_19_workspaces_list_v21.png
+caption: "Hình 3.16. Ảnh màn hình danh sách hồ sơ nghiên cứu của người dùng đã đăng nhập"
 :::
 
 :::figure
 kind: screen
 file: cap_20_workspace_detail.png
-caption: "Hình 3.21. Ảnh màn hình chi tiết hồ sơ nghiên cứu ba bước rút gọn và bằng chứng tự chọn"
+caption: "Hình 3.17. Ảnh màn hình chi tiết hồ sơ nghiên cứu ba bước rút gọn và bằng chứng tự chọn"
 :::
 
 :::figure
 kind: screen
 file: cap_21_settings_user.png
-caption: "Hình 3.22. Ảnh màn hình trang cài đặt tài khoản và quản lý phiên đăng nhập"
+caption: "Hình 3.18. Ảnh màn hình trang cài đặt tài khoản và quản lý phiên đăng nhập"
 :::
 
 ### Ảnh chụp màn hình thực tế khu vực quản trị vận hành (8 ảnh)
 
-Tám màn hình khu vực quản trị (Hình 3.23 đến Hình 3.30) kiểm chứng trọn vẹn giao diện thanh điều hướng 11 mục **hoàn toàn bằng tiếng Việt kèm nút bật tắt thu gọn** mới bổ sung: tổng quan vận hành, sáu nhà cung cấp AI, nhật ký kiểm toán, lịch sử hỏi đáp, quản lý tài khoản, sổ hiệu lực dùng chung, **trang chất lượng và sức khỏe kho luật** (`Hình 3.29`) và **trang thử nghiệm trực tiếp và chấm điểm Ragas 5 tiêu chí** (`Hình 3.30`).
+Tám màn hình khu vực quản trị (Hình 3.19 đến Hình 3.26) kiểm chứng thanh điều hướng `11` mục hoàn toàn bằng tiếng Việt kèm nút bật tắt thu gọn mới bổ sung. Cụ thể gồm trang tổng quan vận hành, cấu hình sáu nhà cung cấp AI, nhật ký kiểm toán, lịch sử hỏi đáp, quản lý tài khoản, sổ hiệu lực dùng chung, trang chất lượng và sức khỏe kho luật (`Hình 3.25`) và trang thử nghiệm trực tiếp chấm điểm Ragas 5 tiêu chí (`Hình 3.26`).
 
 :::figure
 kind: screen
 file: cap_22_admin_overview.png
-caption: "Hình 3.23. Ảnh màn hình bảng điều khiển tổng quan quản trị với thanh bên tiếng Việt"
+caption: "Hình 3.19. Ảnh màn hình bảng điều khiển tổng quan quản trị với thanh bên tiếng Việt"
 :::
 
 :::figure
 kind: screen
 file: cap_23_admin_providers.png
-caption: "Hình 3.24. Ảnh màn hình quản trị cấu hình sáu nhà cung cấp mô hình AI"
+caption: "Hình 3.20. Ảnh màn hình quản trị cấu hình sáu nhà cung cấp mô hình AI"
 :::
 
 :::figure
 kind: screen
 file: cap_24_admin_audit.png
-caption: "Hình 3.25. Ảnh màn hình nhật ký kiểm toán các thao tác quản trị"
+caption: "Hình 3.21. Ảnh màn hình nhật ký kiểm toán các thao tác quản trị"
 :::
 
 :::figure
 kind: screen
 file: cap_25_admin_requests.png
-caption: "Hình 3.26. Ảnh màn hình nhật ký chi tiết các lượt truy vấn hệ thống"
+caption: "Hình 3.22. Ảnh màn hình nhật ký chi tiết các lượt truy vấn hệ thống"
 :::
 
 :::figure
 kind: screen
 file: cap_26_admin_users.png
-caption: "Hình 3.27. Ảnh màn hình quản lý danh sách tài khoản và phân quyền người dùng"
+caption: "Hình 3.23. Ảnh màn hình quản lý danh sách tài khoản và phân quyền người dùng"
 :::
 
 :::figure
 kind: screen
-file: cap_27_admin_legal_registry.png
-caption: "Hình 3.28. Ảnh màn hình quản trị sổ đăng ký hiệu lực pháp luật dùng chung"
+file: cap_27_admin_legal_registry_v21.png
+caption: "Hình 3.24. Ảnh màn hình quản trị sổ đăng ký hiệu lực pháp luật dùng chung"
 :::
 
 :::figure
 kind: screen
 file: cap_28_admin_corpus_health.png
-caption: "Hình 3.29. Ảnh màn hình chất lượng và sức khỏe kho luật hiển thị 518.255 văn bản chuẩn"
+caption: "Hình 3.25. Ảnh màn hình chất lượng và sức khỏe kho luật hiển thị 518.255 văn bản chuẩn"
 :::
 
 :::figure
 kind: screen
 file: cap_29_admin_evaluations_live.png
-caption: "Hình 3.30. Ảnh màn hình chạy thử nghiệm câu hỏi trực tiếp và kết quả chấm năm chỉ số Ragas"
+caption: "Hình 3.26. Ảnh màn hình chạy thử nghiệm câu hỏi trực tiếp và kết quả chấm năm chỉ số Ragas"
 :::
 
 ## Tổng hợp các đợt sửa lỗi và bằng chứng khắc phục theo TDD
@@ -330,16 +306,16 @@ col_widths_ratio: [0.11, 0.24, 0.33, 0.32]
 | `BF-02` (19/11) | Tiêu đề dẫn chiếu trong ngăn bằng chứng lệch dấu tiếng Việt và rơi phông | Chuỗi siêu dữ liệu lẫn chuẩn NFD và phông Noto Serif mới nạp trọng số 400 | Chuẩn hóa Unicode NFC và bổ sung `@font-face` độ đậm 500–900; hiển thị sắc nét (Hình 3.4) |
 | `BF-03` (19/11) | Chế độ không trạng thái cục bộ mất ngữ cảnh ở lượt hỏi nối tiếp | Khi tắt lưu MongoDB, cả hàm ghi lẫn hàm đọc lịch sử phiên đều trả rỗng | Bổ sung bộ đệm phiên trên RAM giới hạn `32 phiên x 16 lượt` cô lập theo chủ sở hữu |
 | `BF-04` (19/11) | Trang chủ dư khoảng trống đứng; ô lọc mục lục trình đọc bị cắt chữ | Quy tắc khung dọc áp sai chiều cao tối thiểu; cột mục lục `190 px` quá hẹp | Chỉnh CSS thu gọn khung thông báo, nới cột mục lục lên `230 px` (Hình 3.1, Hình 3.12) |
-| `BF-05` (19/11) | Trang thống kê kho luật báo lỗi `HTTP 503` khi mở từ thanh bên | Quét SQLite `3,31 GB` (`518.255` dòng) thiếu chỉ mục phụ vượt timeout `20 giây` | Nâng trần chờ lên `45 giây` và gắn bộ đệm RAM theo dấu thời gian tệp kho (Hình 3.29) |
-| `BF-06` (19/11) | Nhãn chọn mô hình bị ép rớt dọc từng chữ; nút đăng xuất giãn kín ngang | Khung điều khiển `350 px` thiếu quy tắc xuống dòng tự nhiên; nút đăng xuất đặt ngoài khung | Chỉnh quy tắc xuống dòng linh hoạt và đặt nút đăng xuất gọn trong thẻ cài đặt (Hình 3.22) |
+| `BF-05` (19/11) | Trang thống kê kho luật báo lỗi `HTTP 503` khi mở từ thanh bên | Quét SQLite `3,31 GB` (`518.255` dòng) thiếu chỉ mục phụ vượt timeout `20 giây` | Nâng trần chờ lên `45 giây` và gắn bộ đệm RAM theo dấu thời gian tệp kho (Hình 3.25) |
+| `BF-06` (19/11) | Nhãn chọn mô hình bị ép rớt dọc từng chữ; nút đăng xuất giãn kín ngang | Khung điều khiển `350 px` thiếu quy tắc xuống dòng tự nhiên; nút đăng xuất đặt ngoài khung | Chỉnh quy tắc xuống dòng linh hoạt và đặt nút đăng xuất gọn trong thẻ cài đặt (Hình 3.18) |
 | `BF-19-01` (22/11) | Câu *"chào bạn, bạn làm được gì vậy?"* lọt qua tầng lọc, chờ `23,58s` và trích nhầm 3 văn bản ngoài phạm vi | Sau khi tách mệnh đề `["chao ban", "ban lam duoc gi vay"]`, mẫu nhận diện thiếu tiểu từ cuối câu (`vay`, `the`, `nhi`, `a`) và cụm `"ho tro duoc gi"` | Bổ sung 3 kiểm thử TDD và mở rộng mẫu nhận diện ý định chào hỏi kèm tiểu từ lịch sự mà vẫn giữ điều kiện tránh chặn nhầm câu hỏi pháp lý (Hình 3.9) |
-| `BF-19-02` (22/11) | Bấm chấm điểm Ragas trực tiếp trên trang quản trị bị treo vượt `150 giây` | Danh sách dự phòng đặt `omnigate` (nghẽn) và `gemini` (cạn hạn mức) trước `vertex_ai`; thiếu giới hạn chờ từng ứng viên cho tác vụ đánh giá 16 đoạn mất `52–95s` | Bổ sung 2 kiểm thử TDD, đảo thứ tự ưu tiên sang `vertex_ai -> gemini -> omnigate`, đặt ngưỡng chờ ứng viên `120 giây`, giới hạn `4.096` token và tắt lặp thừa trên nhánh dự phòng (Hình 3.30) |
-| `BF-19-03` (22/11) | Nhãn bước `01 / Nguồn & Tài liệu` và `03 / Báo cáo & Xuất file` tách dấu (`Nguồ n`, `Xuấ t`) trên Chrome | Quy tắc chữ số bước `.step-number` gán cứng họ phông `Georgia` thiếu hỗ trợ tổ hợp dấu đầy đủ | Thêm bài test kiểm tra CSS và chuyển sang họ phông `Noto Serif` thống nhất; hiển thị sạch dấu tiếng Việt (Hình 3.21) |
+| `BF-19-02` (22/11) | Bấm chấm điểm Ragas trực tiếp trên trang quản trị bị treo vượt `150 giây` | Danh sách dự phòng đặt `omnigate` (nghẽn) và `gemini` (cạn hạn mức) trước `vertex_ai`; thiếu giới hạn chờ từng ứng viên cho tác vụ đánh giá 16 đoạn mất `52–95s` | Bổ sung 2 kiểm thử TDD, đảo thứ tự ưu tiên sang `vertex_ai -> gemini -> omnigate`, đặt ngưỡng chờ ứng viên `120 giây`, giới hạn `4.096` token và tắt lặp thừa trên nhánh dự phòng (Hình 3.26) |
+| `BF-19-03` (22/11) | Nhãn bước `01 / Nguồn & Tài liệu` và `03 / Báo cáo & Xuất file` tách dấu (`Nguồ n`, `Xuấ t`) trên Chrome | Quy tắc chữ số bước `.step-number` gán cứng họ phông `Georgia` thiếu hỗ trợ tổ hợp dấu đầy đủ | Thêm bài test kiểm tra CSS và chuyển sang họ phông `Noto Serif` thống nhất; hiển thị sạch dấu tiếng Việt (Hình 3.17) |
 :::
 
 ## Kết quả Rubric 6 tiêu chí, chấm Ragas trực tiếp và bộ chuẩn 31 câu hỏi
 
-Trong phiên kiểm thử trực tiếp ngày 22/11/2026, độ tin cậy khi người dùng phổ thông đặt câu hỏi bằng văn nói không kèm số hiệu luật được đánh giá trên năm kịch bản (`U01`–`U05`) theo bộ Rubric sáu tiêu chí (`C1` đúng trọng tâm kết luận, `C2` dẫn đúng điều, khoản từ kho hoặc `.gov.vn`, `C3` trích dẫn khớp nguyên văn nguồn, `C4` xử lý trung thực điều kiện hoặc ngoại lệ, `C5` từ chối an toàn không bịa đặt, `C6` hiển thị sạch không lỗi tiếng Việt/LaTeX). Kết quả chi tiết tại Bảng 3.8 ghi nhận **5/5 kịch bản đạt 6/6 tiêu chí**, nối tiếp thành tích `5/5` ở năm kịch bản quy phạm chuẩn (`L01`, `B02` hồi phục HTTP 200, `T03`, `P01 -> F02`, `O02`) của đợt đo ngày 19/11/2026.
+Trong phiên kiểm thử trực tiếp ngày 22/11/2026, độ tin cậy khi người dùng phổ thông đặt câu hỏi bằng văn nói không kèm số hiệu luật được đánh giá trên năm kịch bản (`U01`–`U05`) theo bộ Rubric sáu tiêu chí. Bộ tiêu chí gồm: `C1` đúng trọng tâm kết luận, `C2` dẫn đúng điều, khoản từ kho hoặc `.gov.vn`, `C3` trích dẫn khớp nguyên văn nguồn, `C4` nêu rõ điều kiện hoặc ngoại lệ, `C5` từ chối an toàn không suy diễn và `C6` hiển thị sạch không lỗi tiếng Việt hay LaTeX. Kết quả chi tiết tại Bảng 3.8 ghi nhận **5/5 kịch bản đạt 6/6 tiêu chí**, nối tiếp kết quả `5/5` ở năm kịch bản quy phạm chuẩn (`L01`, `B02` hồi phục `HTTP 200`, `T03`, `P01 -> F02`, `O02`) của đợt đo ngày 19/11/2026.
 
 :::table
 caption: Bảng 3.8. Kết quả chấm Rubric sáu tiêu chí trên 5 kịch bản hỏi đáp đời thường ngày 22/11/2026
@@ -360,14 +336,14 @@ caption: Bảng 3.9. Kết quả chạy thử nghiệm câu hỏi trực tiếp 
 col_widths_ratio: [0.24, 0.14, 0.62]
 | Chỉ số Ragas trực tiếp | Giá trị đo | Phân tích ý nghĩa trên tập 16 đoạn nguồn |
 |---|---|---|
-| `answer_accuracy` (Độ chính xác mẫu) | `1,0000` | Kết luận pháp lý khớp tuyệt đối với đáp án tham chiếu chuẩn |
+| `answer_accuracy` (Độ chính xác mẫu) | `1,0000` | Kết luận pháp lý khớp hoàn toàn với đáp án tham chiếu chuẩn |
 | `context_recall` (Độ đầy đủ nguồn) | `1,0000` | Tập 16 đoạn truy xuất chứa trọn vẹn toàn bộ căn cứ bắt buộc |
 | `answer_relevance` (Đúng trọng tâm) | `0,8826` | Câu trả lời bám sát trực diện câu hỏi về điều kiện trả lương hay trợ cấp thực tập |
 | `faithfulness` (Bám sát nguồn luật) | `0,6250` | Suy giảm do mô hình bổ sung lời khuyên thu thập chứng cứ và quy trình thực hành rộng hơn câu chữ thuần trong 16 đoạn nguồn |
 | `context_precision` (Tập trung nguồn) | `0,4769` | Mở rộng toàn điều luật lấy về `16` đoạn nên xen nhiều khoản phụ không trực tiếp phục vụ câu hỏi, làm giảm độ cô đọng khi xếp hạng |
 :::
 
-Hai con số đối nghịch trên Bảng 3.9 chỉ ra rõ ràng một điểm cần tiếp tục tối ưu: trong khi độ đầy đủ nguồn (`1,0000`) và độ chính xác kết luận (`1,0000`) đạt mức tối đa, việc nạp tới `16` đoạn luật vừa kéo thời gian chấm Ragas lên ngưỡng `52–95` giây vừa kéo tụt độ tập trung ngữ cảnh xuống `0,4769`. Ngoài ra, qua quan sát trực tiếp ảnh `Hình 3.30`, vùng hiển thị câu trả lời xem trước ở trang quản trị đang in văn bản thuần nên còn để lộ ký hiệu dấu sao đôi chưa chuyển thành chữ in đậm HTML như cửa sổ hỏi đáp chính; nhược điểm hiển thị nhỏ này không ảnh hưởng kết quả Ragas và được ghi nhận minh bạch cho lần cập nhật giao diện tới.
+Hai con số đối nghịch trên Bảng 3.9 chỉ ra rõ một điểm cần tiếp tục tối ưu: trong khi độ đầy đủ nguồn (`1,0000`) và độ chính xác kết luận (`1,0000`) đạt mức tối đa, việc nạp tới `16` đoạn luật vừa kéo thời gian chấm Ragas lên ngưỡng `52–95` giây vừa kéo tụt độ tập trung ngữ cảnh xuống `0,4769`. Qua quan sát ảnh `Hình 3.26`, vùng hiển thị câu trả lời xem trước ở trang quản trị đang in văn bản thuần nên còn để lộ ký hiệu dấu sao đôi chưa chuyển thành chữ in đậm HTML như cửa sổ hỏi đáp chính. Lỗi hiển thị nhỏ này không ảnh hưởng đến kết quả Ragas và được đưa vào danh sách chỉnh sửa giao diện cho đợt cập nhật tiếp theo.
 
 Trên diện rộng toàn kho, quá trình cải tiến từ giai đoạn trước nâng cấp (15/11) qua mức chuẩn ban đầu (17/11) đến đợt đánh giá 31 câu hỏi chuẩn (18/11) và các lượt kiểm thử giao diện trực tiếp (19/11 và 22/11) được tổng hợp ở Bảng 3.10 (bảng tổng hợp thông số cấu hình và nhật ký kiểm chứng hệ thống xem thêm tại Phụ lục 1).
 
@@ -381,33 +357,33 @@ col_widths_ratio: [0.24, 0.34, 0.42]
 | 17/11/2026 (Mốc ban đầu) | `31` câu chạy sau khi nâng ngưỡng chờ kiểm duyệt lên `75 giây` | `13` đạt và `18` không đạt (`41,9%`); hết lỗi 503 kiểm duyệt nhưng còn lỗi rò LaTeX |
 | 18/11/2026 (Sau nâng cấp) | Toàn bộ `31` câu trên kiến trúc mới và kho 6.541 VB | `30/31` đạt (`96,8%`); duy nhất câu `B02` gián đoạn tạm thời; trung vị TTFT `13,66s`, tổng `36,00s` |
 | 19/11/2026 (Kiểm thử trực tiếp 1) | `5` kịch bản quy phạm chuẩn (`L01`, `B02`, `T03`, `P01->F02`, `O02`) sau `BF-01..06` | `5/5` kịch bản đạt `6/6` tiêu chí; hồi phục hoàn toàn ca `B02` đạt `HTTP 200` trong `17,365s` |
-| 22/11/2026 (Kiểm thử trực tiếp 2) | `5` kịch bản đời thường (`U01`–`U05`) + chấm Ragas trực tiếp 5 chỉ số trên `30` màn hình | `5/5` đạt `6/6` sau `BF-19-01`; `mongo_delta = 0`; Ragas trực tiếp đạt `answer_accuracy = 1,0000` |
+| 22/11/2026 (Kiểm thử trực tiếp 2) | `5` kịch bản đời thường (`U01`–`U05`) + chấm Ragas trực tiếp 5 chỉ số và `30` ảnh kiểm thử trong manifest | `5/5` đạt `6/6` sau `BF-19-01`; `mongo_delta = 0`; Ragas trực tiếp đạt `answer_accuracy = 1,0000` |
 :::
 
-Để trực quan hóa bước nhảy từ `13/31` câu đạt (ngày 17/11/2026) lên `30/31` câu đạt (ngày 18/11/2026) theo từng nhóm quy định, Hình 3.31 đối chiếu kết quả qua toàn bộ 11 lĩnh vực pháp luật: các lĩnh vực từng chưa giải quyết được câu nào như Thực tập (`0/3` lên `3/3`), Đất đai và công chứng (`0/3` lên `3/3`) và Giao thông (`0/2` lên `2/2`) đều đạt 100%. Hình 3.32 tiếp tục biểu diễn phân bố thời gian chờ tới token đầu tiên (TTFT) so với tổng thời gian phản hồi trên toàn bộ 31 câu hỏi ngày 18/11/2026, với hai giá trị trung vị lần lượt là `13,66 giây` và `36,00 giây`.
+Hình 3.27 đối chiếu bước nhảy từ `13/31` câu đạt (ngày 17/11/2026) lên `30/31` câu đạt (ngày 18/11/2026) theo toàn bộ `11` lĩnh vực pháp luật. Các lĩnh vực từng chưa giải quyết được câu nào như Thực tập (`0/3` lên `3/3`), Đất đai và công chứng (`0/3` lên `3/3`) và Giao thông (`0/2` lên `2/2`) đều đạt `100%`. Hình 3.28 tiếp tục biểu diễn phân bố thời gian chờ tới token đầu tiên (TTFT) so với tổng thời gian phản hồi trên toàn bộ `31` câu hỏi ngày 18/11/2026, với hai giá trị trung vị lần lượt là `13,66 giây` và `36,00 giây`.
 
 :::figure
 kind: diagram
 file: ch3-01-so-sanh-31-cau-theo-mien.png
-caption: "Hình 3.31. So sánh số câu hỏi đạt giữa mốc ban đầu (17/11/2026) và hệ thống sau nâng cấp (18/11/2026) theo 11 nhóm lĩnh vực trên tập chuẩn 31 câu"
+caption: "Hình 3.27. So sánh số câu hỏi đạt giữa mốc ban đầu (17/11/2026) và hệ thống sau nâng cấp (18/11/2026) theo 11 nhóm lĩnh vực trên tập chuẩn 31 câu"
 :::
 
 :::figure
 kind: diagram
 file: ch3-02-phan-bo-do-tre-31-cau.png
-caption: "Hình 3.32. Phân bố thời gian chờ tới token đầu (TTFT) và tổng thời gian phản hồi trên bộ chuẩn 31 câu hỏi ngày 18/11/2026"
+caption: "Hình 3.28. Phân bố thời gian chờ tới token đầu (TTFT) và tổng thời gian phản hồi trên bộ chuẩn 31 câu hỏi ngày 18/11/2026"
 :::
 
 ## Số đo đánh giá trên bộ chuẩn Golden-50 và khung Ragas
 
-Khác với tập 31 câu hỏi tình huống đầu cuối, bộ chuẩn **Golden-50** đo lường sự cân bằng giữa tốc độ truy hồi, độ phủ theo từng cấp (văn bản, điều, khoản), độ phủ đa chặng và bốn chỉ tiêu Ragas (`ragas-0.4.3`, hội đồng giám khảo chạy tách riêng trên các câu trả lời đã lưu để không ghi xuống cơ sở dữ liệu sản xuất). Bảng 3.11 tổng hợp số liệu ngày 18/11/2026 đối chiếu với đợt đo nền ngày 03/11/2026, minh họa trực quan trên Hình 3.33.
+Khác với tập 31 câu hỏi tình huống đầu cuối, bộ chuẩn **Golden-50** đo lường sự cân bằng giữa tốc độ truy hồi, độ phủ theo từng cấp (văn bản, điều, khoản), độ phủ đa chặng và bốn chỉ tiêu Ragas (`ragas-0.4.3`, hội đồng giám khảo chạy tách riêng trên các câu trả lời đã lưu để không ghi xuống cơ sở dữ liệu sản xuất). Bảng 3.11 tổng hợp số liệu ngày 18/11/2026 đối chiếu với đợt đo nền ngày 03/11/2026, minh họa trực quan trên Hình 3.29.
 
 :::table
 caption: Bảng 3.11. Số đo đối chiếu giữa mốc ban đầu (03/11/2026) và hệ thống sau nâng cấp (18/11/2026) trên bộ chuẩn Golden-50 và Ragas
 col_widths_ratio: [0.34, 0.16, 0.16, 0.34]
 | Chỉ số đánh giá | Mốc ban đầu (03/11/2026) | Sau nâng cấp (18/11/2026) | Phân tích nguyên nhân biến thiên |
 |---|---|---|---|
-| Tỷ lệ sinh hoàn tất (`STOP`) & An toàn đầu ra | `49/50`; `50/50` | `50/50`; `50/50` | Hệ thống mới đạt độ ổn định hoàn tất tuyệt đối `50/50` |
+| Tỷ lệ sinh hoàn tất (`STOP`) & An toàn đầu ra | `49/50`; `50/50` | `50/50`; `50/50` | Hệ thống mới hoàn tất toàn bộ `50/50` ca |
 | `Document Recall@24` | `1,0000` | `1,0000` | Giữ nguyên `53/53` tài liệu vàng trong nhóm 24 tài liệu đầu |
 | `Document Recall@3` | `1,0000` | `0,9250` | Đạt `49/53` (`-0,0750`), sụt nhẹ ở ngưỡng top 3 tài liệu |
 | `Article Recall@3` | `0,9815` | `0,9259` | Đạt `28/30` (`-0,0556`) ở mức 3 điều đứng đầu |
@@ -418,7 +394,7 @@ col_widths_ratio: [0.34, 0.16, 0.16, 0.34]
 | `mixed_claim_refusal` (càng thấp càng tốt) | `0,0000` | `0,0400` | Phát sinh ở `2/50` câu do vừa nêu phần thiếu dữ liệu vừa gợi ý điều luật liên quan |
 | Ragas `answer_accuracy` (50/50) | `0,9000` | `0,8900` | Giữ mức tương đương cao (`-0,0100`) |
 | Ragas `context_recall` (50/50) | `0,9490` | `0,9333` | Giữ ở mức cao trên `0,93` (`-0,0157`) |
-| Ragas `context_precision` | `0,8708` | `0,8486` | `49/50` câu có số liệu (`case_015` bỏ qua minh bạch vì lỗi giới hạn 8.000 TPM trên Groq) |
+| Ragas `context_precision` | `0,8708` | `0,8486` | `49/50` câu có số liệu (`case_015` tạm bỏ qua do lỗi giới hạn `8.000` TPM trên Groq, không làm tròn mẫu số) |
 | Ragas `faithfulness` (50/50) | `0,8333` | `0,7115` | Giảm rõ `-0,1218` khi hệ thống ưu tiên trả lời nhanh và gom rộng ngữ cảnh |
 | Độ trễ trung vị `P50` và `P95` (`t_total`) | `56,95s` và `62,65s` | `8,96s` và `44,82s` | Độ trễ trung vị `P50` giảm mạnh **6,35 lần** nhờ bỏ tái xếp hạng cross-encoder từ xa |
 :::
@@ -426,10 +402,10 @@ col_widths_ratio: [0.34, 0.16, 0.16, 0.34]
 :::figure
 kind: diagram
 file: ch3-03-golden50-va-ragas-tradeoff.png
-caption: "Hình 3.33. Đối chiếu chỉ số truy hồi, Ragas và sự đánh đổi độ trễ trên tập chuẩn Golden-50 ngày 18/11/2026 giữa mốc ban đầu và hệ thống sau nâng cấp"
+caption: "Hình 3.29. Đối chiếu chỉ số truy hồi, Ragas và sự đánh đổi độ trễ trên tập chuẩn Golden-50 ngày 18/11/2026 giữa mốc ban đầu và hệ thống sau nâng cấp"
 :::
 
-Phân tích sâu từ Bảng 3.11 và Hình 3.33 cho thấy việc thay thế chuỗi tái xếp hạng nặng ở mốc ban đầu bằng truy hồi lai kết hợp đóng gói nhiều khoản cùng điều giúp **tốc độ phản hồi trung vị nhanh gấp 6,35 lần** (`8,96s` so với `56,95s`) đồng thời đưa tỷ lệ giải đúng tình huống thực tế trên bộ 31 câu từ `41,9%` lên `96,8%`. Điểm đánh đổi đi kèm là điểm hạng đầu mức khoản (`Clause Recall@3`) giảm từ `0,9231` xuống `0,6154` và độ bám sát ngữ cảnh (`faithfulness`) giảm từ `0,8333` xuống `0,7115` (cũng tương đồng với xu hướng `0,6250` quan sát khi chấm trực tiếp trên 16 đoạn ngày 22/11). Đây là thước đo trực tiếp để tinh chỉnh thu gọn ngữ cảnh ở chặng kế tiếp.
+Phân tích từ Bảng 3.11 và Hình 3.29 cho thấy việc thay chuỗi tái xếp hạng nặng ở mốc ban đầu bằng truy hồi lai kết hợp đóng gói nhiều khoản cùng điều giúp **tốc độ phản hồi trung vị nhanh gấp 6,35 lần** (`8,96s` so với `56,95s`), đồng thời đưa tỷ lệ giải đúng trên bộ 31 câu từ `41,9%` lên `96,8%`. Điểm đánh đổi đi kèm là hạng đầu mức khoản (`Clause Recall@3`) giảm từ `0,9231` xuống `0,6154` và độ bám sát ngữ cảnh (`faithfulness`) giảm từ `0,8333` xuống `0,7115` (cùng xu hướng với mức `0,6250` khi chấm trực tiếp trên 16 đoạn ngày 22/11). Đây là thước đo trực tiếp để tinh chỉnh thu gọn ngữ cảnh ở chặng kế tiếp.
 
 ## Kiểm tra phân quyền bảo mật trên Supabase PostgreSQL
 
@@ -448,7 +424,7 @@ col_widths_ratio: [0.24, 0.24, 0.26, 0.26]
 
 ## Đánh giá tổng hợp và các hạn chế còn tồn tại
 
-Tổng hợp toàn bộ bằng chứng thực nghiệm đa trục gồm `2.614` bài kiểm thử ngoại tuyến (`2.578` kiểm thử máy chủ và `36` kiểm thử giao diện, `0` lỗi), `30` màn hình thực tế kiểm chứng trên Chrome với `mongo_delta = 0` trên `851` tài liệu thuộc `10` collection, `5/5` kịch bản đời thường `U01`–`U05` đạt `6/6` tiêu chí Rubric sau sửa `BF-19-01`, lượt chấm Ragas trực tiếp 5 tiêu chí qua `vertex_ai` đạt `answer_accuracy = 1,0000` và `context_recall = 1,0000`, kết quả 31 câu chuẩn (`30/31` ngày 18/11 kèm `B02` hồi phục ngày 19/11), tốc độ tập Golden-50 nhanh hơn `6,35` lần và kiểm toán phân quyền Supabase, hệ thống tra cứu và nghiên cứu pháp luật **VietLex** đã hoàn thành toàn bộ mục tiêu kỹ thuật của đồ án. Tuy vậy, báo cáo ghi nhận sáu hạn chế khách quan cần tiếp tục khắc phục:
+Tổng hợp bằng chứng thực nghiệm đa trục cho thấy hệ thống **VietLex** đã hoàn thành toàn bộ mục tiêu kỹ thuật của đồ án. Cụ thể, bộ kiểm thử ngoại tuyến đạt `2.614/2.614` bài (`2.578` kiểm thử máy chủ và `36` kiểm thử giao diện, `0` lỗi), `30` ảnh chụp màn hình trong manifest (`26` ảnh minh họa Chương 3) kiểm chứng trên Chrome giữ `mongo_delta = 0` trên `851` tài liệu thuộc `10` collection, và `5/5` kịch bản đời thường `U01`–`U05` đạt `6/6` tiêu chí Rubric sau bản sửa `BF-19-01`. Bên cạnh đó, lượt chấm Ragas trực tiếp qua `vertex_ai` đạt `answer_accuracy = 1,0000` và `context_recall = 1,0000`, tập 31 câu chuẩn đạt `30/31` ngày 18/11 kèm ca `B02` hồi phục ngày 19/11, độ trễ tập Golden-50 giảm `6,35` lần, cùng lượt kiểm toán phân quyền Supabase hoàn tất. Tuy vậy, hệ thống vẫn còn sáu hạn chế cần tiếp tục khắc phục:
 
 1. **Giới hạn độ phủ kho đám mây**: Kho `6.541` văn bản cột trụ hiện chiếm `1,26%` trên tổng `518.255` hồ sơ lịch sử; tuy bao phủ đầy đủ Hiến pháp, Bộ luật, Luật, Nghị định và Nghị quyết trọng điểm, hệ thống vẫn phải dựa vào bổ trợ web `.gov.vn` khi gặp thông tư chuyên ngành cũ hoặc văn bản vừa ban hành chưa nạp.
 2. **Đánh đổi giữa ngữ cảnh rộng với độ tập trung (context_precision) và bám sát (faithfulness)**: Cả trên Golden-50 ngày 18/11 (`faithfulness = 0,7115`) lẫn phép thử Ragas trực tiếp trên 16 đoạn ngày 22/11 (`faithfulness = 0,6250`, `context_precision = 0,4769`, thời gian chấm `52–95` giây), việc đưa nguyên khối nhiều điều, khoản rộng làm giảm độ cô đọng khi chấm điểm từng đoạn và kéo dài thời gian đánh giá.
