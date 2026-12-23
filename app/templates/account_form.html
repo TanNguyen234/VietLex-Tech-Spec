@@ -9,4 +9,4 @@
 {% elif mode == "reset" %}<h1>Đặt lại mật khẩu</h1><form method="post" action="/reset-password"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="token" value="{{ token }}"><label>Mật khẩu mới<input type="password" name="password" minlength="10" maxlength="256" required autocomplete="new-password"></label><button class="button button-primary" type="submit">Cập nhật mật khẩu</button></form>
 {% endif %}
 {% if message %}<p role="status">{{ message }}</p>{% endif %}
-</section><p class="account-return"><a href="/login">Về đăng nhập</a> · <a href="/">Tiếp tục hỏi đáp</a></p></main></body></html>
+</section><p class="account-return">{% if mode != "login" %}<a href="/login">Về đăng nhập</a> · {% endif %}<a href="/">Tiếp tục hỏi đáp</a></p></main></body></html>

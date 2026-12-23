@@ -71,3 +71,17 @@ When committing changes, stage explicit file paths (`git add <file>...`) and ins
 ## Repository Exploration
 
 When Code Review Graph (CRG) MCP tools are available and cover the current tree, call `get_minimal_context_tool` first and validate graph findings against source (`git status --short` reveals untracked/newer files CRG may miss). Otherwise, explore via targeted `rg` / `Select-String` queries and bounded `read_file` slices (`<= 150` lines).
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues (`TanNguyen234/VietLex-Tech-Spec`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role triage label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` + `docs/adr/` created lazily). See `docs/agents/domain.md`.

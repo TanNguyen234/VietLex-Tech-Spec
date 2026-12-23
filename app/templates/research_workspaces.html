@@ -12,6 +12,7 @@
     <section class="research-split">
       <form class="research-form" data-product-form method="post" action="/workspaces">
         <h2>Tạo hồ sơ</h2><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if request is defined and request.app.state.reviewer_demo_mode|default(false) and not (workspace_user|default(none) or user|default(none)) %}<p class="muted">Cần <a href="/login">đăng nhập</a> để tạo hồ sơ và chạy phân tích AI trên bản trực tuyến.</p>{% endif %}
         <label>Tên chủ đề<input name="title" maxlength="120" required placeholder="Ví dụ: Thử việc và chấm dứt HĐLĐ"></label>
         <label>Câu hỏi nghiên cứu<textarea name="description" maxlength="2000" rows="5" placeholder="Mục tiêu, phạm vi hoặc giả định cần kiểm tra">{{ initial_question or '' }}</textarea></label>
         <button class="button button-primary" type="submit">Tạo hồ sơ</button>

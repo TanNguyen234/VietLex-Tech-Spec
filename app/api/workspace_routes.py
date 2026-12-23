@@ -151,6 +151,7 @@ async def workspace_list(request: Request, current_user=Depends(optional_user)):
     workspaces = await list_workspaces(client_id, user_id=user_id)
     return _workspace_page(
         request, "research_workspaces.html", {"workspaces": workspaces,
+            "workspace_user": current_user,
             "initial_question": request.query_params.get('question','')[:2000]}
     )
 

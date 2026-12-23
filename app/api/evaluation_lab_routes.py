@@ -1,4 +1,5 @@
 import asyncio
+import importlib.util
 import logging
 import re
 from pathlib import Path
@@ -30,6 +31,17 @@ logger = logging.getLogger(__name__)
 settings = get_settings()
 templates = Jinja2Templates(directory=APP_ROOT / "templates")
 _BUNDLED_ANSWER_RUN_NAME = "answer-v3-golden50-expanded14962-rrf-dbsf-20260903"
+_RAGAS_SERVERLESS_UNAVAILABLE_MSG = (
+    "Chấm điểm AI tự động (Ragas) không khả dụng trên môi trường serverless rút gọn; "
+    "chỉ hỗ trợ khi cài đặt đầy đủ ragas/openai."
+)
+
+
+def _ragas_runtime_available() -> bool:
+    return (
+        importlib.util.find_spec("ragas") is not None
+        and importlib.util.find_spec("openai") is not None
+    )
 CURRENT_ANSWER_RUN = APP_ROOT.parent / Path(
     f"docs/evaluation/runs/{_BUNDLED_ANSWER_RUN_NAME}"
 )
@@ -180,6 +192,7 @@ async def admin_evaluations(
                 "selected_case_id": "",
                 "csrf_token": csrf_token,
                 "live_logs": live_logs,
+                "ragas_runtime_available": _ragas_runtime_available(),
             },
             status_code=503,
             headers={"Cache-Control": "no-store"},
@@ -219,6 +232,7 @@ async def admin_evaluations(
             "archive_open": bool(run or case),
             "csrf_token": csrf_token,
             "live_logs": live_logs,
+            "ragas_runtime_available": _ragas_runtime_available(),
         },
         headers={"Cache-Control": "no-store"},
     )
@@ -301,6 +315,8 @@ async def admin_score_trace(
         )
     except ValueError as err:
         raise HTTPException(status_code=422, detail=sanitize_error_message(err)) from None
+    except ModuleNotFoundError:
+        raise HTTPException(status_code=503, detail=_RAGAS_SERVERLESS_UNAVAILABLE_MSG) from None
     except Exception as err:
         raise HTTPException(status_code=503, detail=sanitize_error_message(err)) from None
 
@@ -401,6 +417,22 @@ async def admin_live_run(
             except Exception as error:
                 logger.warning(
                     "admin_live_run_update_evaluation_failed",
+                    extra={"trace_id": trace_id, "error_type": type(error).__name__},
+                )
+        except ModuleNotFoundError:
+            ragas_error = _RAGAS_SERVERLESS_UNAVAILABLE_MSG
+            try:
+                await update_evaluation(
+                    trace_id,
+                    faithfulness=None,
+                    answer_relevance=None,
+                    status="disabled",
+                    error={"error_type": "ModuleNotFoundError", "message": ragas_error},
+                    executed=False,
+                )
+            except Exception as error:
+                logger.warning(
+                    "admin_live_run_update_evaluation_error_failed",
                     extra={"trace_id": trace_id, "error_type": type(error).__name__},
                 )
         except Exception as err:

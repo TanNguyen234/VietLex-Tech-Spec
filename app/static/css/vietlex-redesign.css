@@ -103,6 +103,7 @@ body>p[role=status],body>p[role=note]{padding:8px clamp(20px,3vw,40px);margin:0;
 @media (min-width:761px){
   body:has(> main.workspace){display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden}
   body:has(> main.workspace)>.topbar{flex:0 0 auto}
+  body:has(> main.workspace)>.demo-notice{flex:0 0 auto;flex-basis:auto;padding:6px clamp(16px,4vw,48px);border-bottom:1px solid var(--color-line);background:var(--color-panel)}
   body:has(> main.workspace)>main.workspace{flex:1 1 0%;min-height:0;height:auto;max-height:none}
   .workspace{grid-template-rows:minmax(0,1fr);height:calc(100dvh - 64px);max-height:calc(100dvh - 64px);overflow:hidden}
   .session-panel{height:100%;min-height:0;overflow-y:auto}
