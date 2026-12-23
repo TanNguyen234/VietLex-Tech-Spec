@@ -672,7 +672,9 @@ class LegalBrowser:
             return []
         exact_refs = extract_legal_references(normalized) if normalized else []
         short_refs = extract_short_legal_references(normalized) if (normalized and not exact_refs) else []
-        rerank_number_hits = (not filters or filters.sort == "default") and bool(short_refs or (exact_refs and isinstance(self._index, LegalFtsIndex)))
+        rerank_number_hits = (not filters or filters.sort == "default") and bool(
+            short_refs or (exact_refs and isinstance(self._index, (LegalFtsIndex, SupabaseLegalStore)))
+        )
         local_fts_rerank = rerank_number_hits and not (filters and filters.active) and isinstance(self._index, LegalFtsIndex)
         fetch_limit = max(bounded_limit, 60) if rerank_number_hits else bounded_limit
         fetch_offset = 0 if (local_fts_rerank or (rerank_number_hits and offset > 0 and bounded_limit + offset <= 60)) else offset

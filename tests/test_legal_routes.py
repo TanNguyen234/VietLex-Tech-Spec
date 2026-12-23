@@ -267,7 +267,7 @@ def test_search_explains_registry_limits_once_for_multiple_results(monkeypatch):
     routes.browser.search = lambda query, limit: [result, result]
     response = client.get('/search?q=law')
     assert response.status_code == 200
-    assert response.text.count('Registry chưa có lịch sử đầy đủ') == 1
+    assert response.text.count('Sổ hiệu lực chưa có lịch sử đầy đủ') == 1
     assert response.text.count('Xem lịch sử và căn cứ kiểm chứng') == 2
 
 

@@ -1,9 +1,36 @@
 {% extends 'admin_base.html' if admin_view else 'public_evaluation_base.html' %}
 {% macro metrics_table(metrics, show_meter=true) %}
+{% set metric_labels = {
+  'normalized_exact_match': 'Khớp chính xác chuẩn hóa',
+  'token_precision': 'Độ chính xác từ',
+  'token_recall': 'Độ phủ từ',
+  'token_f1': 'Độ khớp từ (F1)',
+  'char_f1': 'Độ khớp ký tự (F1)',
+  'rouge_l': 'ROUGE-L',
+  'chrf': 'CHRF',
+  'number_precision': 'Độ chính xác số liệu',
+  'number_recall': 'Độ phủ số liệu',
+  'date_precision': 'Độ chính xác ngày tháng',
+  'date_recall': 'Độ phủ ngày tháng',
+  'entity_precision': 'Độ chính xác thực thể',
+  'entity_recall': 'Độ phủ thực thể',
+  'citation_precision': 'Độ chính xác trích dẫn',
+  'citation_recall': 'Độ phủ trích dẫn',
+  'citation_coverage': 'Tỷ lệ có trích dẫn',
+  'invalid_citation_rate': 'Tỷ lệ trích dẫn sai',
+  'refusal_precision': 'Độ chính xác từ chối',
+  'refusal_recall': 'Độ phủ từ chối',
+  'mixed_claim_refusal_rate': 'Tỷ lệ vừa khẳng định vừa từ chối',
+  'faithfulness': 'Bám sát nguồn luật',
+  'answer_relevance': 'Đúng trọng tâm câu hỏi',
+  'answer_accuracy': 'Độ chính xác câu trả lời',
+  'context_precision': 'Độ chính xác ngữ cảnh',
+  'context_recall': 'Độ phủ ngữ cảnh',
+} %}
 <table class="evaluation-table">
   <thead><tr><th scope="col">Chỉ số</th><th scope="col">Trung bình</th><th scope="col">Số câu có dữ liệu</th><th scope="col">Cách tổng hợp / bỏ qua</th></tr></thead>
   <tbody>{% for key, metric in metrics.items() %}
-    <tr><th scope="row">{{ key }}</th><td>{{ '%.4f'|format(metric.mean) if metric.mean is not none else 'N/A' }}{% if show_meter and metric.mean is not none and metric.mean >= 0 and metric.mean <= 1 %}<meter min="0" max="1" value="{{ metric.mean }}" aria-label="{{ key }}">{{ metric.mean }}</meter>{% endif %}</td><td>{{ metric.coverage }}/{{ metric.total }}</td>
+    <tr><th scope="row">{% if key in metric_labels %}{{ metric_labels[key] }} <small class="muted">({{ key }})</small>{% else %}{{ key }}{% endif %}</th><td>{{ '%.4f'|format(metric.mean) if metric.mean is not none else 'N/A' }}{% if show_meter and metric.mean is not none and metric.mean >= 0 and metric.mean <= 1 %}<meter min="0" max="1" value="{{ metric.mean }}" aria-label="{{ key }}">{{ metric.mean }}</meter>{% endif %}</td><td>{{ metric.coverage }}/{{ metric.total }}</td>
       <td><details><summary>{{ metric.skipped }} câu hỏi bỏ qua</summary><p>Mean = tổng {{ '%.4f'|format(metric.numerator) }} / {{ metric.denominator }} giá trị được ghi.</p>{% for reason, count in metric.skip_reasons.items() %}<p>{{ reason }}: {{ count }}</p>{% endfor %}</details></td></tr>
   {% else %}<tr><td colspan="4">Không có chỉ số được ghi cho nhóm này.</td></tr>{% endfor %}</tbody>
 </table>
@@ -50,9 +77,9 @@
   {% if lab.status == 'available' %}
   {% if lab.record_count is defined %}
   <section class="evaluation-overview" aria-label="Tổng quan lần đánh giá">
-    <article><small>Phạm vi kiểm tra</small><strong>{{ lab.run_kind }}</strong><span>{{ lab.displayed_count }} / {{ lab.record_count }} tình huống trong bảng theo dõi</span></article>
+    <article><small>Phạm vi kiểm tra</small><strong>{{ {'answer':'Đánh giá trả lời','retrieval':'Đánh giá truy xuất','ragas':'Đánh giá AI'}.get(lab.run_kind, lab.run_kind) }}</strong><span>{{ lab.displayed_count }} / {{ lab.record_count }} tình huống trong bảng theo dõi</span></article>
     <article><small>Ngưỡng đạt đã lưu</small><strong class="{{ 'gate-pass' if lab.quality_gate and lab.quality_gate.passed else 'gate-fail' if lab.quality_gate else '' }}">{{ 'Đạt' if lab.quality_gate and lab.quality_gate.passed else 'Không đạt' if lab.quality_gate else 'Chưa ghi nhận' }}</strong><span>Kết quả của lần kiểm tra này, không phải chứng nhận pháp lý</span></article>
-    <article><small>Nguồn gốc dữ liệu</small><strong>{{ lab.provenance.provenance_status or 'Chưa rõ' }}</strong><span>Thông tin đã ghi nhận sẵn khi lưu báo cáo</span></article>
+    <article><small>Nguồn gốc dữ liệu</small><strong>{{ {'ok':'Hợp lệ','legacy_unverified':'Lịch sử chưa đối chiếu'}.get(lab.provenance.provenance_status, lab.provenance.provenance_status or 'Chưa rõ') }}</strong><span>Thông tin đã ghi nhận sẵn khi lưu báo cáo</span></article>
   </section>
   {% if lab.truncated %}<p role="status" class="legal-warning">Bảng theo dõi giới hạn 100 tình huống đầu. Các thống kê dưới đây chỉ áp dụng cho {{ lab.displayed_count }}/{{ lab.record_count }} tình huống; ngưỡng chuẩn đã lưu có thể có phạm vi khác.</p>{% endif %}
   <div class="evaluation-diagnostics"><section><h2>Trạng thái từng lượt</h2>{% for state, count in lab.status_counts.items() %}<div class="status-distribution"><span>{{ state }}</span><progress max="{{ lab.displayed_count or 1 }}" value="{{ count }}" aria-label="{{ state }}"></progress><strong>{{ count }} / {{ lab.displayed_count }}</strong></div>{% else %}<p>Chưa ghi nhận tình huống.</p>{% endfor %}</section><section><h2>Điều kiện và lỗi đạt chuẩn</h2>{% if lab.quality_gate %}<details><summary>Xem ngưỡng và kết quả đã lưu</summary><pre>{{ lab.quality_gate|tojson(indent=2) }}</pre></details>{% for failure in lab.quality_gate.get('failures', []) %}<p class="gate-fail">{{ failure }}</p>{% endfor %}{% else %}<p class="muted">Chưa có hồ sơ điều kiện đạt chuẩn. Không suy ra đạt chỉ từ điểm trung bình.</p>{% endif %}</section></div>

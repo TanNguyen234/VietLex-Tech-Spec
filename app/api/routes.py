@@ -2275,14 +2275,15 @@ async def remove_session(
 async def rename_sess(
     request: Request,
     session_id: str,
+    title: str | None = Form(default=None),
     _csrf: str = Depends(verify_csrf),
     current_user=Depends(optional_user),
 ):
-    new_title = request.headers.get("HX-Prompt")
+    new_title = (title if title is not None else request.headers.get("HX-Prompt") or "").strip()
     if new_title:
         await rename_session(
             session_id,
-            new_title.strip()[:120],
+            new_title[:120],
             getattr(request.state, "client_id", "legacy"),
             user_id=(str(current_user["_id"]) if current_user else None),
         )

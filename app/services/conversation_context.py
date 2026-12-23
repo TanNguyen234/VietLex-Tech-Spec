@@ -20,7 +20,7 @@ _FOLLOWUP_RE = re.compile(
     r"|\b(?:the neu|hoi tiep|nhu tren|o tren|tinh huong truoc|truoc do|cau hoi truoc"
     r"|vua neu|vua roi|vua noi|o cau tren|trong hoi thoai nay|giai thich them|noi ro hon"
     r"|chi tiet hon|cho vi du|neu truong hop do|voi truong hop do|trong truong hop do)\b"
-    r"|\b(?:muc luong(?: cong viec)?|cong viec|tinh huong|hop dong|truong hop|van ban"
+    r"|\b(?:muc luong(?: cong viec)?|cong viec|tinh huong|hop dong|truong hop|van ban|thoi gian|thoi han"
     r"|quy dinh|dieu khoan|muc phat|hanh vi|phuong tien|vu viec|van de|loi vi pham)\s+(?:do|nay|tren)\b",
     re.UNICODE,
 )
@@ -59,6 +59,16 @@ def followup_context(query: str, history: Sequence[Mapping]) -> str | None:
             previous_topics = set(extract_official_topic_phrases(previous, limit=8))
             if previous_topics and topics.intersection(previous_topics):
                 return redact_pii(previous)
+        # Allow an explicit duration back-reference ("thời gian đó" / "thời hạn đó")
+        # only when the immediately preceding turn actually frames a time/duration rule.
+        if re.search(r"\bthoi\s+(?:gian|han)\s+do\b", fold_topic_text(query)):
+            for message in reversed(recent):
+                previous = str(message.get("user_query") or "")[:_MAX_FOLLOWUP_CONTEXT_CHARS]
+                if not previous or previous == query:
+                    continue
+                if re.search(r"\b(?:thoi\s+(?:gian|han)|bao\s+lau)\b", fold_topic_text(previous)) and _has_substantive_legal_context(previous):
+                    return redact_pii(previous)
+                break
         return None
 
     # With no recognized lexicon topic in the follow-up, start from the immediate

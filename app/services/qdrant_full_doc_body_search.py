@@ -74,9 +74,9 @@ class QdrantFullDocBodySearch:
             "filter": {"must": conditions},
         }
         sort = getattr(filters, "sort", "default")
-        if sort in ("newest", "oldest"):
-            request["order_by"] = {"key": "issuance_date", "direction": "desc" if sort == "newest" else "asc"}
-        elif sort != "default":
+        if sort in ("default", "newest", "oldest"):
+            request["order_by"] = {"key": "issuance_date", "direction": "asc" if sort == "oldest" else "desc"}
+        else:
             raise ValueError("invalid_body_sort")
         result = self._request("POST", "/points/scroll", payload=request).get("result", {})
         if not isinstance(result, dict):

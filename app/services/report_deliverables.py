@@ -194,7 +194,10 @@ def report_body(analysis: dict) -> str:
     ]
     for key, title in section_titles:
         lines.extend(["", "## " + title])
-        for claim in report.get(key) or []:
+        claims = report.get(key) or []
+        if not claims:
+            lines.append("- Chưa ghi nhận nội dung trong các nguồn đã chọn.")
+        for claim in claims:
             ids = ", ".join(str(value) for value in claim.get("evidence_ids") or [])
             lines.append(f"- {claim.get('text', '')} [{ids}]")
     lines.extend(["", "## 5. Điểm chưa đủ căn cứ / Rủi ro cần xác minh"])
