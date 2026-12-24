@@ -76,6 +76,7 @@ jobs:
     # Chỉ chạy job này nếu job test-and-lint thành công
     needs: test-and-lint 
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Checkout code
