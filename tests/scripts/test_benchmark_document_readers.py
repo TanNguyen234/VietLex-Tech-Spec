@@ -25,6 +25,8 @@ def test_current_html_backend_measures_real_reader_offline_and_preserves_labels(
         monkeypatch.setattr(owner, name, getattr(owner, name))
 
     source_fixture = Path("benchmark_fixtures/document_readers/official_page.html")
+    if not source_fixture.is_file():
+        pytest.skip(f"Local benchmark fixture not present: {source_fixture}")
     html_path = tmp_path / source_fixture.name
     html_path.write_bytes(source_fixture.read_bytes())
     manifest_path = tmp_path / "manifest.json"
@@ -107,6 +109,8 @@ def test_markitdown_pdf_backend_never_constructs_generic_wrapper_or_magika(
     pytest.importorskip("markitdown")
 
     source_pdf = Path("docs/verification/ocr-output-20260913/aviation-first-page.pdf")
+    if not source_pdf.is_file():
+        pytest.skip(f"Local verification PDF fixture not present: {source_pdf}")
     pdf_path = tmp_path / source_pdf.name
     pdf_path.write_bytes(source_pdf.read_bytes())
     manifest_path = tmp_path / "manifest.json"

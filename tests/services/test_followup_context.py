@@ -8,6 +8,8 @@ import pytest
 
 def _frozen_queries():
     root = Path(__file__).parents[2] / 'docs/evaluation/runs/legal-acceptance-independent-20261029-174544'
+    if not all((root / name).is_file() for name in ('cases-frozen.json', 'extra-cases-frozen.json')):
+        pytest.skip(f'Frozen acceptance run artifacts not present: {root}')
     return {case['id']: case['input'] for name in ('cases-frozen.json', 'extra-cases-frozen.json')
             for case in json.loads((root / name).read_text(encoding='utf-8'))['cases']}
 

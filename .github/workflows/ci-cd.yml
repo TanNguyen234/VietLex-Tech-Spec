@@ -60,6 +60,7 @@ jobs:
       - name: Run unit tests
         env:
           PYTHONPATH: .
+          MONGO_URL: "mongodb://localhost:27017/test"
         run: |
           pytest tests -q -m "not live" --durations=20 --junitxml=output/ci-tests.xml
 
