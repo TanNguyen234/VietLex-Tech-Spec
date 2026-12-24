@@ -60,6 +60,7 @@ jobs:
       - name: Run unit tests
         env:
           PYTHONPATH: .
+          MONGO_URL: "mongodb://localhost:27017/test"
         run: |
           pytest tests -q -m "not live" --durations=20 --junitxml=output/ci-tests.xml
 
@@ -76,6 +77,7 @@ jobs:
     # Chỉ chạy job này nếu job test-and-lint thành công
     needs: test-and-lint 
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Checkout code

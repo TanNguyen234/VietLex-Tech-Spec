@@ -36,8 +36,8 @@ include = ["app*"]
 app = ["templates/*.html", "static/**/*", "data/*.json", "data/tls/*.json"]
 
 [tool.ruff]
-# Archived run evidence keeps its exact bytes; run manifests reference these files by hash.
-extend-exclude = ["docs/evaluation/runs"]
+# Archived run evidence and course-essay artifacts keep their exact bytes; manifests reference these files by hash.
+extend-exclude = ["docs/evaluation/runs", "artifacts"]
 
 # Immutable benchmark capture: retain exact executed bytes, including original style.
 [tool.ruff.lint.per-file-ignores]
